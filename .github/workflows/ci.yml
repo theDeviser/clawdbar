@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build, lint, privacy guard
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build (universal)
+        run: make bundle ARCHS="arm64 x86_64"
+      - name: Verify architectures
+        run: lipo -archs build/Clawdbar | grep -q "x86_64 arm64"
+      - name: Privacy guard (no network, transcripts, credentials, entitlements)
+        run: ./scripts/privacy-check.sh
+      - name: Check community mascots
+        run: make mascots
+      - name: Lint shell scripts
+        run: |
+          brew install shellcheck
+          make lint
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
+        with:
+          extra_args: --results=verified,unknown

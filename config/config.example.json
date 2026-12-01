@@ -1,0 +1,14 @@
+{
+  "widgets": ["mascot", "voice", "status", "fiveHour", "sevenDay"],
+  "apps": [
+    "com.todesktop.230313mzl4w4u92",
+    "com.microsoft.VSCode",
+    "com.apple.Terminal",
+    "com.googlecode.iterm2",
+    "dev.warp.Warp-Stable",
+    "com.mitchellh.ghostty",
+    "net.kovidgoyal.kitty",
+    "com.anthropic.claudefordesktop"
+  ],
+  "diagnostics": false
+}

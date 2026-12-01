@@ -1,0 +1,111 @@
+// Exports every mascot frame the app can draw into docs/sprites.js, so the
+// website plays exactly what the Touch Bar shows (no second copy of the art).
+// Each frame is rendered by the app's own sprite code at 1 bitmap pixel per
+// sprite pixel, then stored as rows of palette letters with a duration.
+//   make site
+import AppKit
+
+@main
+enum ExportSprites {
+    struct Out: Encodable {
+        var name: String
+        var width: Int
+        var height: Int
+        var palette: [String: String] = [:]
+        var moods: [String: [Run]] = [:]
+        var tricks: [String: [Run]] = [:]
+        var author: String? = nil
+        var github: String? = nil
+        var description: String? = nil
+    }
+    /// One frame and how many 1/15 s ticks it lasts.
+    struct Run: Encodable { let rows: [String]; let ticks: Int }
+
+    static let letters = Array("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
+
+    static func export(name: String, sprite: Sprite, unit: CGFloat, hat: Hat) -> Out {
+        let w = Int((sprite.size.width / unit).rounded()), h = Int((30 / unit).rounded())
+        var out = Out(name: name, width: w, height: h)
+        var codes: [String: Character] = [:]
+
+        func grab(_ f: Frame) -> [String] {
+            let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: w, pixelsHigh: h, bitsPerSample: 8,
+                                       samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+                                       bytesPerRow: 0, bitsPerPixel: 0)!
+            let ctx = NSGraphicsContext(bitmapImageRep: rep)!
+            ctx.shouldAntialias = false
+            NSGraphicsContext.current = ctx
+            let t = NSAffineTransform(); t.scale(by: 1 / unit); t.concat()
+            sprite.draw(f, in: NSRect(x: 0, y: 0, width: sprite.size.width, height: 30))
+            NSGraphicsContext.current = nil
+            return (0..<h).map { y in
+                String((0..<w).map { x -> Character in
+                    guard let c = rep.colorAt(x: x, y: y)?.usingColorSpace(.sRGB), c.alphaComponent > 0.5 else { return "." }
+                    let hex = String(format: "#%02X%02X%02X", Int(c.redComponent * 255), Int(c.greenComponent * 255), Int(c.blueComponent * 255))
+                    if let ch = codes[hex] { return ch }
+                    let ch = letters[codes.count]
+                    codes[hex] = ch
+                    out.palette[String(ch)] = hex
+                    return ch
+                })
+            }
+        }
+
+        /// Samples `ticks` frames and merges repeats into runs.
+        func runs(_ ticks: Int, _ make: (Int) -> Frame) -> [Run] {
+            var list: [Run] = []
+            for t in 0..<ticks {
+                let rows = grab(make(t))
+                if let last = list.last, last.rows == rows { list[list.count - 1] = Run(rows: rows, ticks: last.ticks + 1) }
+                else { list.append(Run(rows: rows, ticks: 1)) }
+            }
+            return list
+        }
+
+        for mood in Mood.allCases {
+            out.moods[mood.title] = runs(mood == .idle ? 80 : 24) {
+                Frame(mood: mood, tick: $0, moodTick: $0, trick: nil, trickTick: 0, hat: hat, still: false)
+            }
+        }
+        for trick in Trick.allCases {
+            out.tricks["\(trick)"] = runs(Trick.length) {
+                Frame(mood: .idle, tick: 2, moodTick: 0, trick: trick, trickTick: $0, hat: hat, still: false)
+            }
+        }
+        return out
+    }
+
+    static func main() throws {
+        let args = CommandLine.arguments
+        let dest = URL(fileURLWithPath: args[1])
+        var all: [Out] = [
+            export(name: "Clawd", sprite: ClawdSprite(), unit: 2.5, hat: .none),
+            export(name: "Clawd · Santa", sprite: ClawdSprite(), unit: 2.5, hat: .santa),
+            export(name: "Clawd · Propeller", sprite: ClawdSprite(), unit: 2.5, hat: .propeller),
+            export(name: "Clawd · Headphones", sprite: ClawdSprite(), unit: 2.5, hat: .headphones),
+            export(name: "Clawd · Chef", sprite: ClawdSprite(), unit: 2.5, hat: .chef),
+            export(name: "Sparky", sprite: SparkySprite(), unit: 2, hat: .none),
+        ]
+        // Community mascots: already pixel files; convert to the same shape.
+        for path in args.dropFirst(2) {
+            guard let data = FileManager.default.contents(atPath: path),
+                  let j = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let frames = j["frames"] as? [String: [[String]]],
+                  let palette = j["palette"] as? [String: String] else { continue }
+            let ticks = max(1, Int((15 / ((j["fps"] as? Double) ?? 4)).rounded()))
+            let width = frames.values.flatMap { $0 }.flatMap { $0 }.map(\.count).max() ?? 0
+            var o = Out(name: j["name"] as? String ?? "Mascot", width: width, height: 12, palette: palette)
+            o.author = j["author"] as? String; o.github = j["github"] as? String; o.description = j["description"] as? String
+            let names = ["idle": "Idle", "thinking": "Thinking", "working": "Working", "building": "Building", "alert": "Needs you",
+                         "happy": "Done", "listening": "Listening", "resting": "Resting"]
+            for (k, v) in frames { o.moods[names[k] ?? k] = v.map { Run(rows: $0, ticks: ticks) } }
+            all.append(o)
+        }
+        let enc = JSONEncoder()
+        enc.outputFormatting = [.sortedKeys]
+        let json = String(data: try enc.encode(all), encoding: .utf8)!
+        try ("// Generated by scripts/export-sprites.swift (make site). Do not edit.\nwindow.CLAWDBAR_SPRITES = " + json + ";\n")
+            .write(to: dest, atomically: true, encoding: .utf8)
+        print("wrote \(dest.path) (\(json.utf8.count / 1024) KB, \(all.count) mascots)")
+    }
+}

@@ -1,0 +1,24 @@
+# Build output
+/build/
+/dist/
+/.build/
+*.o
+*.dSYM/
+
+# Xcode / SwiftPM user state
+*.xcodeproj/
+xcuserdata/
+.swiftpm/
+
+# Internal working notes — never committed
+/.internal/
+
+# macOS
+.DS_Store
+__pycache__/
+
+# Website build output (make site; published by .github/workflows/pages.yml)
+/docs/index.html
+/docs/sprites.js
+/docs/sounds/
+/docs/icon.png

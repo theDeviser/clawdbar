@@ -1,0 +1,41 @@
+name: Mascots
+
+# Community mascot pull requests: validate (no write access, runs the PR's
+# files only through our checker) and label (never checks out PR code).
+on:
+  pull_request:
+    paths: ["mascots/**"]
+  pull_request_target:
+    paths: ["mascots/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Mascot check
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Only mascot files changed
+        run: |
+          changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+          echo "$changed"
+          bad=$(echo "$changed" | grep -vE '^mascots/[a-z0-9-]+/sprite\.json$' || true)
+          if [ -n "$bad" ]; then echo "::error::A mascot PR may only add or change mascots/<id>/sprite.json. Also changed: $bad"; exit 1; fi
+      - name: Validate and preview
+        run: python3 scripts/check-mascot.py --summary "$GITHUB_STEP_SUMMARY" mascots/*/sprite.json
+
+  label:
+    name: Label
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0

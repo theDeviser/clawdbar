@@ -1,0 +1,32 @@
+#!/bin/bash
+# Privacy guard: fails if the source or the built app could reach the network,
+# read transcripts/credentials, or carry entitlements. Run by CI on every
+# push and PR; run it locally with `make privacy` after `make`.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+fail=0
+check() { # description, extended regex — must NOT match in Sources/
+  local hits
+  hits=$(grep -rnE "$2" Sources --include='*.swift' || true)
+  if [ -n "$hits" ]; then echo "✗ $1:"; echo "$hits"; fail=1; else echo "✓ no $1"; fi
+}
+
+check "networking APIs" 'URLSession|NSURLConnection|NWConnection|NWListener|import Network|CFStream|CFSocket|AF_INET|WKWebView|import WebKit'
+check "web URLs" 'https?://'
+check "transcript access" '\.claude/projects|transcript_path|\.jsonl'
+check "credential access" 'SecItemCopyMatching|SecKeychain|\.credentials|oauth|accessToken'
+check "prompt text access" '\["prompt"\]'
+check "shell-out" 'Process\(\)|NSTask|posix_spawn|[=(;{][[:space:]]*system\('
+
+bin=build/Clawdbar.app/Contents/MacOS/Clawdbar
+if [ -x "$bin" ]; then
+  linked=$(otool -L "$bin" | grep -E 'Network\.framework|WebKit|CFNetwork' || true)
+  if [ -n "$linked" ]; then echo "✗ links network frameworks:"; echo "$linked"; fail=1; else echo "✓ no network frameworks linked"; fi
+  ents=$(codesign -d --entitlements - --xml build/Clawdbar.app 2>/dev/null | tr -d '\0')
+  if echo "$ents" | grep -q '<key>'; then echo "✗ unexpected entitlements:"; echo "$ents"; fail=1; else echo "✓ no entitlements"; fi
+  sig=$(codesign -dv build/Clawdbar.app 2>&1)
+  if [[ "$sig" == *flags=*runtime* ]]; then echo "✓ hardened runtime"; else echo "✗ hardened runtime off"; fail=1; fi
+else
+  echo "• build/Clawdbar.app not built — skipping binary checks (run make first)"
+fi
+exit $fail

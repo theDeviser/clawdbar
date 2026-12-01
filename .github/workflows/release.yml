@@ -1,0 +1,82 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+  id-token: write      # build provenance (Sigstore)
+  attestations: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    env:
+      HAS_SIGNING: ${{ secrets.MACOS_CERT_P12 != '' }}
+      HAS_NOTARY: ${{ secrets.MACOS_NOTARY_KEY != '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Privacy guard
+        run: make bundle ARCHS="arm64 x86_64" && ./scripts/privacy-check.sh
+
+      - name: Check tag matches VERSION
+        run: test "v$(cat VERSION)" = "${GITHUB_REF_NAME}"
+
+      # Optional Developer ID signing + notarization. Without these secrets the
+      # build is ad-hoc signed (users must use "Open Anyway" on first launch).
+      - name: Import signing certificate
+        if: env.HAS_SIGNING == 'true'
+        env:
+          MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+        run: |
+          echo "$MACOS_CERT_P12" | base64 --decode > cert.p12
+          security create-keychain -p ci build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p ci build.keychain
+          security import cert.p12 -k build.keychain -P "$MACOS_CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k ci build.keychain
+          rm cert.p12
+
+      - name: Build release package
+        env:
+          SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY || '-' }}
+        run: make release ARCHS="arm64 x86_64" SIGN_IDENTITY="$SIGN_IDENTITY"
+
+      - name: Notarize
+        if: env.HAS_NOTARY == 'true'
+        env:
+          MACOS_NOTARY_KEY: ${{ secrets.MACOS_NOTARY_KEY }}
+          MACOS_NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
+          MACOS_NOTARY_ISSUER: ${{ secrets.MACOS_NOTARY_ISSUER }}
+        run: |
+          echo "$MACOS_NOTARY_KEY" > key.p8
+          V=$(cat VERSION)
+          xcrun notarytool submit "dist/Clawdbar-$V.zip" --key key.p8 --key-id "$MACOS_NOTARY_KEY_ID" --issuer "$MACOS_NOTARY_ISSUER" --wait
+          xcrun stapler staple "dist/Clawdbar-$V/Clawdbar.app"
+          rm "dist/Clawdbar-$V.zip" "dist/Clawdbar-$V.zip.sha256" key.p8
+          (cd dist && ditto -c -k --norsrc --noextattr --keepParent "Clawdbar-$V" "Clawdbar-$V.zip" && shasum -a 256 "Clawdbar-$V.zip" > "Clawdbar-$V.zip.sha256")
+
+      # Lets anyone check the zip was built by this workflow from this tag:
+      #   gh attestation verify Clawdbar-X.Y.Z.zip --repo ${{ github.repository }}
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/Clawdbar-*.zip
+
+      - name: Extract release notes from CHANGELOG
+        run: |
+          V=$(cat VERSION)
+          awk -v v="$V" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(cat VERSION)
+          gh release create "$GITHUB_REF_NAME" "dist/Clawdbar-$V.zip" "dist/Clawdbar-$V.zip.sha256" \
+            --title "Clawdbar $V" --notes-file notes.md

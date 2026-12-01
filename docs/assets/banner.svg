@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="240" viewBox="0 0 1200 240" role="img" aria-label="Clawdbar — Claude Code, live on your MacBook Touch Bar">
+  <defs><linearGradient id="plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#333336"/><stop offset="1" stop-color="#0D0D0F"/></linearGradient></defs>
+  <rect width="1200" height="240" rx="24" fill="#0E0D0C"/>
+  <rect x="40" y="30" width="180" height="180" rx="40" fill="url(#plate)" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="2"/>
+  <g shape-rendering="crispEdges"><rect x="71.5" y="133.5" width="9" height="9" fill="#D77757"/><rect x="89.5" y="133.5" width="9" height="9" fill="#D77757"/><rect x="161.5" y="133.5" width="9" height="9" fill="#D77757"/><rect x="179.5" y="133.5" width="9" height="9" fill="#D77757"/><rect x="71.5" y="79.5" width="117" height="54" fill="#D77757"/><rect x="53.5" y="115.5" width="18" height="9" fill="#D77757"/><rect x="188.5" y="115.5" width="18" height="9" fill="#D77757"/><rect x="98.5" y="97.5" width="9" height="18" fill="#1F1A17"/><rect x="152.5" y="97.5" width="9" height="18" fill="#1F1A17"/></g>
+  <rect x="64" y="160" width="132" height="22" rx="6" fill="#000" stroke="#FFFFFF" stroke-opacity=".14"/>
+  <rect x="76" y="167" width="108" height="8" rx="4" fill="#3D3D3D"/><rect x="76" y="167" width="66" height="8" rx="4" fill="#D77757"/>
+  <text x="256" y="98" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="60" font-weight="800" fill="#FFFFFF">Clawdbar</text>
+  <text x="258" y="134" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="24" fill="#B8B8B8">Claude Code, live on your MacBook Touch Bar</text>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif">
+    <rect x="256" y="158" width="904" height="44" rx="9" fill="#000" stroke="#3A3A3C" stroke-width="1.5"/>
+    <rect x="268" y="164" width="76" height="32" rx="7" fill="#3B3B3B"/>
+    <rect x="281" y="171" width="7" height="12" rx="3.5" fill="#fff"/><path d="M278 180a6.5 6.5 0 0 0 13 0M284.5 186.5v3" stroke="#fff" stroke-width="1.6" fill="none"/>
+    <text x="298" y="186" font-size="16" font-weight="600" fill="#fff">Talk</text>
+    <text x="362" y="186" font-size="17" font-weight="600" fill="#fff">Reading AppDelegate.swift</text>
+    <text x="600" y="186" font-size="14" fill="#B8B8B8">12s</text>
+    <text x="842" y="186" font-size="14" font-weight="600" fill="#B8B8B8">3h</text>
+    <rect x="872" y="176" width="44" height="8" rx="4" fill="#3D3D3D"/><rect x="872" y="176" width="19" height="8" rx="4" fill="#BDD423"/>
+    <text x="924" y="186" font-size="15" font-weight="500" fill="#fff">42%</text>
+    <text x="996" y="186" font-size="14" font-weight="600" fill="#B8B8B8">2d</text>
+    <rect x="1026" y="176" width="44" height="8" rx="4" fill="#3D3D3D"/><rect x="1026" y="176" width="9" height="8" rx="4" fill="#87D337"/>
+    <text x="1078" y="186" font-size="15" font-weight="500" fill="#fff">21%</text>
+  </g>
+</svg>

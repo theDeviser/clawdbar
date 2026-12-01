@@ -1,0 +1,40 @@
+name: New mascot
+description: Donate a mascot to ship with Clawdbar (it'll be credited to you)
+title: "Mascot: "
+labels: ["mascot", "community"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for drawing one! The easiest path: Clawdbar → Settings → **New Mascot…**, then `/clawdbar-mascot <name>` in Claude Code. Your file is in `~/.clawdbar/mascots/<name>/sprite.json`.
+        Prefer a pull request? Add `mascots/<name>/sprite.json`, and the **Mascot check** runs on it automatically.
+  - type: input
+    id: name
+    attributes: { label: Mascot name, placeholder: Sunny }
+    validations: { required: true }
+  - type: input
+    id: github
+    attributes: { label: Your GitHub username (for the credit and avatar), placeholder: octocat }
+    validations: { required: true }
+  - type: textarea
+    id: description
+    attributes: { label: One line about it, placeholder: A cheerful pup in a propeller beanie. }
+    validations: { required: true }
+  - type: textarea
+    id: sprite
+    attributes:
+      label: sprite.json
+      description: Paste the whole file. Check it first with `python3 scripts/check-mascot.py sprite.json`.
+      render: json
+    validations: { required: true }
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Ground rules
+      options:
+        - label: It's my own design, not another company's character, logo or mascot, and not traced from someone else's art.
+          required: true
+        - label: It's kind and work-safe, and readable on the black Touch Bar.
+          required: true
+        - label: I'm happy for it to be MIT-licensed and credited to me.
+          required: true
