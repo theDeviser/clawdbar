@@ -38,6 +38,7 @@ Apple silicon), **macOS 12+** and **Claude Code** signed in with a Claude plan.
 
 ```sh
 brew tap theDeviser/clawdbar https://github.com/theDeviser/clawdbar
+brew trust thedeviser/clawdbar      # Homebrew asks you to trust third-party taps
 brew install clawdbar && clawdbar-setup
 ```
 

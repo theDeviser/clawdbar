@@ -2,6 +2,7 @@
 # download quarantine and no Gatekeeper prompt, and no Apple account needed.
 #
 #   brew tap theDeviser/clawdbar https://github.com/theDeviser/clawdbar
+#   brew trust thedeviser/clawdbar   # Homebrew requires trusting third-party taps
 #   brew install clawdbar          # or --HEAD for the latest main
 #   clawdbar-setup                 # app → ~/Applications, hooks, Talk shortcut
 #
