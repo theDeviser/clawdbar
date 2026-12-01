@@ -2,11 +2,15 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// "New Mascot…": collects a name, a square reference image and a
-/// description, and saves them as a brief in ~/.clawdbar/mascots/<id>/.
-/// Claude does the drawing: running `/clawdbar-mascot <id>` in any Claude
-/// Code chat (the installer adds that skill) writes sprite.json next to the
-/// brief. Clawdbar itself never talks to the network.
+/// "New Mascot…": collects a name, a picture and a description, and saves
+/// them in ~/.clawdbar/mascots/<id>/. Clawdbar pixelates the picture right
+/// away (MascotPixelator), so the mascot works at once, acting out every mood.
+/// For hand-drawn frames, `/clawdbar-mascot <id>` in any Claude Code chat
+/// redraws it from the same brief. Clawdbar itself never talks to the network.
+///
+/// Pictures: PNG, JPEG, HEIC, WebP, GIF or TIFF; at least 64 px on each side;
+/// up to 25 MB. Square works best; a plain or transparent background gives
+/// the cleanest pixel art.
 final class MascotStudio: ObservableObject {
     @Published var name = ""
     @Published var details = ""
@@ -15,6 +19,12 @@ final class MascotStudio: ObservableObject {
     /// Set once the brief is saved: the command to paste into Claude.
     @Published var command: String?
     @Published var error: String?
+    /// The pixel version made on save, for the confirmation.
+    @Published var preview: NSImage?
+
+    static let types: [UTType] = [.png, .jpeg, .heic, .webP, .gif, .tiff]
+    static let minSide = 64, maxBytes = 25 * 1024 * 1024
+    static let requirements = "PNG, JPEG, HEIC, WebP, GIF or TIFF · at least 64 px · up to 25 MB. Square with a plain or transparent background works best."
 
     var id: String {
         let allowed = name.lowercased().map { $0.isLetter || $0.isNumber ? $0 : "-" }
@@ -23,11 +33,11 @@ final class MascotStudio: ObservableObject {
 
     var canCreate: Bool { !id.isEmpty && image != nil }
 
-    func reset() { name = ""; details = ""; image = nil; imageNote = ""; command = nil; error = nil }
+    func reset() { name = ""; details = ""; image = nil; imageNote = ""; command = nil; error = nil; preview = nil }
 
     func chooseImage() {
         let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.png, .jpeg, .heic, .tiff, .gif]
+        panel.allowedContentTypes = Self.types
         panel.allowsMultipleSelection = false
         panel.message = "Choose a square (1:1) picture of your mascot"
         guard panel.runModal() == .OK, let url = panel.url else { return }
@@ -35,8 +45,14 @@ final class MascotStudio: ObservableObject {
     }
 
     func useImage(at url: URL) {
+        let bytes = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+        guard bytes <= Self.maxBytes else { error = "That picture is over 25 MB. Try a smaller copy."; return }
         guard let img = NSImage(contentsOf: url), let rep = img.representations.first else {
-            error = "That file isn't an image Clawdbar can read."
+            error = "Clawdbar can't read that file. Use \(Self.requirements)"
+            return
+        }
+        guard rep.pixelsWide >= Self.minSide, rep.pixelsHigh >= Self.minSide else {
+            error = "That picture is \(rep.pixelsWide) × \(rep.pixelsHigh). Use one at least 64 px on each side."
             return
         }
         image = Self.squared(img)
@@ -63,6 +79,14 @@ final class MascotStudio: ObservableObject {
             \(details.isEmpty ? "(no description — follow the picture)" : details)
             """
             try brief.write(to: dir.appendingPathComponent("brief.md"), atomically: true, encoding: .utf8)
+            // Pixelate now, so the mascot works straight away.
+            if let sprite = MascotPixelator.sprite(from: image, name: name) {
+                var s = sprite
+                if !details.isEmpty { s["description"] = String(details.prefix(200)) }
+                let json = try JSONSerialization.data(withJSONObject: s, options: [.prettyPrinted, .sortedKeys])
+                try json.write(to: dir.appendingPathComponent("sprite.json"))
+                preview = CustomSprite.decode(json).map(Self.render)
+            }
             let cmd = "/clawdbar-mascot \(id)"
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(cmd, forType: .string)
@@ -70,6 +94,17 @@ final class MascotStudio: ObservableObject {
             error = nil
         } catch {
             self.error = "Couldn't save the brief: \(error.localizedDescription)"
+        }
+    }
+
+    /// A 3× picture of a sprite's idle look, for the confirmation.
+    private static func render(_ sp: CustomSprite) -> NSImage {
+        NSImage(size: NSSize(width: 55 * 3, height: 30 * 3), flipped: false) { r in
+            NSColor.black.setFill(); r.fill()
+            let t = NSAffineTransform(); t.translateX(by: (r.width - sp.size.width * 3) / 2, yBy: 0); t.scale(by: 3); t.concat()
+            sp.draw(Frame(mood: .idle, tick: 2, moodTick: 0, trick: nil, trickTick: 0, hat: .none, still: true),
+                    in: NSRect(x: 0, y: 0, width: sp.size.width, height: 30))
+            return true
         }
     }
 
@@ -129,7 +164,7 @@ struct MascotStudioView: View {
                         return true
                     }
                     Button("Choose Image…", action: studio.chooseImage)
-                    Text(studio.imageNote).font(.caption).foregroundColor(.secondary)
+                    Text(studio.imageNote.isEmpty ? "PNG, JPEG, HEIC, WebP…" : studio.imageNote).font(.caption).foregroundColor(.secondary)
                 }
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Name").font(.headline)
@@ -144,14 +179,14 @@ struct MascotStudioView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Text("Claude draws a pixel version (up to 22 × 12) from your picture, using your Claude plan. Clawdbar only saves the brief on this Mac.")
+            Text("Clawdbar turns your picture into pixel art on this Mac, ready to use at once, and animates every mood. \(MascotStudio.requirements)")
                 .font(.callout).foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if let e = studio.error { Text(e).foregroundColor(.red).font(.callout) }
             HStack {
                 Spacer()
                 Button("Cancel", action: onDone).keyboardShortcut(.cancelAction)
-                Button("Save Brief", action: studio.createBrief)
+                Button("Create Mascot", action: studio.createBrief)
                     .keyboardShortcut(.defaultAction)
                     .disabled(!studio.canCreate)
             }
@@ -160,15 +195,21 @@ struct MascotStudioView: View {
 
     private func done(_ cmd: String) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Brief saved for “\(studio.name)”", systemImage: "checkmark.circle.fill").foregroundColor(.green)
-            Text("Paste this into any Claude Code chat (Cursor, VS Code, terminal or the Claude app). It's on your clipboard:")
+            Label("“\(studio.name)” is ready", systemImage: "checkmark.circle.fill").foregroundColor(.green)
+            if let p = studio.preview {
+                Image(nsImage: p).interpolation(.none).cornerRadius(8)
+            }
+            Text("Pick it in Settings → Mascot. It acts out every mood already.")
+                .fixedSize(horizontal: false, vertical: true)
+            Text("Want hand-drawn frames for each mood? Paste this into any Claude Code chat. It's on your clipboard:")
+                .font(.callout).foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Text(cmd)
                 .font(.system(.body, design: .monospaced))
                 .padding(8)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: 6).fill(Color.secondary.opacity(0.15)))
-            Text("When Claude saves the sprite, click Reload under the mascot and pick “\(studio.name)”.")
+            Text("When Claude saves the new frames, click Reload under the mascot.")
                 .font(.callout).foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack {

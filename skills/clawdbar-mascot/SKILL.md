@@ -16,7 +16,10 @@ which one to draw.
 ## Steps
 
 1. Read `~/.clawdbar/mascots/<id>/brief.md`, and view
-   `~/.clawdbar/mascots/<id>/reference.png` with the Read tool.
+   `~/.clawdbar/mascots/<id>/reference.png` with the Read tool. If
+   `sprite.json` already exists, it's Clawdbar's automatic pixel version (an
+   idle look only, with every other mood animated by a built-in effect). Use
+   it as a starting point, then replace it with hand-drawn frames for each mood.
 2. Design a pixel-art version that keeps the recognisable silhouette and
    colours. Make it your own stylised take: don't trace copyrighted artwork
    pixel for pixel.
