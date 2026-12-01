@@ -75,6 +75,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let name = obj["hook_event_name"] as? String else { return }
 
+        // Start the idle parade now (only changes what the bar shows).
+        if name == "ClawdbarParade" { touchBar.startParade(); return }
+
         // Diagnostics only: drive the Talk button as a finger would.
         if name == "ClawdbarDebugMic" {
             guard config.diagnostics else { return }
@@ -303,6 +306,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         menu.addItem(.separator())
         action("Show on Touch Bar", #selector(togglePaused)).state = paused ? .off : .on
+        _ = action("Start Parade", #selector(startParade))
         _ = action("Settings…", #selector(openSettings), ",")
         menu.addItem(.separator())
         _ = action("About Clawdbar", #selector(showAbout))
@@ -310,6 +314,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func togglePaused() { paused.toggle(); refresh() }
+    @objc private func startParade() { touchBar.startParade() }
     @objc private func openAccessibility() { KeySender.openAccessibilitySettings() }
     @objc private func showAbout() {
         NSApp.activate(ignoringOtherApps: true)

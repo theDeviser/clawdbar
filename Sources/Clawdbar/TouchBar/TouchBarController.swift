@@ -44,6 +44,19 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
     /// The active session's permission mode and effort (from hooks).
     /// Last Claude event or touch; the idle parade starts after a while.
     var lastEvent = Date()
+    /// A parade asked for from the menu: runs until then, or until a touch.
+    private var paradeUntil: Date?
+    private var paradeEndTimer: Timer?
+
+    /// Start the parade now, for 30 seconds (a touch ends it sooner).
+    func startParade(for seconds: TimeInterval = 30) {
+        paradeUntil = Date().addingTimeInterval(seconds)
+        paradeEndTimer?.invalidate()
+        paradeEndTimer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in
+            self?.paradeUntil = nil; self?.update()
+        }
+        update()
+    }
     private weak var parade: ParadeView?
     private weak var snow: SnowView?
     private var idleTimer: Timer?
@@ -197,15 +210,16 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         sevenDayView?.update(usage.sevenDay)
         fiveHourView?.stale = usage.isStale
         sevenDayView?.stale = usage.isStale
-        updateParade(idle: !permission && !voiceUI && rest == nil && flashLines == nil
-                     && (activity.state == .ready || activity.state == .done))
+        let asked = (paradeUntil.map { $0 > Date() } ?? false) && !permission && !voiceUI
+        updateParade(idle: asked || (!permission && !voiceUI && rest == nil && flashLines == nil
+                     && (activity.state == .ready || activity.state == .done)), asked: asked)
     }
 
     /// Mascots wander over the status area after `paradeAfter` idle minutes.
-    private func updateParade(idle: Bool) {
+    private func updateParade(idle: Bool, asked: Bool = false) {
         guard let parade = parade, let title = titleLabel else { return }
-        let on = live && idle && config.paradeAfter > 0
-            && Date().timeIntervalSince(lastEvent) >= TimeInterval(config.paradeAfter * 60)
+        let on = live && idle && (asked || (config.paradeAfter > 0
+            && Date().timeIntervalSince(lastEvent) >= TimeInterval(config.paradeAfter * 60)))
         if on {
             let right = [modelBadge, fiveHourView, sevenDayView, sendButton].compactMap { $0 }
                 .filter { !$0.isHidden }.map(\.frame.minX).min() ?? (title.superview?.bounds.maxX ?? 0)
@@ -458,7 +472,7 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         if live && titleLabel != nil {
             let p = ParadeView(lineup: paradeLineup())
             p.isHidden = true
-            p.onTouch = { [weak self] in self?.lastEvent = Date(); self?.update() }
+            p.onTouch = { [weak self] in self?.lastEvent = Date(); self?.paradeUntil = nil; self?.update() }
             p.translatesAutoresizingMaskIntoConstraints = true
             parade = p
         }
