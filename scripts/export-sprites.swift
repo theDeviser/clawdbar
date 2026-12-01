@@ -17,6 +17,9 @@ enum ExportSprites {
         var author: String? = nil
         var github: String? = nil
         var description: String? = nil
+        var role: String? = nil
+        var catchphrase: String? = nil
+        var story: String? = nil
     }
     /// One frame and how many 1/15 s ticks it lasts.
     struct Run: Encodable { let rows: [String]; let ticks: Int }
@@ -96,6 +99,7 @@ enum ExportSprites {
             let width = frames.values.flatMap { $0 }.flatMap { $0 }.map(\.count).max() ?? 0
             var o = Out(name: j["name"] as? String ?? "Mascot", width: width, height: 12, palette: palette)
             o.author = j["author"] as? String; o.github = j["github"] as? String; o.description = j["description"] as? String
+            o.role = j["role"] as? String; o.catchphrase = j["catchphrase"] as? String; o.story = j["story"] as? String
             let names = ["idle": "Idle", "thinking": "Thinking", "working": "Working", "building": "Building", "alert": "Needs you",
                          "happy": "Done", "listening": "Listening", "resting": "Resting"]
             for (k, v) in frames { o.moods[names[k] ?? k] = v.map { Run(rows: $0, ticks: ticks) } }

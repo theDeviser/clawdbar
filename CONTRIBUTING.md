@@ -87,7 +87,7 @@ Settings → Mascot. To add one:
 3. **Check it.** Run `make mascots`. CI runs the same check.
 4. **Send it in**, either way:
    - **Issue:** open a [New mascot](../../issues/new?template=mascot.yml) issue and paste the file. A maintainer turns it into a PR.
-   - **Pull request:** add only `mascots/<id>/sprite.json`, with `"name"`, `"author"`, `"github"` (your username) and `"description"`.
+   - **Pull request:** add only `mascots/<id>/sprite.json`, with `"name"`, `"author"`, `"github"` (your username) and `"description"`, and for the gallery profile a `"role"`, a `"catchphrase"` and a short `"story"`.
 
    Either way, the **Mascot check** workflow validates the file, makes sure
    nothing outside that folder changed, and prints a pixel preview in the

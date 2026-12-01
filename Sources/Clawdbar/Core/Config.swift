@@ -185,6 +185,14 @@ struct Config: Codable, Equatable {
     var paradeAfter: Int
     /// Opt-in: token totals Claude Code records per project (numbers only).
     var tokenCounts: Bool
+    /// Names you gave your mascots, keyed by mascot id ("clawd", "custom:tempo").
+    var mascotNames: [String: String]
+
+    /// What to call a mascot: your name for it, or its own.
+    func name(for m: MascotCharacter) -> String {
+        let n = mascotNames[m.id]?.trimmingCharacters(in: .whitespaces) ?? ""
+        return n.isEmpty ? m.title : n
+    }
 
     static var defaultWidgets: [Widget] {
         (Device.hasPhysicalEsc ? [] : [.esc]) + [.mascot, .voice, .status, .fiveHour, .sevenDay]
@@ -207,10 +215,10 @@ struct Config: Codable, Equatable {
     ]
 
     static var defaults: Config {
-        Config(widgets: defaultWidgets, apps: defaultApps, diagnostics: false, mascot: .clawd, season: .auto, outfit: .seasonal, sounds: .away, limitLabel: .countdown, showUsageAge: false, paradeAfter: 10, tokenCounts: false)
+        Config(widgets: defaultWidgets, apps: defaultApps, diagnostics: false, mascot: .clawd, season: .auto, outfit: .seasonal, sounds: .away, limitLabel: .countdown, showUsageAge: false, paradeAfter: 10, tokenCounts: false, mascotNames: [:])
     }
 
-    init(widgets: [Widget], apps: [String], diagnostics: Bool, mascot: MascotCharacter, season: Season, outfit: Outfit, sounds: SoundMode, limitLabel: LimitLabel, showUsageAge: Bool, paradeAfter: Int, tokenCounts: Bool) {
+    init(widgets: [Widget], apps: [String], diagnostics: Bool, mascot: MascotCharacter, season: Season, outfit: Outfit, sounds: SoundMode, limitLabel: LimitLabel, showUsageAge: Bool, paradeAfter: Int, tokenCounts: Bool, mascotNames: [String: String]) {
         self.widgets = widgets
         self.apps = apps
         self.diagnostics = diagnostics
@@ -222,6 +230,7 @@ struct Config: Codable, Equatable {
         self.showUsageAge = showUsageAge
         self.paradeAfter = paradeAfter
         self.tokenCounts = tokenCounts
+        self.mascotNames = mascotNames
     }
 
     init(from decoder: Decoder) throws {
@@ -241,6 +250,7 @@ struct Config: Codable, Equatable {
         showUsageAge = try c.decodeIfPresent(Bool.self, forKey: .showUsageAge) ?? false
         paradeAfter = max(0, try c.decodeIfPresent(Int.self, forKey: .paradeAfter) ?? 10)
         tokenCounts = try c.decodeIfPresent(Bool.self, forKey: .tokenCounts) ?? false
+        mascotNames = (try? c.decodeIfPresent([String: String].self, forKey: .mascotNames)) ?? [:]
     }
 
     // MARK: Storage

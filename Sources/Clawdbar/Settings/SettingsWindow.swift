@@ -14,7 +14,9 @@ final class SettingsModel: ObservableObject {
 
     @Published var rows: [Row] { didSet { if rows != oldValue { commit() } } }
     @Published var diagnostics: Bool { didSet { if diagnostics != oldValue { commit() } } }
-    @Published var mascot: MascotCharacter { didSet { if mascot != oldValue { commit() } } }
+    @Published var mascot: MascotCharacter {
+        didSet { if mascot != oldValue { commit(); nickname = config.mascotNames[mascot.id] ?? "" } }
+    }
     @Published var season: Season { didSet { if season != oldValue { commit() } } }
     /// Which state the in-window preview shows (not saved).
     @Published var previewPermission = false
@@ -30,6 +32,16 @@ final class SettingsModel: ObservableObject {
     /// General or Advanced (not saved).
     @Published var tab = 0
     @Published var paradeAfter: Int { didSet { if paradeAfter != oldValue { commit() } } }
+    /// Your name for the mascot on show; empty keeps its own name.
+    @Published var nickname: String = "" {
+        didSet {
+            guard nickname != oldValue else { return }
+            let n = String(nickname.prefix(20))
+            config.mascotNames[mascot.id] = n.trimmingCharacters(in: .whitespaces).isEmpty ? nil : n
+            try? config.save()
+            onChange(config)
+        }
+    }
     @Published var tokenCounts: Bool { didSet { if tokenCounts != oldValue { commit() } } }
     @Published var showUsageAge: Bool { didSet { if showUsageAge != oldValue { commit() } } }
     @Published var limitLabel: LimitLabel { didSet { if limitLabel != oldValue { commit() } } }
@@ -56,6 +68,7 @@ final class SettingsModel: ObservableObject {
         showUsageAge = config.showUsageAge
         paradeAfter = config.paradeAfter
         tokenCounts = config.tokenCounts
+        nickname = config.mascotNames[config.mascot.id] ?? ""
     }
 
     private static func rows(for widgets: [Widget]) -> [Row] {
@@ -231,6 +244,11 @@ struct SettingsView: View {
                     Picker("Character", selection: $model.mascot) {
                         ForEach(model.mascots) { Text($0.title).tag($0) }
                     }
+                }
+                panelRow("Name") {
+                    TextField(model.mascot.title, text: $model.nickname)
+                        .frame(width: 150)
+                        .help("Give your mascot a name, or leave it empty to keep “\(model.mascot.title)”.")
                 }
                 panelRow("Outfit") {
                     Picker("Outfit", selection: $model.outfit) {

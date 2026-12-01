@@ -32,6 +32,9 @@ which one to draw.
   "name": "Sunny",
   "author": "Your Name",
   "github": "your-github-username",
+  "role": "Morale officer",
+  "catchphrase": "Every reset is a holiday.",
+  "story": "Three or four sentences: who it is and how it acts in each mood.",
   "palette": { "o": "#D77757", "k": "#1F1A17", "w": "#FFFFFF" },
   "fps": 4,
   "frames": {

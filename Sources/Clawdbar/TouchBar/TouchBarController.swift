@@ -225,11 +225,13 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
             case .custom(let id): return CustomSprite.load(id) ?? ClawdSprite()
             }
         }
-        var lineup: [(Sprite, Hat)] = [(sprite(config.mascot), config.hat)]
+        // Tempo the drummer leads when he's installed (he ships with the app).
+        var lineup: [(Sprite, Hat)] = config.mascot == .custom("tempo") ? [] : CustomSprite.load("tempo").map { [($0, Hat.none)] } ?? []
+        lineup.append((sprite(config.mascot), config.hat))
         if config.mascot != .clawd { lineup.append((ClawdSprite(), .none)) }
         lineup += [(ClawdSprite(), .propeller), (SparkySprite(), .none), (ClawdSprite(), .chef)]
-        lineup += CustomSprite.ids().filter { config.mascot != .custom($0) }.compactMap { CustomSprite.load($0) }.map { ($0, Hat.none) }
-        return Array(lineup.prefix(4))
+        lineup += CustomSprite.ids().filter { $0 != "tempo" && config.mascot != .custom($0) }.compactMap { CustomSprite.load($0) }.map { ($0, Hat.none) }
+        return Array(lineup.prefix(5))
     }
 
     // MARK: - Flash messages
@@ -289,7 +291,7 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         config.mascot = character
         mascot?.switchTo(character, direction: direction)
         mascot?.hat = config.hat
-        announce([character.title])
+        announce([config.name(for: character)])
     }
 
     /// A tap on the mascot answers for what's going on, without pretending

@@ -1,8 +1,11 @@
 {
  "name": "Sunny",
  "author": "Vedansh Tripathi",
- "license": "MIT",
+ "github": "theDeviser",
+ "role": "Morale officer",
+ "catchphrase": "Every reset is a holiday.",
  "description": "A cheerful pup in a propeller beanie, holding a swirl lollipop.",
+ "story": "Sunny found a propeller beanie at a summer fair and never took it off. She treats every limit reset like the first day of the holidays and keeps a swirl lollipop in reserve for long builds. When Claude needs you, she bounces until you notice. When it's done, the propeller spins so fast she almost takes off.",
  "fps": 4,
  "palette": {
   "t": "#D9A066",
@@ -281,6 +284,5 @@
     "...tt.....tt........"
    ]
   ]
- },
- "github": "theDeviser"
+ }
 }

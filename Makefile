@@ -93,6 +93,7 @@ site:
 	iconutil -c iconset Resources/AppIcon.icns -o $(BUILD)/site-icon.iconset
 	cp $(BUILD)/site-icon.iconset/icon_128x128@2x.png docs/icon.png
 	{ printf '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<link rel="icon" href="icon.png">\n</head>\n<body>\n'; cat docs/page.html; printf '\n</body>\n</html>\n'; } > docs/index.html
+	{ printf '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<link rel="icon" href="icon.png">\n</head>\n<body>\n'; cat docs/mascots-page.html; printf '\n</body>\n</html>\n'; } > docs/mascots.html
 	@echo "Site ready: open docs/index.html"
 
 # Validates every community mascot in mascots/.

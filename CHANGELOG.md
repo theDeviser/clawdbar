@@ -28,8 +28,9 @@ First public release.
 - **Clawd** acts out what Claude is doing. He carries files while it reads, hammers while it edits, celebrates with confetti when done and naps at the limit. In the morning he has coffee, and late at night he gets drowsy.
 - **Tap** for a reaction that fits the moment, or a trick when nothing's happening. **Swipe** to switch mascot (only the mascot moves). **Hold** for Settings.
 - **Outfits:** seasonal Santa hat with snow (1 Dec – 6 Jan), propeller beanie and lollipop, headphones, chef's hat. **Sparky** is an alternative character.
-- **Idle parade:** after a while with nothing happening, a few mascots wander across the bar over falling confetti.
-- **Custom mascots:** Settings → New Mascot saves a brief from your picture, and `/clawdbar-mascot <name>` in Claude Code draws it. **Community mascots** ship with the app; Sunny is the first.
+- **Idle parade:** after a while with nothing happening, the mascots march across the bar in single file over falling confetti, led by **Tempo**, a new drum-major mascot who drums in time with Claude.
+- **Name your mascot** in Settings, or keep its own name. The bar uses your name when you swipe to it.
+- **Custom mascots:** Settings → New Mascot saves a brief from your picture, and `/clawdbar-mascot <name>` in Claude Code draws it. **Community mascots** ship with the app (Tempo and Sunny so far), each with a profile (role, catchphrase, backstory) shown in the mascot gallery on the website.
 
 ### Settings and the Mac
 - **Settings** with a full-size live preview: drag widgets into any order, pick mascot and outfit on a 3× stage with every mood, and choose sounds. An **Advanced** page holds token counts, the idle parade, usage age and diagnostics.

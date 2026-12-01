@@ -24,7 +24,7 @@ tap, without leaving the keyboard.
 - **Talk:** tap or hold to dictate to Claude in Cursor, VS Code or the terminal. While you speak, the bar shows **Listening…**, then **Transcribing…**, with **Send** and **Clear** buttons right there.
 - **Clawd:** a mascot who acts out what Claude is doing: he carries files while Claude reads and hammers while it edits. Tap him for a trick; swipe him sideways to switch mascot. He has coffee in the morning and gets drowsy late at night. Choose an outfit, or [make your own mascot](#make-your-own-mascot).
 - **Limit breaks:** when a limit runs out, Clawd naps, the bar counts down to the reset, and suggests something to do away from the screen.
-- **Idle parade:** leave the bar alone for a while and a few mascots wander across it, with confetti drifting behind them. Any touch ends it.
+- **Idle parade:** leave the bar alone for a while and the mascots march across it in single file, led by Tempo the drummer, with confetti drifting behind them. Any touch ends it.
 - **Model and tokens:** an optional Model widget shows your default model and the session's mode, and opt-in token counts show your last session and today's total.
 - **Private by design:** no network access, no prompt text, no credentials. [More](#privacy).
 
@@ -85,8 +85,11 @@ Claude does the drawing with your plan. Clawdbar only saves the brief on your Ma
 
 ### Community mascots
 
-Mascots made by other users ship with the app. Pick them from Settings → Mascot.
-The first is **Sunny**, a pup in a propeller beanie with a swirl lollipop.
+Mascots made by other users ship with the app. Pick them from Settings → Mascot,
+and give yours a name if you like. So far there's **Tempo**, the drum major who
+leads the parade, and **Sunny**, a pup in a propeller beanie with a swirl
+lollipop. Meet them, with their backstories, in the
+[mascot gallery](https://thedeviser.github.io/clawdbar/mascots.html).
 **Made one you love?** [Donate it](CONTRIBUTING.md#donate-a-mascot), and it
 can ship in the next release with your name on it.
 
