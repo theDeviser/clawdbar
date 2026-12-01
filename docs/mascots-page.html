@@ -5,8 +5,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Silkscreen&display=swap">
 <style>
-/* Layout: a cast list. One wide stage per mascot (the Touch Bar's black glass,
-   blown up), its profile beside it, the parade marching across the top. */
+/* Layout: a roster of small cards (each a slice of black Touch Bar glass, all
+   acting out the same mood together), then a spotlight on the one you pick:
+   its profile beside a contact sheet of every mood at once. */
 :root {
   --bg: #E7E8EB; --surface: #F3F4F6; --fg: #16171A; --muted: #565A63; --line: #C6C9CF;
   --key: #18191C; --key-fg: #D9DADE; --bar: #000000; --coral: #D77757; --coral-ink: #9E4526;
@@ -20,13 +21,15 @@
 }
 :root[data-theme="dark"] { --bg: #121316; --surface: #1B1C20; --fg: #ECEDF0; --muted: #A0A4AD; --line: #2E3036; --key: #0B0B0D; --key-fg: #C9CACF; --coral-ink: #E99878; color-scheme: dark; }
 * { box-sizing: border-box; }
-body { background: var(--bg); color: var(--fg); font: 400 16px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+body { background: var(--bg); color: var(--fg); font: 400 16px/1.6 var(--body); -webkit-font-smoothing: antialiased; margin: 0; }
 .wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 a { color: inherit; }
 h1, h2, h3 { font-family: var(--display); line-height: 1.05; margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
 p { margin: 0; }
+button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; border-radius: 6px; }
-.eyebrow { font: 400 11px/1 var(--pixel); letter-spacing: .12em; text-transform: uppercase; color: var(--coral-ink); }
+.eyebrow, .role, .tag { font: 400 11px/1.2 var(--pixel); letter-spacing: .12em; text-transform: uppercase; color: var(--coral-ink); }
+canvas.px { image-rendering: pixelated; display: block; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
 nav.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 nav.top .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
@@ -38,34 +41,60 @@ nav.top .links a { text-decoration: none; } nav.top .links a:hover, nav.top .lin
 .gh svg { width: 17px; height: 17px; fill: currentColor; }
 @media (max-width: 640px) { nav.top .links { display: none; } nav.top .gh { margin-left: auto; } }
 
-header { padding-block: clamp(40px, 6vw, 72px) 28px; }
+header { padding-block: clamp(40px, 6vw, 72px) 0; }
 header h1 { font-size: clamp(40px, 6vw, 72px); font-weight: 800; margin-top: 14px; }
 header p.lede { color: var(--muted); font-size: 18px; max-width: 56ch; margin-top: 16px; }
 .parade { margin-top: 32px; height: calc(30px * 2.2); background: var(--bar); border-radius: 12px; position: relative; overflow: hidden; box-shadow: 0 0 0 1px #000, 0 0 28px -10px color-mix(in srgb, var(--coral) 55%, transparent); }
 .parade canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 
-.cast { display: grid; gap: 28px; padding-block: 40px 72px; }
-.profile { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px; align-items: center; padding: 22px; border: 1px solid var(--line); background: var(--surface); border-radius: 20px; }
-.profile > * { min-width: 0; }
-.stage { background: var(--bar); border-radius: 14px; aspect-ratio: 16 / 8; max-width: 100%; display: grid; place-items: center; position: relative; cursor: pointer; border: 0; padding: 0; width: 100%; }
-.stage canvas { width: 62%; image-rendering: pixelated; }
-.stage .mood { position: absolute; left: 12px; bottom: 10px; font: 400 10px var(--pixel); letter-spacing: .1em; text-transform: uppercase; color: #9A9CA3; }
-.stage .hint { position: absolute; right: 12px; bottom: 10px; font: 500 11px var(--body); color: #6E7178; }
-.outfits { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-.outfits canvas { width: 64px; height: 35px; background: var(--bar); border-radius: 8px; padding: 3px 4px; image-rendering: pixelated; }
-.who { display: grid; gap: 12px; }
-.who h2 { font-size: clamp(30px, 3.6vw, 42px); font-weight: 800; }
-.role { font: 400 11px var(--pixel); letter-spacing: .12em; text-transform: uppercase; color: var(--coral-ink); }
-.quote { font: 600 18px/1.4 var(--display); }
-.story { color: var(--muted); font-size: 15.5px; max-width: 60ch; }
+/* ---- roster */
+.roster { padding-block: 44px 0; }
+.roster-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.roster-head h2 { font-size: 22px; font-weight: 800; }
+.now { font: 400 11px var(--pixel); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.now b { color: var(--fg); font-weight: 400; }
+.now i { width: 7px; height: 7px; background: var(--coral); display: inline-block; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); gap: 14px; }
+.card { display: flex; flex-direction: column; text-align: left; padding: 8px 8px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; transition: border-color .15s, transform .15s, box-shadow .15s; text-decoration: none; min-width: 0; }
+.card:hover { border-color: color-mix(in srgb, var(--coral) 55%, var(--line)); transform: translateY(-2px); }
+.card[aria-pressed="true"] { border-color: var(--coral); box-shadow: 0 0 0 1px var(--coral), 0 10px 30px -18px var(--coral); }
+.card .glass { position: relative; height: 104px; border-radius: 10px; background: var(--bar); display: grid; place-items: end center; padding-bottom: 14px; overflow: hidden; }
+.card .no { position: absolute; left: 10px; top: 8px; font: 400 10px var(--pixel); color: #8E9098; letter-spacing: .1em; }
+.card .txt { padding: 12px 6px 0; display: grid; gap: 4px; min-width: 0; }
+.card .tag { font-size: 10px; line-height: 1.5; }
+.card .cn { display: block; font: 800 22px/1.05 var(--display); letter-spacing: -0.02em; font-weight: 800; overflow-wrap: anywhere; }
+.card .line { font-size: 13.5px; color: var(--muted); line-height: 1.4; }
+.card.open { border-style: dashed; background: transparent; }
+.card.open .glass { background: color-mix(in srgb, var(--bar) 92%, var(--coral)); place-items: center; padding: 0; }
+.card.open .q { font: 400 52px/1 var(--pixel); color: #8E9098; }
+
+/* ---- spotlight */
+.spot { margin-block: 28px 72px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(20px, 4vw, 48px); padding: clamp(18px, 3vw, 32px); border: 1px solid var(--line); background: var(--surface); border-radius: 22px; scroll-margin-top: 84px; }
+.spot > * { min-width: 0; }
+.who { display: grid; gap: 12px; align-content: start; }
+.who h2 { font-size: clamp(34px, 4.4vw, 52px); font-weight: 800; }
+.quote { font: 600 19px/1.4 var(--display); }
+.story { color: var(--muted); font-size: 15.5px; max-width: 58ch; }
 .credit { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
-.credit .av { width: 28px; height: 28px; border-radius: 50%; background: var(--line); overflow: hidden; display: grid; place-items: center; font: 600 11px var(--body); color: var(--fg); }
+.credit .av { width: 28px; height: 28px; border-radius: 50%; background: var(--line); overflow: hidden; display: grid; place-items: center; font: 600 11px var(--body); color: var(--fg); flex: none; }
 .credit .av img { width: 100%; height: 100%; display: block; }
-.adopt { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
-.adopt input { font: 500 14px var(--body); padding: 9px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); width: 180px; min-width: 0; }
+.adopt { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--line); }
+.adopt label { font-weight: 600; font-size: 14px; flex-basis: 100%; }
+.adopt input { font: 500 14px var(--body); padding: 9px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); width: 200px; min-width: 0; flex: 0 1 200px; }
 .adopt button { font: 600 14px var(--body); padding: 9px 14px; border-radius: 9px; border: 0; background: var(--key); color: var(--key-fg); cursor: pointer; }
 .adopt .msg { font-size: 13px; color: var(--muted); flex-basis: 100%; }
-@media (max-width: 820px) { .profile { grid-template-columns: minmax(0, 1fr); } }
+.sheet-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.sheet-head span:last-child { font-size: 13px; color: var(--muted); }
+.sheet { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tile { margin: 0; }
+.tile .glass { background: var(--bar); border-radius: 10px; aspect-ratio: 5 / 4; display: grid; place-items: end center; padding-bottom: 12%; }
+.tile figcaption { font-size: 12.5px; color: var(--muted); margin-top: 6px; text-align: center; }
+.outfits { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.outfit { display: grid; justify-items: center; gap: 4px; padding: 6px 6px 4px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; font-size: 12px; color: var(--muted); }
+.outfit .glass { background: var(--bar); border-radius: 6px; padding: 4px 8px 3px; }
+.outfit[aria-pressed="true"] { border-color: var(--coral); color: var(--fg); }
+@media (max-width: 880px) { .spot { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 420px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .card .glass { height: 84px; } .card .cn { font-size: 19px; } .card .line { display: none; } .sheet { gap: 6px; } }
 
 .join { background: var(--key); color: var(--key-fg); padding-block: clamp(56px, 8vw, 88px); }
 .join .wrap { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: center; }
@@ -84,7 +113,7 @@ footer { border-top: 1px solid var(--line); padding-block: 32px 48px; }
 footer p { font-size: 13px; color: var(--muted); }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); background: var(--key); color: var(--key-fg); padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; transition: .25s; pointer-events: none; z-index: 20; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .card:hover { transform: none; } }
 </style>
 
 <nav class="top" aria-label="Main">
@@ -104,13 +133,22 @@ footer p { font-size: 13px; color: var(--muted); }
   </div>
 </header>
 
-<main class="wrap cast" id="cast"></main>
+<main class="wrap">
+  <section class="roster" aria-labelledby="rosterTitle">
+    <div class="roster-head">
+      <h2 id="rosterTitle">The roster</h2>
+      <p class="now" aria-hidden="true"><i></i>All together: <b id="nowMood">Idle</b></p>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <section class="spot" id="spot" aria-live="polite"></section>
+</main>
 
-<section class="join">
+<section class="join" id="join">
   <div class="wrap">
     <div>
       <h2>Draw the next one.</h2>
-      <p>Add a picture in Settings → New Mascot, then paste this into any Claude Code chat. Claude draws it as pixel art for every mood. Send it in, and it can ship with your name and story in the next release.</p>
+      <p>Add a picture in Settings → New Mascot and Clawdbar turns it into pixel art on your Mac, ready for every mood. Want hand-drawn frames? Paste this into any Claude Code chat. Send it in, and it can ship with your name and story in the next release.</p>
       <div class="cmd"><code id="cmdMascot"><b>/clawdbar-mascot</b> your-mascot</code><button type="button" data-copy="cmdMascot">Copy</button></div>
     </div>
     <div class="actions">
@@ -132,6 +170,7 @@ footer p { font-size: 13px; color: var(--muted); }
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
 
   // ---- sprite playback (frames exported from the app's own drawing code)
   const cache = new Map();
@@ -142,68 +181,118 @@ footer p { font-size: 13px; color: var(--muted); }
   const total = r => r.reduce((a, x) => a + x.ticks, 0);
   const frameAt = (runs, t) => { if (!runs?.length) return null; if (reduce) return runs[0].rows; t %= total(runs); for (const r of runs) { if (t < r.ticks) return r.rows; t -= r.ticks; } return runs[0].rows; };
   const runsFor = (sp, m) => sp.moods[m] || (m === "Building" && sp.moods.Working) || sp.moods.Idle;
-  function draw(cv, sp, rows, dx = 0) {
-    if (!sp || !rows) return;
-    if (cv.width !== 22 || cv.height !== sp.height) { cv.width = 22; cv.height = sp.height; }
-    const g = cv.getContext("2d"); g.clearRect(0, 0, cv.width, cv.height);
-    g.drawImage(tile(sp, rows), Math.round((22 - sp.width) / 2 + dx), 0);
+
+  // Every canvas is a 22 × 15 box drawn at a whole-number scale, so pixels
+  // stay square and every mascot stands on the same floor.
+  const BOX_W = 22, BOX_H = 15;
+  function fit(cv, cssWidth) {
+    const dpr = window.devicePixelRatio || 1, k = Math.max(1, Math.floor(cssWidth * dpr / BOX_W));
+    if (cv.width !== BOX_W * k) { cv.width = BOX_W * k; cv.height = BOX_H * k; }
+    cv.style.width = BOX_W * k / dpr + "px"; cv.style.height = BOX_H * k / dpr + "px";
+    cv._k = k;
+  }
+  function draw(cv, sp, rows) {
+    if (!sp || !rows || !cv._k) return;
+    const g = cv.getContext("2d"), k = cv._k; g.imageSmoothingEnabled = false;
+    g.clearRect(0, 0, cv.width, cv.height);
+    g.drawImage(tile(sp, rows), Math.round((BOX_W - sp.width) / 2) * k, (BOX_H - sp.height) * k, sp.width * k, sp.height * k);
   }
 
   // ---- profiles: built-ins here, community mascots carry theirs in sprite.json
   const BUILT_IN = {
-    "Clawd": { role: "Lead act", catchphrase: "On it.", author: null,
+    "Clawd": { role: "Lead act", catchphrase: "On it.",
       story: "Clawd is the little character from Claude Code, drawn here as fan art. On your bar he carries files while Claude reads, swings a hammer while it edits and naps when a limit runs out. Mornings start with coffee; late nights get drowsy. He owns more hats than he needs.",
       outfits: ["Clawd", "Clawd · Santa", "Clawd · Propeller", "Clawd · Headphones", "Clawd · Chef"] },
-    "Sparky": { role: "Night-light", catchphrase: "Bzzt.", author: null,
+    "Sparky": { role: "Night-light", catchphrase: "Bzzt.",
       story: "Sparky is a round critter with a spark on its antenna that changes colour with Claude's mood: warm while thinking, coral while working, amber when it needs you, green when it's done. It was the first mascot drawn for Clawdbar and refused to leave." },
   };
-  const CAST = ["Clawd", ...SPRITES.filter(s => s.author && s.name !== "Tempo").map(s => s.name), "Sparky"];
-  if (byName.Tempo) CAST.splice(1, 0, "Tempo");
+  const CAST = ["Clawd", "Tempo", ...SPRITES.filter(s => s.author && s.name !== "Tempo").map(s => s.name), "Sparky"].filter(n => byName[n]);
+  const profile = name => { const sp = byName[name]; return Object.assign({}, BUILT_IN[name] || {}, sp.author ? sp : {}); };
+  const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const house = sp => !sp.author || sp.author === "Clawdbar";
   const MOODS = ["Idle", "Thinking", "Working", "Building", "Needs you", "Done", "Listening", "Resting"];
-  const MOOD_WORDS = { "Idle": "Idle", "Thinking": "Thinking", "Working": "Reading", "Building": "Editing", "Needs you": "Needs you", "Done": "Done", "Listening": "Listening", "Resting": "Napping at the limit" };
-  const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
+  const MOOD_WORDS = { "Idle": "Idle", "Thinking": "Thinking", "Working": "Reading", "Building": "Editing", "Needs you": "Needs you", "Done": "Done", "Listening": "Listening", "Resting": "Napping" };
+  const shownName = name => store.get("clawdbar-name-" + name) || name;
 
-  const cards = CAST.filter(n => byName[n]).map(name => {
-    const sp = byName[name], p = Object.assign({}, BUILT_IN[name] || {}, sp.author ? sp : {});
-    const id = "m-" + name.toLowerCase();
-    const el = document.createElement("article");
-    el.className = "profile"; el.id = id;
-    const credit = sp.author
-      ? `<p class="credit"><span class="av">${sp.github ? `<img src="https://github.com/${esc(sp.github)}.png?size=56" alt="" data-i="${esc(sp.author[0])}">` : esc(sp.author[0])}</span>Drawn by ${sp.github ? `<a href="https://github.com/${esc(sp.github)}" target="_blank" rel="noopener">${esc(sp.author)}</a>` : esc(sp.author)}</p>`
-      : `<p class="credit">Ships with Clawdbar</p>`;
-    const saved = store.get("clawdbar-name-" + name);
-    el.innerHTML = `
-      <div>
-        <button class="stage" type="button" aria-label="${esc(name)}. Click for a trick."><canvas width="22" height="${sp.height}"></canvas><span class="mood"></span><span class="hint">Click for a trick</span></button>
-        ${p.outfits ? `<div class="outfits" aria-label="Outfits">${p.outfits.filter(o => byName[o]).map(o => `<canvas data-o="${esc(o)}" width="22" height="12" title="${esc(o.replace("Clawd · ", "") || "Plain")}"></canvas>`).join("")}</div>` : ""}
-      </div>
+  // ---- roster: small cards, all acting out the same mood
+  const grid = $("#grid");
+  const roster = CAST.map((name, i) => {
+    const p = profile(name);
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "card"; b.setAttribute("aria-pressed", "false");
+    b.setAttribute("aria-controls", "spot");
+    b.innerHTML = `<span class="glass"><span class="no" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><canvas class="px" aria-hidden="true"></canvas></span>
+      <span class="txt"><span class="tag">${esc(p.role || "Community mascot")}</span><span class="cn">${esc(shownName(name))}</span>${p.catchphrase ? `<span class="line">“${esc(p.catchphrase)}”</span>` : ""}</span>`;
+    b.addEventListener("click", () => select(name, true));
+    grid.appendChild(b);
+    return { name, el: b, cv: $("canvas", b), sp: byName[name] };
+  });
+  const open = document.createElement("a");
+  open.className = "card open"; open.href = "#join";
+  open.innerHTML = `<span class="glass"><span class="no" aria-hidden="true">${String(CAST.length + 1).padStart(2, "0")}</span><span class="q" aria-hidden="true">?</span></span>
+    <span class="txt"><span class="tag">Open audition</span><span class="cn">Yours</span><span class="line">Make one from any picture.</span></span>`;
+  grid.appendChild(open);
+
+  // ---- spotlight: profile + every mood at once
+  const spot = $("#spot");
+  let current = null, sheetSprite = null, sheet = [], outfitTiles = [];
+  function select(name, fromClick) {
+    if (!byName[name]) name = CAST[0];
+    current = name; sheetSprite = byName[name];
+    roster.forEach(r => r.el.setAttribute("aria-pressed", String(r.name === name)));
+    const sp = byName[name], p = profile(name), saved = store.get("clawdbar-name-" + name);
+    const credit = house(sp)
+      ? `<p class="credit">Ships with Clawdbar</p>`
+      : `<p class="credit"><span class="av">${sp.github ? `<img src="https://github.com/${esc(sp.github)}.png?size=56" alt="" data-i="${esc(sp.author[0])}">` : esc(sp.author[0])}</span>Drawn by ${sp.github ? `<a href="https://github.com/${esc(sp.github)}" target="_blank" rel="noopener">${esc(sp.author)}</a>` : esc(sp.author)}</p>`;
+    const outfits = (p.outfits || []).filter(o => byName[o]);
+    spot.innerHTML = `
       <div class="who">
         <p class="role">${esc(p.role || "Community mascot")}</p>
         <h2 class="nm">${esc(saved || name)}</h2>
         ${p.catchphrase ? `<p class="quote">“${esc(p.catchphrase)}”</p>` : ""}
         <p class="story">${esc(p.story || p.description || "")}</p>
         ${credit}
-        <form class="adopt" aria-label="Name ${esc(name)}">
-          <input id="${id}-name" name="name" maxlength="20" placeholder="${esc(name)}" value="${esc(saved || "")}" aria-label="Your name for ${esc(name)}">
+        <form class="adopt">
+          <label for="adoptName">Give ${esc(name)} your own name</label>
+          <input id="adoptName" name="name" maxlength="20" placeholder="${esc(name)}" value="${esc(saved || "")}">
           <button type="submit">Adopt</button>
           <p class="msg">${saved ? `You adopted ${esc(name)} as <b>${esc(saved)}</b>. In Clawdbar, set the same name in Settings → Mascot → Name.` : `Keep the name ${esc(name)}, or give it your own.`}</p>
         </form>
+      </div>
+      <div>
+        <p class="sheet-head"><span class="eyebrow">Every mood</span><span>How ${esc(name)} looks on your bar</span></p>
+        <div class="sheet">${MOODS.map(m => `<figure class="tile"><span class="glass"><canvas class="px" data-m="${esc(m)}" aria-hidden="true"></canvas></span><figcaption>${MOOD_WORDS[m]}</figcaption></figure>`).join("")}</div>
+        ${outfits.length ? `<div class="outfits" role="group" aria-label="Outfits">${outfits.map(o => `<button type="button" class="outfit" data-o="${esc(o)}" aria-pressed="${o === name}"><span class="glass"><canvas class="px" aria-hidden="true"></canvas></span>${esc(o.replace(/^.* · /, "").replace(name, "Plain"))}</button>`).join("")}</div>` : ""}
       </div>`;
-    $("#cast").appendChild(el);
-    $$(".credit img", el).forEach(img => img.addEventListener("error", () => img.replaceWith(document.createTextNode(img.dataset.i))));
-    const form = $("form", el);
+    sheet = $$(".sheet canvas", spot).map(cv => ({ cv, mood: cv.dataset.m }));
+    outfitTiles = $$(".outfit", spot).map(b => ({ b, cv: $("canvas", b), sp: byName[b.dataset.o] }));
+    outfitTiles.forEach(t => t.b.addEventListener("click", () => {
+      sheetSprite = t.sp; outfitTiles.forEach(o => o.b.setAttribute("aria-pressed", String(o === t)));
+    }));
+    $$(".credit img", spot).forEach(img => img.addEventListener("error", () => img.replaceWith(document.createTextNode(img.dataset.i))));
+    const form = $("form", spot);
     form.addEventListener("submit", e => {
       e.preventDefault();
       const v = $("input", form).value.trim().slice(0, 20);
       store.set("clawdbar-name-" + name, v);
-      $(".nm", el).textContent = v || name;
+      $(".nm", spot).textContent = v || name;
+      $(".cn", roster.find(r => r.name === name).el).textContent = v || name;
       $(".msg", form).innerHTML = v ? `You adopted ${esc(name)} as <b>${esc(v)}</b>. In Clawdbar, set the same name in Settings → Mascot → Name.` : `Back to ${esc(name)}.`;
       toast(v ? `Hello, ${v}!` : `${name} it is.`);
     });
-    const card = { el, sp, cv: $(".stage canvas", el), label: $(".mood", el), outfitCvs: $$(".outfits canvas", el), moodIndex: 0, since: 0, trick: null, trickStart: 0 };
-    $(".stage", el).addEventListener("click", () => { const t = Object.keys(sp.tricks || {}); card.trick = t.length ? t[(Math.random() * t.length) | 0] : null; card.trickStart = tick; });
-    return card;
-  });
+    sizeAll();
+    if (fromClick) {
+      try { history.replaceState(null, "", "#" + slug(name)); } catch (e) {}
+      if (spot.getBoundingClientRect().top > innerHeight * 0.6) spot.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    }
+  }
+
+  function sizeAll() {
+    roster.forEach(r => fit(r.cv, Math.min(r.el.clientWidth * 0.62, 124)));
+    sheet.forEach(s => fit(s.cv, s.cv.parentElement.clientWidth * 0.72));
+    outfitTiles.forEach(t => fit(t.cv, 44));
+  }
+  addEventListener("resize", sizeAll);
 
   // ---- the parade strip: Tempo leads, the cast follows
   const pc = $("#parade"), pg = pc.getContext("2d");
@@ -235,24 +324,24 @@ footer p { font-size: 13px; color: var(--muted); }
     navigator.clipboard.writeText(el.textContent).then(() => toast("Copied to clipboard"), fallback);
   }));
 
-  // ---- clock: 15 ticks a second; each stage walks through every mood
-  let tick = 0, last = 0;
+  // ---- clock: 15 ticks a second; the roster changes mood together
+  let tick = 0, last = 0, moodIndex = 0, since = 0;
+  const nowMood = $("#nowMood");
   function loop(ts) {
     requestAnimationFrame(loop);
     if (ts - last < 1000 / 15) return;
     last = ts; tick++;
-    for (const c of cards) {
-      if (!reduce && tick - c.since > 38) { c.moodIndex = (c.moodIndex + 1) % MOODS.length; c.since = tick; }
-      const mood = MOODS[c.moodIndex];
-      let rows = null;
-      if (c.trick && c.sp.tricks?.[c.trick]) { const r = c.sp.tricks[c.trick]; if (tick - c.trickStart >= total(r)) c.trick = null; else rows = frameAt(r, tick - c.trickStart); }
-      draw(c.cv, c.sp, rows || frameAt(runsFor(c.sp, mood), tick - c.since));
-      const word = c.trick ? "A trick" : MOOD_WORDS[mood];
-      if (c.label.textContent !== word) c.label.textContent = word;
-      c.outfitCvs.forEach((o, i) => { const s = byName[o.dataset.o]; draw(o, s, frameAt(runsFor(s, "Idle"), tick + i * 9)); });
-    }
+    if (!reduce && tick - since > 45) { moodIndex = (moodIndex + 1) % MOODS.length; since = tick; nowMood.textContent = MOOD_WORDS[MOODS[moodIndex]]; }
+    const mood = MOODS[moodIndex];
+    roster.forEach(r => draw(r.cv, r.sp, frameAt(runsFor(r.sp, mood), tick - since)));
+    sheet.forEach(s => draw(s.cv, sheetSprite, frameAt(runsFor(sheetSprite, s.mood), tick)));
+    outfitTiles.forEach((t, i) => draw(t.cv, t.sp, frameAt(runsFor(t.sp, "Idle"), tick + i * 9)));
     drawParade();
   }
+
+  const fromHash = () => CAST.find(n => "#" + slug(n) === location.hash.toLowerCase());
+  select(fromHash() || CAST[0], false);
+  addEventListener("hashchange", () => { const n = fromHash(); if (n && n !== current) select(n, false); });
   requestAnimationFrame(loop);
 })();
 </script>
