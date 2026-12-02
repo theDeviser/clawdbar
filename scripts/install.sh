@@ -48,7 +48,7 @@ echo "→ Registering Claude Code hooks in $SETTINGS"
 cp "$SETTINGS" "$SETTINGS.bak-clawdbar-$STAMP"
 tmp=$(mktemp)
 jq --arg r "$RELAY" '
-  reduce ("SessionStart","SessionEnd","UserPromptSubmit","PreToolUse","PostToolUse","Notification","Stop") as $e (.;
+  reduce ("SessionStart","SessionEnd","UserPromptSubmit","PreToolUse","PostToolUse","Notification","Stop","SubagentStop") as $e (.;
     .hooks[$e] = ((.hooks[$e] // [])
       | if any(.[]; any(.hooks[]?; .command == $r)) then .
         else . + [{"hooks":[{"type":"command","command":$r}]}] end))

@@ -20,14 +20,21 @@ final class ActivityTracker {
     private var settleTimer: Timer?
     private(set) var edited: Set<String> = []
     private(set) var commands = 0
+    /// Subagents started in this session (Agent/Task calls) that haven't
+    /// stopped yet. Parallel agents all report under the parent's session.
+    private(set) var agents = 0
+    /// Claude ended its turn while agents were still running.
+    private var turnEndedEarly = false
     private let verbs: [String] = SpinnerVerbs.load().shuffled()
 
     var onUpdate: (() -> Void)?
 
+    deinit { timer?.invalidate(); settleTimer?.invalidate() }
+
     var isWorking: Bool {
         switch state {
         case .thinking, .tool: return true
-        default: return false
+        default: return agents > 0
         }
     }
 
@@ -42,6 +49,7 @@ final class ActivityTracker {
     func startTurn() {
         settleTimer?.invalidate()
         edited = []; commands = 0
+        turnEndedEarly = false
         turnStart = Date()
         turnDuration = nil
         nextVerb()
@@ -78,7 +86,32 @@ final class ActivityTracker {
     func needsPermission() { state = .permission; notify() }
     func waiting() { state = .waiting; notify() }
 
+    func agentStarted() { agents += 1; notify() }
+
+    /// Returns true when this was the last agent of a turn Claude already
+    /// ended, so the whole turn is now done.
+    @discardableResult
+    func agentFinished() -> Bool {
+        guard agents > 0 else { return false }
+        agents -= 1
+        if agents == 0 && turnEndedEarly {
+            turnEndedEarly = false
+            finishTurn()
+            return true
+        }
+        notify()
+        return false
+    }
+
     func finishTurn() {
+        // Background agents outlive the turn: keep showing them as working.
+        if agents > 0 {
+            turnEndedEarly = true
+            state = .thinking
+            startTimer()
+            notify()
+            return
+        }
         if let s = turnStart { turnDuration = Date().timeIntervalSince(s) }
         turnStart = nil
         state = .done
@@ -96,6 +129,7 @@ final class ActivityTracker {
     static let doneFor: TimeInterval = 60
 
     func reset() {
+        agents = 0; turnEndedEarly = false
         state = .ready
         turnStart = nil
         stopTimer()
@@ -105,6 +139,18 @@ final class ActivityTracker {
     // MARK: Display
 
     var title: String {
+        let base = baseTitle
+        guard agents > 0 else { return base }
+        let n = agents == 1 ? "1 agent" : "\(agents) agents"
+        switch state {
+        case .permission, .waiting: return base
+        case .tool(let d) where !d.hasPrefix("Agent: "):
+            return "\(n) · \(d)"
+        default: return "\(n) working"
+        }
+    }
+
+    private var baseTitle: String {
         switch state {
         case .ready: return "Ready"
         case .thinking: return verbs.isEmpty ? "Thinking…" : verbs[verbIndex % verbs.count] + "…"

@@ -12,11 +12,15 @@ section.
 ## [Unreleased]
 
 ### Added
+- **Parallel agents:** the status counts subagents Claude runs at once ("3 agents · Reading AppDelegate.swift"), keeps showing background agents after Claude's turn ends ("1 agent working"), and says Done when the last one finishes. The installer now adds the `SubagentStop` hook.
 - **Instant custom mascots:** New Mascot now turns your picture into pixel art on your Mac, ready to use at once. It finds the subject (transparent or plain backgrounds work best), crops to it, fits it to the bar and keeps up to 7 colours that read on black. Claude's `/clawdbar-mascot` is now an optional upgrade to hand-drawn frames.
 - **Every mood for every mascot:** moods a mascot doesn't draw itself are acted out automatically: thought puffs, a working bob, sparks, a hop with "!", confetti, sound waves, and a dimmed nap with "z".
 - **Start Parade** in the menu bar menu: the parade marches for 30 seconds right away (a tap ends it sooner). Permission prompts and dictation still take over.
 - **New mascot gallery layout:** a roster of small cards that all act out the same mood together, and a spotlight on the one you pick with every mood side by side, outfits for Clawd, and a link to share (e.g. `mascots.html#tempo`).
 - **Picture rules, stated up front:** PNG, JPEG, HEIC, WebP, GIF or TIFF, at least 64 px, up to 25 MB. WebP is newly accepted, and unreadable or too-small pictures get a clear message.
+
+### Fixed
+- **Busy sessions show again:** a chat left idle ("Claude is waiting for your input") no longer outranks sessions that are working, so the bar follows whichever session is busy. Sessions closed without ending fade out after 20 minutes of silence.
 
 ## [0.1.0] - 2026-12-01
 

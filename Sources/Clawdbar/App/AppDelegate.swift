@@ -25,6 +25,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var server: HookServer?
     private var statusItem: NSStatusItem?
     private var permissionMessage: String?
+    private var sawSubagentStop = false
+    private static let agentTools: Set<String> = ["Agent", "Task"]
     private var watchedAppFrontmost = false
     private var settingsOpen = false
     /// "Show on Touch Bar" in the menu; off hides the bar until switched back.
@@ -111,23 +113,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             voice.promptSubmitted()
             activity.startTurn()
         case "PreToolUse":
+            if Self.agentTools.contains(obj["tool_name"] as? String ?? "") { activity.agentStarted() }
             activity.tool(name: obj["tool_name"] as? String ?? "", input: obj["tool_input"] as? [String: Any] ?? [:])
         case "PostToolUse":
             permissionMessage = nil
+            // Installs without the SubagentStop hook count agents down here.
+            if !sawSubagentStop, Self.agentTools.contains(obj["tool_name"] as? String ?? "") { activity.agentFinished() }
             activity.toolFinished()
+        case "SubagentStop":
+            sawSubagentStop = true
+            if activity.agentFinished() { Sounds.play(.done) }
         case "Notification":
             let message = obj["message"] as? String ?? ""
-            if message.localizedCaseInsensitiveContains("permission") {
+            let type = obj["notification_type"] as? String
+            // "Claude is waiting for your input" comes a minute after a turn
+            // ends. That session is simply idle; it mustn't outrank busy ones.
+            if type == "idle_prompt" || message.localizedCaseInsensitiveContains("waiting for your input") {
+                break
+            }
+            if type == "permission_prompt" || (type == nil && message.localizedCaseInsensitiveContains("permission")) {
                 if permissionMessage == nil { Sounds.play(.attention) }
                 permissionMessage = message
                 prefer = id
                 activity.needsPermission()
-            } else {
+            } else if type == nil || type == "elicitation_dialog" {
                 activity.waiting()
             }
         case "Stop":
             permissionMessage = nil
-            if activity.isWorking { Sounds.play(.done) }
+            if activity.isWorking && activity.agents == 0 { Sounds.play(.done) }
             activity.finishTurn()
         default:
             break
@@ -153,6 +167,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// Needs-you beats working beats done beats ready; ties go to the most
     /// recent. A tap on the status pins a session for 30 s.
     private func chooseActive(prefer: String? = nil) {
+        // Forget sessions that went quiet (closed windows never send
+        // SessionEnd): 20 minutes idle, 45 working, 2 hours on a permission.
+        let now = Date()
+        sessions = sessions.filter { _, s in
+            let t = s.tracker
+            let limit: TimeInterval = t.state == .permission ? 7200 : t.isWorking ? 2700 : 1200
+            return now.timeIntervalSince(s.last) < limit
+        }
         if let p = prefer, sessions[p] != nil {
             activeID = p; pinned = nil
         } else if let p = pinned, p.until > Date(), sessions[p.id] != nil {
@@ -162,9 +184,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             func rank(_ s: Session) -> Int {
                 switch s.tracker.state {
                 case .permission, .waiting: return 3
-                case .thinking, .tool: return 2
+                case _ where s.tracker.isWorking: return 2
                 case .done: return 1
-                case .ready: return 0
+                default: return 0
                 }
             }
             activeID = sessions.max { (rank($0.value), $0.value.last) < (rank($1.value), $1.value.last) }?.key

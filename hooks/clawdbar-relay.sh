@@ -23,6 +23,7 @@ event=$("$jq" -c --arg host "${__CFBundleIdentifier:-}" '
   def str(f): if type == "string" then f else null end;
   {
     hook_event_name, session_id, tool_name, message, action,
+    notification_type: (.notification_type | str(.)),
     project: (.cwd | str(split("/") | last)),
     host: (if $host == "" then null else $host end),
     mode: (.permission_mode | str(.)),
