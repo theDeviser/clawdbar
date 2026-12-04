@@ -2,8 +2,12 @@
 """Synthesises Clawdbar's sound cues into Resources/Sounds/*.wav.
 
 Original, tiny and soft: each cue is timed to its interaction (a tap is a
-tick, "done" is a rising chirp). No samples, no third-party audio.
+tick, "done" is a rising chirp). These use no samples.
     python3 scripts/make-sounds.py
+
+Only the app's own chirps are made here. The scene effects (ignite, clash,
+whoosh, hit, ko, powerup, alarm, buzz, sparkle) are CC0 recordings listed in
+Resources/Sounds/CREDITS.md; this script never writes those files.
 """
 import math, os, struct, wave
 

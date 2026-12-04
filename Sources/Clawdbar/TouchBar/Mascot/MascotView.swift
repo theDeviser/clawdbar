@@ -61,6 +61,7 @@ struct Frame {
     let still: Bool        // macOS "Reduce motion"
     var night = false      // 23:00–05:00: idle gets drowsy
     var morning = false    // 05:00–10:00: idle comes with coffee
+    var watching = false   // a scene is playing to its right: eyes on the stage
 }
 
 /// A grid of square "pixels" drawn with fills — crisp at any scale.
@@ -89,6 +90,8 @@ final class MascotView: NSView {
         didSet { if mood != oldValue { moodStart = tick; needsDisplay = true } }
     }
     var hat = Hat.none { didSet { needsDisplay = true } }
+    /// A scene is playing beside the mascot: it turns to watch.
+    var watching = false { didSet { needsDisplay = true } }
     var onLongPress: (() -> Void)?
     /// Horizontal swipe: +1 = swiped left (next), −1 = swiped right (previous).
     var onSwipe: ((Int) -> Void)?
@@ -182,7 +185,7 @@ final class MascotView: NSView {
         let hour = Calendar.current.component(.hour, from: Date())
         let frame = Frame(mood: mood, tick: still ? 0 : tick, moodTick: still ? 0 : tick - moodStart,
                           trick: still ? nil : trick, trickTick: tick - trickStart, hat: hat, still: still,
-                          night: hour >= 23 || hour < 5, morning: (5..<10).contains(hour))
+                          night: hour >= 23 || hour < 5, morning: (5..<10).contains(hour), watching: watching)
         // Swipe: old character slides out, new one slides in (3 + 3 ticks).
         if let s = slide {
             let k = tick - s.start, w = bounds.width

@@ -139,6 +139,9 @@ struct ClawdSprite: Sprite {
             c.fill(20, 4, 1, 1, Palette.track); c.fill(20, 3, 1, 1, Palette.track)
         }
 
+        // Watching a scene: eyes on the stage to the right (blinks still show).
+        if f.watching, f.trick == nil, eyes == .ahead || eyes == .left { eyes = .right }
+
         // Eyes (rows 4–5, 1×2)
         let ink = Palette.ink
         func eye(_ x: Int) { c.fill(x, 4, 1, 2, ink) }

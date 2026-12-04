@@ -1,0 +1,28 @@
+# Sound credits
+
+The scene effects come from freely shared game-audio packs. Every source is
+released under **CC0 1.0** (public domain dedication,
+<https://creativecommons.org/publicdomain/zero/1.0/>). CC0 asks for no credit.
+We credit the authors anyway, with thanks.
+
+Each file was cut to length, layered where noted, peak-normalised, faded out
+and saved as 16-bit mono 44.1 kHz WAV.
+
+| File | Source (pack → file) | Author | Link | Licence |
+|---|---|---|---|---|
+| `ignite.wav` | Digital Audio → `phaserUp3.mp3`, layered over Sci-Fi Sounds → `forceField_000.ogg` | Kenney | [Digital Audio](https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc), [Sci-Fi Sounds](https://opengameart.org/content/sci-fi-sounds) | CC0 |
+| `clash.wav` | Impact → `qubodupImpactMetal.flac`, layered with Sci-Fi Sounds → `laserSmall_001.ogg` | Iwan "qubodup" Gabovitch; Kenney | [Impact](https://opengameart.org/content/impact), [Sci-Fi Sounds](https://opengameart.org/content/sci-fi-sounds) | CC0 |
+| `whoosh.wav` | RPG Sound Pack → `battle/swing.wav` | artisticdude | [RPG Sound Pack](https://opengameart.org/content/rpg-sound-pack) | CC0 |
+| `hit.wav` | Punch → `qubodupPunch04.flac` | Iwan "qubodup" Gabovitch | [Punch](https://opengameart.org/content/punch) | CC0 |
+| `ko.wav` | Sci-Fi Sounds → `lowFrequency_explosion_001.ogg`, layered with RPG Sound Pack → `inventory/metal-ringing.wav` | Kenney; artisticdude | [Sci-Fi Sounds](https://opengameart.org/content/sci-fi-sounds), [RPG Sound Pack](https://opengameart.org/content/rpg-sound-pack) | CC0 |
+| `powerup.wav` | Digital Audio → `powerUp11.mp3` | Kenney | [Digital Audio](https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc) | CC0 |
+| `alarm.wav` | Interface Sounds → `maximize_006.ogg`, played twice | Kenney | [Interface Sounds](https://opengameart.org/content/interface-sounds) | CC0 |
+| `buzz.wav` | Interface Sounds → `error_006.ogg` | Kenney | [Interface Sounds](https://opengameart.org/content/interface-sounds) | CC0 |
+| `sparkle.wav` | Interface Sounds → `confirmation_003.ogg` | Kenney | [Interface Sounds](https://opengameart.org/content/interface-sounds) | CC0 |
+
+Each linked OpenGameArt page lists the licence as CC0. The Sci-Fi Sounds and
+Interface Sounds packs also ship a `License.txt` that says "Creative Commons
+Zero, CC0". Kenney's packs are also on <https://kenney.nl>.
+
+The other cues (`attention`, `done`, `rest`, `tap`, `talk-start`,
+`talk-stop`) are Clawdbar's own. `scripts/make-sounds.py` synthesises them.

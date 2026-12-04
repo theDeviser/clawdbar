@@ -9,6 +9,8 @@ import AppKit
 enum Sounds {
     enum Cue: String {
         case talkStart = "talk-start", talkStop = "talk-stop", tap, attention, done, rest
+        // Scene effects
+        case ignite, clash, whoosh, hit, ko, powerup, alarm, buzz, sparkle
         var isAlert: Bool { self == .attention || self == .done || self == .rest }
     }
 
@@ -33,6 +35,19 @@ enum Sounds {
         output(cue)
     }
 
+    /// Scene effects: with Sounds set to Always, or (unless Sounds is Off)
+    /// for a scene you started yourself from the menu or Settings.
+    static var sceneSounds = true
+    static func scene(_ cue: Cue, asked: Bool) {
+        guard sceneSounds else { return }
+        switch mode {
+        case .off: return
+        case .away: guard asked else { return }
+        case .always: break
+        }
+        output(cue, volume: 0.45)
+    }
+
     /// The cue that goes with a mood, for previews.
     static func cue(for mood: Mood) -> Cue? {
         switch mood {
@@ -44,14 +59,14 @@ enum Sounds {
         }
     }
 
-    private static func output(_ cue: Cue) {
+    private static func output(_ cue: Cue, volume: Float = 0.6) {
         if cache[cue] == nil,
            let url = Bundle.main.url(forResource: cue.rawValue, withExtension: "wav", subdirectory: "Sounds") {
             cache[cue] = NSSound(contentsOf: url, byReference: true)
         }
         guard let sound = cache[cue] else { return }
         sound.stop()
-        sound.volume = 0.6
+        sound.volume = volume
         sound.play()
     }
 }
