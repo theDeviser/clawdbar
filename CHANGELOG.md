@@ -11,6 +11,39 @@ section.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-04
+
+### Added
+- **Two new scenes:**
+  - **Limit boss:** a meter monster climbs out of your 5-hour bar, as tall as your real usage. It boasts about your percentage and counters Clawd's charge with a "429". Clawd gets back up with a coffee ("Cache hit."), and three hits light up the real bar. The boss shrinks into a clock that shows your real reset time. It turns up by itself once per 5-hour window when you pass 80%.
+  - **The heist:** a night-time cookie job with laser beams, a guard robot sweeping a torch, and a cookie jar. There are three endings: a clean getaway that ducks behind the limit bars, getting caught and sharing the cookie, or a fortune cookie with advice.
+- **The duel is filmed like a showdown:** the referee calls the fight, there's a close-up on both fighters' eyes, a taunt and a reply in speech bubbles, and faster clashes. It has four endings: a draw, a K.O. either way (with a freeze-frame and the winner's line), or the rare **Golden mode**, where the fallen Clawd rises glowing gold: "This is the power of the Clawd."
+- **Rematch:** when two Claude sessions finish within a minute of each other, the duel plays as a rematch. The bar keeps a running score ("Rematch · Blue 3 – Red 2") on this Mac.
+- **Your mascot watches the show:** during a scene, the mascot in its slot turns to watch the stage and reacts to the big moments: it jumps at a hit, hides its eyes at a close call, and spins at a win.
+- **Choose the idle scene:** Settings → Scenes & Seasons → Idle scene picks one scene, or Take turns.
+- **Scenes** submenu in the menu bar, with every scene.
+- **Comic-style dialogue:** characters speak in small white speech bubbles with a tail pointing at the speaker and an outline in their colour. Narration sits in a small amber caption box, and big moments get one outlined word ("K.O.", "429"). The text is sized to match the mascots.
+- **Scene sound effects:** blades igniting, clashes, hits, K.O., the power-up, the heist alarm, and more. They come from free CC0 sound packs by Kenney, qubodup and artisticdude, credited in `Resources/Sounds/CREDITS.md`. They play when Sounds is Always, or for a scene you start yourself (unless Sounds is Off).
+- **Contribute a scene without a Touch Bar:**
+  - pitch an idea with the new Scene issue form; once the maintainer replies **LGTM**, it's picked up for the next release, built, and a GIF preview is posted in the issue
+  - or build it with your own Claude using the `/clawdbar-scene` skill
+  - `make scene-preview SCENE=<id>` renders a contact sheet and a GIF of any scene
+  - pull requests get a preview automatically and are labelled `scene` (and `community` for contributors). The person who pitched the idea is credited on the website and in the release notes
+- **Scenes page** on the website, with creator and idea badges on every scene.
+- **Limit rings:** Settings → Touch Bar → Limits style can show both plan limits as one small dial instead of two bars. The inner ring is the 5-hour limit and the outer ring is the week, and each fills clockwise. Choose **Rings + numbers** for a "5h 42% / 7d 12%" legend, or **Rings** for the dial alone. A ring turns dashed at 90%, and tapping the dial reads out both resets. Scenes get the room the bars freed up.
+- **Scene sounds** switch in Settings → Sounds, to keep the scene effects off while other sounds stay on.
+
+### Changed
+- **Try a scene** in Settings plays in the preview pane by default. Switch **Play in** to Touch Bar to see it on the bar itself.
+- **Talk is now a mic button:** a 44 pt icon instead of a 70 pt "Talk" button. While you dictate it shows a pulsing record dot, and the status text says "Listening…" with the time.
+- **Tighter limit bars:** each label sits right next to its bar, and the bars are narrower, which leaves more room for the status text and scenes.
+- **Lighter speech-bubble outlines,** equally thin all the way round.
+- The Settings window no longer puts its own controls on the Touch Bar, so Clawdbar's bar stays as it is while you edit.
+
+### Fixed
+- **The bar no longer shifts left while Settings is open.** macOS hides the bar's ✕ while Clawdbar itself is in front; Clawdbar now fills that space, so nothing moves.
+- **Settings sidebar responds to clicks:** the section list is now made of plain buttons, so one click always switches section.
+
 ## [0.2.0] - 2026-12-04
 
 ### Added
@@ -35,7 +68,6 @@ section.
 - **Diagnostics logs are private:** `events.log` and `voice.log` in `~/.clawdbar` are now readable by you only, like the rest of that folder.
 
 ### Fixed
-- **Settings sidebar responds to clicks:** the section list is now made of plain buttons, so one click always switches section.
 - **Much lighter on battery:** animations (mascot, snow, parade) now share one clock that stops whenever the bar isn't on screen. Before, they kept drawing in the background at about 5% CPU all day; now it's 0% when hidden and about 3.5% while showing, with half the snow redraws. Memory stays around 13–22 MB: 40 rounds of hiding and showing the bar added under 1 MB, and quiet sessions (and their timers) are now released instead of piling up.
 - **Busy sessions show again:** a chat left idle ("Claude is waiting for your input") no longer outranks sessions that are working, so the bar follows whichever session is busy. Sessions closed without ending fade out after 20 minutes of silence.
 
