@@ -1,3 +1,15 @@
+# Labels for pull requests, applied by actions/labeler (Mascots and Scenes
+# workflows). Top-level entries under a label are alternatives (any match).
 mascot:
   - changed-files:
       - any-glob-to-any-file: "mascots/**"
+
+# A scene file or the scene catalog. MascotView.swift is the Touch Bar
+# mascot, not a scene. A mascot made for a scene comes with its scene file.
+scene:
+  - changed-files:
+      - any-glob-to-any-file: "Sources/Clawdbar/TouchBar/Mascot/SceneCatalog.swift"
+  - changed-files:
+      - all-globs-to-any-file:
+          - "Sources/Clawdbar/TouchBar/Mascot/*View.swift"
+          - "!Sources/Clawdbar/TouchBar/Mascot/MascotView.swift"

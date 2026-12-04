@@ -1,0 +1,80 @@
+name: Scene pitch
+description: Pitch an idle scene for the Touch Bar. If it ships, it's credited to you.
+title: "Scene: "
+labels: ["scene", "community"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Scenes are 30-second pixel-art short films that play where the status sits when the bar is idle: a stage about 96 × 12 pixels, with comic speech bubbles, alternative endings and the bar itself as a prop (the limit bars, your mascot, the time of day). Any Claude update or a tap ends one at once. Watch the [scenes](https://thedeviser.github.io/clawdbar/) for the feel.
+        No Touch Bar needed to pitch or to build one: `/clawdbar-scene` in Claude Code builds it from this issue, and `make scene-preview` shows it as a GIF.
+  - type: input
+    id: name
+    attributes: { label: Scene name, placeholder: Gone fishing }
+    validations: { required: true }
+  - type: input
+    id: logline
+    attributes:
+      label: Logline
+      description: The whole scene in one sentence.
+      placeholder: Clawd fishes all afternoon and finally hooks something huge… it's a boot.
+    validations: { required: true }
+  - type: textarea
+    id: story
+    attributes:
+      label: Storyline, beat by beat
+      description: Roughly what happens second by second, the speech bubbles (about 28 characters each) and the ending(s) with rough odds.
+      placeholder: |
+        0–2 s   caption "Gone fishing"
+        2–8 s   Clawd casts; the float bobs. Bubble: "Any minute now."
+        8–12 s  a nibble… a huge pull, freeze-frame
+        12–15 s it's a boot (60%), a fish (35%), or a golden fish (5%)
+    validations: { required: true }
+  - type: textarea
+    id: cast
+    attributes:
+      label: Characters and props
+      description: Clawd, existing mascots (Tempo, Sunny, …), or new characters. For a new character, attach reference images here (your own art or photos you have the rights to); it becomes a mascot first, then joins the scene.
+      placeholder: Clawd, plus a grumpy pixel fish (reference attached), a float and a rod.
+  - type: textarea
+    id: bar
+    attributes:
+      label: How it plays with the bar
+      description: Does it touch the limit bars (the 5-hour bar can light up, things can hide behind it), react to your real usage or sessions, make the mascot in its slot react? Which sounds (clash, whoosh, hit, K.O. bell, power-up, alarm, buzzer, sparkle)?
+    validations: { required: true }
+  - type: dropdown
+    id: when
+    attributes:
+      label: When should it play?
+      options:
+        - When idle, taking turns with the others
+        - On a trigger (describe it above)
+        - In a season or on a date (describe it above)
+        - Only from the menu
+    validations: { required: true }
+  - type: textarea
+    id: still
+    attributes:
+      label: The still frame
+      description: Under Reduce motion the scene shows one frame. Which moment reads best on its own?
+  - type: input
+    id: credit
+    attributes: { label: Credit the idea to (name and GitHub username), placeholder: Ada Lovelace (@ada) }
+    validations: { required: true }
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Building it
+      options:
+        - label: I'd like to build it myself with `/clawdbar-scene` and open the pull request.
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Ground rules
+      options:
+        - label: It's my own idea, with no characters, names, quotes, music or logos from films, games, shows or other companies.
+          required: true
+        - label: It's kind and work-safe, with no flashing faster than three times a second.
+          required: true
+        - label: I'm happy for it to be MIT-licensed and credited to me as the idea.
+          required: true

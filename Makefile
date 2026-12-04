@@ -6,6 +6,8 @@
 #   make lint       shellcheck the scripts (if installed)
 #   make privacy    build, then prove no network/transcript/credential access
 #   make icon       regenerate Resources/AppIcon.icns
+#   make scene-preview SCENE=duel [SEED=3]   render a scene to PNG + GIF, no Touch Bar needed
+#   make scene-post ISSUE=42 SCENE=duel [SEED=3] [DRY_RUN=1]   post that preview into the pitch issue
 
 APP      := Clawdbar
 VERSION  := $(shell cat VERSION)
@@ -23,7 +25,7 @@ TARGET   := macos12.0
 # macOS asks once, fresh, after each update.
 SIGN_IDENTITY ?= $(or $(shell security find-identity -v -p codesigning 2>/dev/null | grep -m1 -oE '"(Developer ID Application|Apple Development): [^"]+"' | tr -d '"'),-)
 
-.PHONY: all build bundle install uninstall release lint privacy icon mascots site clean
+.PHONY: all build bundle install uninstall release lint privacy icon mascots site scene-preview scene-post clean
 
 all: bundle
 
@@ -83,7 +85,7 @@ icon:
 	iconutil -c icns $(BUILD)/AppIcon.iconset -o Resources/AppIcon.icns
 
 # The website. Source: docs/page.html. Generated (git-ignored, built by the
-# Pages workflow): docs/index.html, docs/sprites.js (frames exported from the
+# Pages workflow): docs/index.html, docs/mascots.html, docs/scenes.html, docs/sprites.js (frames exported from the
 # app's own drawing code), docs/sounds/, docs/icon.png.
 site:
 	mkdir -p $(BUILD) docs/sounds
@@ -94,9 +96,25 @@ site:
 	cp $(BUILD)/site-icon.iconset/icon_128x128@2x.png docs/icon.png
 	{ printf '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<link rel="icon" href="icon.png">\n</head>\n<body>\n'; cat docs/page.html; printf '\n</body>\n</html>\n'; } > docs/index.html
 	{ printf '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<link rel="icon" href="icon.png">\n</head>\n<body>\n'; cat docs/mascots-page.html; printf '\n</body>\n</html>\n'; } > docs/mascots.html
+	{ printf '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<link rel="icon" href="icon.png">\n</head>\n<body>\n'; cat docs/scenes-page.html; printf '\n</body>\n</html>\n'; } > docs/scenes.html
 	python3 scripts/make-changelog.py CHANGELOG.md docs/changelog-page.html > $(BUILD)/changelog-body.html
 	{ printf '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<link rel="icon" href="icon.png">\n</head>\n<body>\n'; cat $(BUILD)/changelog-body.html; printf '\n</body>\n</html>\n'; } > docs/changelog.html
 	@echo "Site ready: open docs/index.html"
+
+# A scene without a Touch Bar: key frames (PNG) and the whole 30 s (GIF) in
+# build/scene-preview/, drawn by the app's own code. SEED picks the ending.
+scene-preview:
+	@test -n "$(SCENE)" || { echo "usage: make scene-preview SCENE=<id> [SEED=n]"; exit 2; }
+	mkdir -p $(BUILD)/scene-preview
+	swiftc -parse-as-library -swift-version 5 scripts/preview-scene.swift $(filter-out Sources/Clawdbar/App/main.swift,$(SOURCES)) -o $(BUILD)/preview-scene
+	$(BUILD)/preview-scene $(SCENE) $(BUILD)/scene-preview $(SEED)
+	@[ -n "$$CI" ] || open $(BUILD)/scene-preview/$(SCENE).gif
+
+# Renders a scene and posts the GIF into its pitch issue (via the
+# scene-previews branch; see the script). DRY_RUN=1 prints instead of posting.
+scene-post:
+	@test -n "$(ISSUE)" -a -n "$(SCENE)" || { echo "usage: make scene-post ISSUE=<n> SCENE=<id> [SEED=n] [DRY_RUN=1]"; exit 2; }
+	SEED="$(SEED)" ./scripts/post-scene-preview.sh "$(ISSUE)" "$(SCENE)"
 
 # Validates every community mascot in mascots/.
 mascots:

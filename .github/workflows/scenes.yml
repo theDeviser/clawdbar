@@ -1,0 +1,166 @@
+name: Scenes
+
+# Community scenes, from pitch to credit:
+#   accepted  the repo owner comments "LGTM" on a scene pitch (an issue
+#             labelled "scene"), or labels it "scene: accepted" by hand:
+#             label it "scene: accepted" + "next release" and thank the pitcher
+#   label     a pull request changes a scene: label it "scene" (and
+#             "community" if the owner didn't open it); never checks out PR code
+#   preview   a pull request changes a scene: render it to PNG + GIF (no
+#             Touch Bar needed) and attach them as an artifact (read-only)
+#   credit    a merged pull request says "Idea: @handle (#123)": tell #123 it
+#             shipped with credit and close it (never checks out PR code)
+# Untrusted text (comments, issue and PR bodies, user names) only ever
+# reaches the scripts through environment variables.
+on:
+  issue_comment:
+    types: [created]
+  issues:
+    types: [labeled]
+  pull_request:
+    paths:
+      - "Sources/Clawdbar/TouchBar/Mascot/*View.swift"
+      - "Sources/Clawdbar/TouchBar/Mascot/SceneCatalog.swift"
+      - "mascots/**"
+  pull_request_target:
+    types: [opened, reopened, synchronize, closed]
+
+permissions:
+  contents: read
+
+jobs:
+  accepted:
+    name: Pitch accepted
+    # LGTM counts only from the repo owner, on an issue (not a pull request)
+    # labelled "scene". Adding "scene: accepted" by hand needs triage access.
+    if: >-
+      (github.event_name == 'issue_comment'
+        && !github.event.issue.pull_request
+        && github.event.comment.author_association == 'OWNER'
+        && github.event.comment.user.login == github.repository_owner
+        && contains(github.event.issue.labels.*.name, 'scene')
+        && !contains(github.event.issue.labels.*.name, 'scene: accepted'))
+      || (github.event_name == 'issues' && github.event.label.name == 'scene: accepted')
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Is it an LGTM?
+        id: lgtm
+        env:
+          EVENT: ${{ github.event_name }}
+          COMMENT: ${{ github.event.comment.body }}
+        run: |
+          if [ "$EVENT" = "issues" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # The whole trimmed comment, or its first line, is "LGTM" (any case).
+          first=$(printf '%s\n' "$COMMENT" | tr -d '\r' | sed -e '/^[[:space:]]*$/d' | head -1 | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')
+          if printf '%s' "$first" | grep -qixE 'lgtm'; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Not an LGTM comment; nothing to do."
+          fi
+      - name: Accept, queue and thank the pitcher
+        if: steps.lgtm.outputs.go == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+        run: |
+          gh label create "scene: accepted" --repo "$REPO" --color 5E5CE6 --description "Scene pitch approved by the maintainer" 2>/dev/null || true
+          gh label create "next release" --repo "$REPO" --color D77757 --description "Queued for the next release" 2>/dev/null || true
+          gh issue edit "$NUMBER" --repo "$REPO" --add-label "scene: accepted" --add-label "next release"
+          gh issue comment "$NUMBER" --repo "$REPO" --body "Thanks @$AUTHOR, this scene is accepted and queued for the next release. The maintainer will build it and post a GIF preview here so you can see it before it merges; reply here with any notes. When it ships, the website and the release notes credit you for the idea, and this issue closes with a link."
+
+  label:
+    name: Label scene pull requests
+    if: github.event_name == 'pull_request_target' && github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      # Reads .github/labeler.yml from the base branch through the API; no checkout.
+      - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+        id: labeler
+      - name: Mark contributed scenes "community"
+        if: contains(format(',{0},', steps.labeler.outputs.all-labels), ',scene,')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          if [ "$AUTHOR" = "$OWNER" ]; then echo "Opened by the maintainer; not community."; exit 0; fi
+          gh label create "community" --repo "$REPO" --color 0E8A16 --description "Contributed by the community" 2>/dev/null || true
+          gh pr edit "$PR" --repo "$REPO" --add-label "community"
+
+  preview:
+    name: Scene preview
+    if: github.event_name == 'pull_request'
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Find the changed scenes
+        id: scenes
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          ids=""
+          for f in $(git diff --name-only "origin/$BASE...HEAD" -- 'Sources/Clawdbar/TouchBar/Mascot/*View.swift'); do
+            type=$(basename "$f" .swift)
+            id=$(grep -oE "id: \"[a-z0-9-]+\", title: \"[^\"]*\", type: $type\.self" Sources/Clawdbar/TouchBar/Mascot/SceneCatalog.swift | sed -E 's/^id: "([a-z0-9-]+)".*/\1/' || true)
+            if [ -n "$id" ]; then ids="$ids $id"; fi
+          done
+          # Catalog or mascot changes only: preview every scene.
+          if [ -z "$ids" ]; then
+            ids=$(grep -oE 'id: "[a-z0-9-]+"' Sources/Clawdbar/TouchBar/Mascot/SceneCatalog.swift | sed -E 's/id: "(.*)"/\1/' | tr '\n' ' ')
+          fi
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+          echo "Scenes to preview: $ids"
+      - name: Render
+        env:
+          IDS: ${{ steps.scenes.outputs.ids }}
+          CI: "1"
+        run: |
+          mkdir -p build
+          for id in $IDS; do
+            make scene-preview SCENE="$id" | tee -a build/preview.txt
+          done
+          {
+            echo "### Scene previews"
+            echo "Download the **scene-previews** artifact below for each scene's key frames (PNG) and the whole 30 s (GIF)."
+            echo '```'; cat build/preview.txt; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scene-previews
+          path: build/scene-preview/
+          retention-days: 30
+
+  credit:
+    name: Credit the idea
+    if: github.event_name == 'pull_request_target' && github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Close the pitch with credit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          line=$(printf '%s\n' "$BODY" | grep -oE 'Idea: @[A-Za-z0-9-]{1,39} \(#[0-9]+\)' | head -1 || true)
+          if [ -z "$line" ]; then echo "No 'Idea: @handle (#issue)' line; nothing to credit."; exit 0; fi
+          handle=$(printf '%s' "$line" | sed -E 's/^Idea: @([A-Za-z0-9-]+).*/\1/')
+          issue=$(printf '%s' "$line" | sed -E 's/.*\(#([0-9]+)\)$/\1/')
+          gh label create "shipped" --repo "$REPO" --color 30D158 --description "Built and merged" 2>/dev/null || true
+          gh issue comment "$issue" --repo "$REPO" --body "Shipped in #$PR, credited to @$handle for the idea. It goes out with the next release and shows on the website's scene card. Thank you!"
+          gh issue edit "$issue" --repo "$REPO" --add-label "shipped" --remove-label "next release" || true
+          gh issue close "$issue" --repo "$REPO" --reason completed
