@@ -44,20 +44,28 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
     /// The active session's permission mode and effort (from hooks).
     /// Last Claude event or touch; the idle parade starts after a while.
     var lastEvent = Date()
-    /// A parade asked for from the menu: runs until then, or until a touch.
-    private var paradeUntil: Date?
-    private var paradeEndTimer: Timer?
+    /// Idle scenes over the status area. In winter the idle scene alternates
+    /// sleigh ride and parade, sleigh first; otherwise it's the parade.
+    enum Scene { case parade, sleigh }
+    /// A scene asked for from the menu: runs until then, or until a touch.
+    private var askedScene: (scene: Scene, until: Date)?
+    private var sceneEndTimer: Timer?
+    private var idleScene: Scene = .parade
+    private var sceneShowing: Scene?
+    private var sceneWasAsked = false
 
-    /// Start the parade now, for 30 seconds (a touch ends it sooner).
-    func startParade(for seconds: TimeInterval = 30) {
-        paradeUntil = Date().addingTimeInterval(seconds)
-        paradeEndTimer?.invalidate()
-        paradeEndTimer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in
-            self?.paradeUntil = nil; self?.update()
+    /// Start a scene now, for 30 seconds (a touch ends it sooner).
+    func startScene(_ scene: Scene, for seconds: TimeInterval = 30) {
+        askedScene = (scene, Date().addingTimeInterval(seconds))
+        sceneEndTimer?.invalidate()
+        sceneEndTimer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in
+            self?.askedScene = nil; self?.update()
         }
         update()
     }
+    func startParade() { startScene(.parade) }
     private weak var parade: ParadeView?
+    private weak var sleigh: SleighView?
     private weak var snow: SnowView?
     private var idleTimer: Timer?
     var sessionMode: String? { didSet { update() } }
@@ -210,23 +218,36 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         sevenDayView?.update(usage.sevenDay)
         fiveHourView?.stale = usage.isStale
         sevenDayView?.stale = usage.isStale
-        let asked = (paradeUntil.map { $0 > Date() } ?? false) && !permission && !voiceUI
+        let asked = (askedScene.map { $0.until > Date() } ?? false) && !permission && !voiceUI
         updateParade(idle: asked || (!permission && !voiceUI && rest == nil && flashLines == nil
                      && (activity.state == .ready || activity.state == .done)), asked: asked)
     }
 
-    /// Mascots wander over the status area after `paradeAfter` idle minutes.
+    /// A scene plays over the status area after `paradeAfter` idle minutes.
     private func updateParade(idle: Bool, asked: Bool = false) {
         guard let parade = parade, let title = titleLabel else { return }
         let on = live && idle && (asked || (config.paradeAfter > 0
             && Date().timeIntervalSince(lastEvent) >= TimeInterval(config.paradeAfter * 60)))
+        let scene: Scene? = on ? (asked ? askedScene?.scene ?? .parade : idleScene) : nil
+        if scene != sceneShowing {
+            if scene == .sleigh { sleigh?.restart() }
+            // An idle scene just ended: next time, the other one (winter only).
+            if sceneShowing != nil, scene == nil, !sceneWasAsked, sleigh != nil {
+                idleScene = idleScene == .parade ? .sleigh : .parade
+            }
+            sceneShowing = scene
+            sceneWasAsked = asked
+        }
         if on {
             let right = [modelBadge, fiveHourView, sevenDayView, sendButton].compactMap { $0 }
                 .filter { !$0.isHidden }.map(\.frame.minX).min() ?? (title.superview?.bounds.maxX ?? 0)
-            parade.frame = NSRect(x: title.frame.minX, y: 0, width: max(0, right - title.frame.minX - 6), height: 30)
+            let stage = NSRect(x: title.frame.minX, y: 0, width: max(0, right - title.frame.minX - 6), height: 30)
+            parade.frame = stage
+            sleigh?.frame = stage
         }
-        parade.isHidden = !on
-        snow?.isHidden = on   // confetti replaces snow while the parade runs
+        parade.isHidden = scene != .parade
+        sleigh?.isHidden = scene != .sleigh
+        snow?.isHidden = scene == .parade   // confetti replaces snow; the sleigh rides through it
         title.alphaValue = on ? 0 : 1
         detailLabel?.alphaValue = on ? 0 : 1
     }
@@ -472,9 +493,18 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         if live && titleLabel != nil {
             let p = ParadeView(lineup: paradeLineup())
             p.isHidden = true
-            p.onTouch = { [weak self] in self?.lastEvent = Date(); self?.paradeUntil = nil; self?.update() }
+            let end: () -> Void = { [weak self] in self?.lastEvent = Date(); self?.askedScene = nil; self?.update() }
+            p.onTouch = end
             p.translatesAutoresizingMaskIntoConstraints = true
             parade = p
+            if config.season.isWinterNow {
+                let s = SleighView(frame: .zero)
+                s.isHidden = true
+                s.onTouch = end
+                s.translatesAutoresizingMaskIntoConstraints = true
+                sleigh = s
+                if sceneShowing == nil { idleScene = .sleigh }
+            }
         }
         for layer in layers {
             layer.translatesAutoresizingMaskIntoConstraints = false
@@ -486,7 +516,8 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
                 layer.bottomAnchor.constraint(equalTo: root.bottomAnchor),
             ])
         }
-        if let p = parade { root.addSubview(p) }   // above the widgets; placed by updateParade
+        if let p = parade { root.addSubview(p) }
+        if let s = sleigh { root.addSubview(s) }   // above the widgets; placed by updateParade
         root.widthAnchor.constraint(equalToConstant: Layout.width).isActive = true
         root.heightAnchor.constraint(equalToConstant: 30).isActive = true
         return root
