@@ -31,9 +31,13 @@ final class SettingsModel: ObservableObject {
     let studio = MascotStudio()
     /// The section on show (not saved).
     @Published var pane: SettingsView.Pane = .touchBar
-    /// Plays a scene on the real Touch Bar ("Try a scene").
-    var startScene: ((TouchBarController.Scene) -> Void)?
+    /// Plays a scene in the preview, or on the real Touch Bar ("Try a scene").
+    var startScene: ((TouchBarController.Scene, Bool) -> Void)?
+    /// Where "Try a scene" plays (not saved).
+    @Published var tryOnBar = false
+    @Published var sceneSounds: Bool { didSet { if sceneSounds != oldValue { commit() } } }
     @Published var paradeAfter: Int { didSet { if paradeAfter != oldValue { commit() } } }
+    @Published var idleScene: IdleScene { didSet { if idleScene != oldValue { commit() } } }
     /// Your name for the mascot on show; empty keeps its own name.
     @Published var nickname: String = "" {
         didSet {
@@ -47,6 +51,7 @@ final class SettingsModel: ObservableObject {
     @Published var tokenCounts: Bool { didSet { if tokenCounts != oldValue { commit() } } }
     @Published var showUsageAge: Bool { didSet { if showUsageAge != oldValue { commit() } } }
     @Published var limitLabel: LimitLabel { didSet { if limitLabel != oldValue { commit() } } }
+    @Published var limitStyle: LimitStyle { didSet { if limitStyle != oldValue { commit() } } }
     @Published var sounds: SoundMode {
         // Save first (that updates Sounds.mode), then let people hear it.
         didSet { if sounds != oldValue { commit(); Sounds.preview(.done) } }
@@ -67,8 +72,11 @@ final class SettingsModel: ObservableObject {
         outfit = config.outfit
         sounds = config.sounds
         limitLabel = config.limitLabel
+        limitStyle = config.limitStyle
         showUsageAge = config.showUsageAge
         paradeAfter = config.paradeAfter
+        idleScene = config.idleScene
+        sceneSounds = config.sceneSounds
         tokenCounts = config.tokenCounts
         nickname = config.mascotNames[config.mascot.id] ?? ""
     }
@@ -104,8 +112,11 @@ final class SettingsModel: ObservableObject {
         outfit = .seasonal
         sounds = .away
         limitLabel = .countdown
+        limitStyle = .bars
         showUsageAge = false
         paradeAfter = 10
+        idleScene = .turns
+        sceneSounds = true
         tokenCounts = false
     }
 
@@ -117,8 +128,11 @@ final class SettingsModel: ObservableObject {
         config.outfit = outfit
         config.sounds = sounds
         config.limitLabel = limitLabel
+        config.limitStyle = limitStyle
         config.showUsageAge = showUsageAge
         config.paradeAfter = paradeAfter
+        config.idleScene = idleScene
+        config.sceneSounds = sceneSounds
         config.tokenCounts = tokenCounts
         try? config.save()
         onChange(config)
@@ -270,9 +284,14 @@ struct SettingsView: View {
                 .padding(.horizontal, -8)
             }
             card {
+                setting("Limits style", "Bars, or one dial: the inner ring is the 5-hour limit, the outer ring the week. Rings leave more room for the status and scenes. Tap the dial for both resets.") {
+                    picker("Limits style", $model.limitStyle, LimitStyle.allCases, \.title)
+                }
+                Divider()
                 setting("Limit labels", "What the 5-hour and weekly bars show beside them. Tap a bar for the exact time.") {
                     picker("Limit labels", $model.limitLabel, LimitLabel.allCases, \.title)
                 }
+                .disabled(model.limitStyle != .bars)
             }
         }
     }
@@ -327,7 +346,7 @@ struct SettingsView: View {
     private var scenesPane: some View {
         VStack(alignment: .leading, spacing: 20) {
             card {
-                setting("Play scenes when idle", "When nothing has happened for a while, a scene plays where the status sits: the parade, the duel and, in winter, the sleigh ride, taking turns. Any touch or Claude event ends it.") {
+                setting("Play scenes when idle", "When nothing has happened for a while, a scene plays where the status sits. Any touch or Claude event ends it.") {
                     Picker("Play scenes when idle", selection: $model.paradeAfter) {
                         Text("Off").tag(0)
                         Text("After 5 minutes").tag(5)
@@ -340,17 +359,34 @@ struct SettingsView: View {
                     .labelsHidden().fixedSize()
                 }
                 Divider()
+                setting("Idle scene", "Take turns plays the parade, the duel and the heist in order (and the sleigh ride in winter). The limit boss turns up by itself once per 5-hour window when you pass 80%.") {
+                    picker("Idle scene", $model.idleScene, IdleScene.allCases.filter { $0 != .sleigh || model.config.season.isWinterNow || model.idleScene == .sleigh }, \.title)
+                }
+                .disabled(model.paradeAfter == 0)
+                Divider()
                 setting("Winter theme", "Snow on the bar, a Santa hat for Clawd and the sleigh ride. Automatic runs 1 Dec – 6 Jan.") {
                     picker("Winter theme", $model.season, Season.allCases, \.title)
                 }
             }
-            card("Try a scene", footer: "Plays on your Touch Bar for 30 seconds. A tap on the bar ends it sooner.") {
+            card("Try a scene", footer: "Plays for 30 seconds. A tap on the bar ends it sooner.") {
                 HStack(spacing: 10) {
-                    Button("Parade") { model.startScene?(.parade) }
-                    Button("Sleigh Ride") { model.startScene?(.sleigh) }
+                    Text("Play in").foregroundColor(.secondary)
+                    Picker("Play in", selection: $model.tryOnBar) {
+                        Text("Preview").tag(false)
+                        Text("Touch Bar").tag(true)
+                    }
+                    .pickerStyle(.segmented).labelsHidden().fixedSize()
+                    Spacer()
+                }
+                .padding(.top, 10)
+                HStack(spacing: 10) {
+                    Button("Parade") { model.startScene?(.parade, model.tryOnBar) }
+                    Button("Duel") { model.startScene?(.duel, model.tryOnBar) }
+                    Button("Limit Boss") { model.startScene?(.boss, model.tryOnBar) }
+                    Button("The Heist") { model.startScene?(.heist, model.tryOnBar) }
+                    Button("Sleigh Ride") { model.startScene?(.sleigh, model.tryOnBar) }
                         .disabled(!model.config.season.isWinterNow)
                         .help(model.config.season.isWinterNow ? "" : "Turn the winter theme on to ride")
-                    Button("Duel") { model.startScene?(.duel) }
                     Spacer()
                 }
                 .padding(.vertical, 10)
@@ -372,6 +408,11 @@ struct SettingsView: View {
                     .help("Hear the “needs you” and “done” sounds")
                     .disabled(model.sounds == .off)
                 }
+            }
+            Divider()
+            setting("Scene sounds", "Clashes, hits and the K.O. during scenes, played softly. With Sounds on “When I'm away”, only for scenes you start yourself.") {
+                Toggle("Scene sounds", isOn: $model.sceneSounds).labelsHidden().toggleStyle(.switch)
+                    .disabled(model.sounds == .off)
             }
         }
     }
@@ -473,19 +514,25 @@ struct TouchBarPreview: NSViewRepresentable {
     }
 }
 
+/// Settings never puts its own controls on the Touch Bar, so Clawdbar's bar
+/// stays as it is while you edit.
+private final class NoTouchBarWindow: NSWindow {
+    override func makeTouchBar() -> NSTouchBar? { nil }
+}
+
 final class SettingsWindowController: NSObject, NSWindowDelegate {
     private var window: NSWindow?
     var onVisibilityChange: ((Bool) -> Void)?
-    var onStartScene: ((TouchBarController.Scene) -> Void)?
+    var onStartScene: ((TouchBarController.Scene, Bool) -> Void)?
 
     func show(config: Config, onChange: @escaping (Config) -> Void, makePreview: @escaping (Config, Bool) -> NSView) {
         if window == nil {
             let model = SettingsModel(config: config, onChange: onChange, makePreview: makePreview)
-            model.startScene = { [weak self] in self?.onStartScene?($0) }
+            model.startScene = { [weak self] in self?.onStartScene?($0, $1) }
             // Resizable, and sized to fit the screen it opens on.
             let visible = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame.size ?? NSSize(width: 1440, height: 900)
             let size = NSSize(width: min(980, visible.width - 40), height: min(700, visible.height - 40))
-            let w = NSWindow(contentRect: NSRect(origin: .zero, size: size),
+            let w = NoTouchBarWindow(contentRect: NSRect(origin: .zero, size: size),
                              styleMask: [.titled, .closable, .miniaturizable, .resizable],
                              backing: .buffered, defer: false)
             w.title = "Clawdbar Settings"

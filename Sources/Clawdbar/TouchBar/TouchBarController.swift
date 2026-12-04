@@ -37,6 +37,7 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
     private weak var detailLabel: NSTextField?
     private weak var fiveHourView: LimitBarView?
     private weak var sevenDayView: LimitBarView?
+    private weak var ringsView: LimitRingsView?
     private weak var micView: MicButtonView?
     private weak var modelBadge: ModelBadgeView?
     private weak var sendButton: NSButton?
@@ -44,21 +45,23 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
     /// The active session's permission mode and effort (from hooks).
     /// Last Claude event or touch; the idle parade starts after a while.
     var lastEvent = Date()
-    /// Idle scenes over the status area, taking turns: in winter sleigh ride,
-    /// parade, duel; otherwise parade, duel.
-    enum Scene { case parade, sleigh, duel }
+    /// Idle scenes over the status area (Settings → Scenes picks one, or
+    /// they take turns: sleigh ride in winter, parade, duel, heist). The
+    /// limit boss jumps the queue once per 5-hour window at 80% or more.
+    enum Scene: CaseIterable { case parade, sleigh, duel, boss, heist }
     /// A scene asked for from the menu: runs until then, or until a touch.
-    private var askedScene: (scene: Scene, until: Date)?
+    private var askedScene: (scene: Scene, until: Date, rematch: Bool)?
     private var sceneEndTimer: Timer?
-    private var idleScenes: [Scene] = [.parade, .duel]
     private var idleIndex = 0
-    private var idleScene: Scene { idleScenes[idleIndex % idleScenes.count] }
     private var sceneShowing: Scene?
     private var sceneWasAsked = false
+    private var sceneViews: [Scene: SceneView] = [:]
 
     /// Start a scene now, for 30 seconds (a touch ends it sooner).
-    func startScene(_ scene: Scene, for seconds: TimeInterval = 30) {
-        askedScene = (scene, Date().addingTimeInterval(seconds))
+    func startScene(_ scene: Scene, for seconds: TimeInterval = 30, rematch: Bool = false) {
+        guard scene != .sleigh || config.season.isWinterNow else { return }
+        askedScene = (scene, Date().addingTimeInterval(seconds), rematch)
+        sceneShowing = nil   // restart even if this scene is already on
         sceneEndTimer?.invalidate()
         sceneEndTimer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in
             self?.askedScene = nil; self?.update()
@@ -66,9 +69,68 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         update()
     }
     func startParade() { startScene(.parade) }
+
+    /// The scenes that take turns when idle.
+    private var idleRotation: [Scene] {
+        switch config.idleScene {
+        case .turns: return (config.season.isWinterNow ? [.sleigh] : []) + [.parade, .duel, .heist]
+        case .parade: return [.parade]
+        case .duel: return [.duel]
+        case .heist: return [.heist]
+        case .boss: return [usage.fiveHour == nil ? .parade : .boss]
+        case .sleigh: return [config.season.isWinterNow ? .sleigh : .parade]
+        }
+    }
+
+    /// The limit boss shows up by itself once per 5-hour window, at 80% or more.
+    private var bossWindow: Int { usage.fiveHour?.resetsAt.map { Int($0.timeIntervalSince1970 / 600) } ?? -1 }
+    private var bossIsDue: Bool {
+        guard let w = usage.fiveHour, w.percent >= 80, w.percent < 100 else { return false }
+        return UserDefaults.standard.integer(forKey: "bossWindow") != bossWindow
+    }
+
+    /// The duel's running score (numbers only, kept on this Mac).
+    private var duelScore: (blue: Int, red: Int) {
+        (UserDefaults.standard.integer(forKey: "duelBlue"), UserDefaults.standard.integer(forKey: "duelRed"))
+    }
+
+    /// A scene's moment, shared with the rest of the bar: the mascot reacts
+    /// and the 5-hour bar lights up.
+    private func sceneBeat(_ beat: SceneBeat, in scene: Scene) {
+        switch beat {
+        case .impact: mascot?.play(.jump)
+        case .gasp: mascot?.play(.peekaboo)
+        case .cheer:
+            mascot?.play(.spin)
+            if live, scene == .duel, let w = (sceneViews[.duel] as? DuelView)?.winner {
+                let key = w == 0 ? "duelBlue" : "duelRed"
+                UserDefaults.standard.set(UserDefaults.standard.integer(forKey: key) + 1, forKey: key)
+            }
+        case .pulseLimit:
+            if let rings = ringsView, !rings.highlighted {
+                rings.highlighted = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self, weak rings] in
+                    if self?.flashLines == nil { rings?.highlighted = false }
+                }
+            }
+            guard let bar = fiveHourView, peekBar !== bar else { return }
+            bar.highlighted = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self, weak bar] in
+                if self?.peekBar !== bar { bar?.highlighted = false }
+            }
+        }
+    }
     private weak var parade: ParadeView?
-    private weak var sleigh: SleighView?
-    private weak var duel: DuelView?
+    /// macOS shows a close box (✕, 64 pt) left of a system-modal bar, except
+    /// while the app that presented it is in front (Clawdbar's Settings). Fill
+    /// that space then, so nothing on the bar moves when Settings opens.
+    private var closeBoxInset: CGFloat { NSApp.isActive ? 64 : 0 }
+    private var insetConstraints: (lead: NSLayoutConstraint, width: NSLayoutConstraint)?
+    private func updateInset() {
+        guard live, let c = insetConstraints else { return }
+        c.lead.constant = closeBoxInset
+        c.width.constant = Layout.width + closeBoxInset
+    }
     private weak var snow: SnowView?
     private var idleTimer: Timer?
     var sessionMode: String? { didSet { update() } }
@@ -92,6 +154,9 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         self.live = live
         super.init()
         guard live else { return }
+        for name in [NSApplication.didBecomeActiveNotification, NSApplication.didResignActiveNotification] {
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in self?.updateInset() }
+        }
         usage.onUpdate = { [weak self] in self?.update() }
         voice.onChange = { [weak self] in self?.micView?.refresh(); self?.update() }
         voice.onNeedsAccess = { [weak self] in self?.needAccess() }
@@ -151,7 +216,7 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         let vp = voice.phase
         let voiceUI = vp != .idle && !permission
         for v in [sendButton, clearButton] as [NSView?] { v?.isHidden = !voiceUI }
-        for v in [fiveHourView, sevenDayView] as [NSView?] { v?.isHidden = voiceUI }
+        for v in [fiveHourView, sevenDayView, ringsView] as [NSView?] { v?.isHidden = voiceUI }
 
         modelBadge?.model = ClaudeSettings.defaultModel
         modelBadge?.note = {
@@ -221,6 +286,8 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         sevenDayView?.update(usage.sevenDay)
         fiveHourView?.stale = usage.isStale
         sevenDayView?.stale = usage.isStale
+        ringsView?.update(five: usage.fiveHour, week: usage.sevenDay)
+        ringsView?.stale = usage.isStale
         let asked = (askedScene.map { $0.until > Date() } ?? false) && !permission && !voiceUI
         updateParade(idle: asked || (!permission && !voiceUI && rest == nil && flashLines == nil
                      && (activity.state == .ready || activity.state == .done)), asked: asked)
@@ -229,29 +296,44 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
     /// A scene plays over the status area after `paradeAfter` idle minutes.
     private func updateParade(idle: Bool, asked: Bool = false) {
         guard let parade = parade, let title = titleLabel else { return }
-        let on = live && idle && (asked || (config.paradeAfter > 0
+        // The Settings preview (not live) plays only the scenes you ask for.
+        let on = idle && (asked || (live && config.paradeAfter > 0
             && Date().timeIntervalSince(lastEvent) >= TimeInterval(config.paradeAfter * 60)))
-        let scene: Scene? = on ? (asked ? askedScene?.scene ?? .parade : idleScene) : nil
-        if scene != sceneShowing {
-            if scene == .sleigh { sleigh?.restart() }
-            if scene == .duel { duel?.restart() }
+        var scene: Scene? = nil
+        if on {
+            if asked { scene = askedScene?.scene ?? .parade }
+            else if let showing = sceneShowing, !sceneWasAsked { scene = showing }   // keep the one that's on
+            else if bossIsDue { scene = .boss; UserDefaults.standard.set(bossWindow, forKey: "bossWindow") }
+            else { let r = idleRotation; scene = r[idleIndex % r.count] }
+        }
+        if let sc = scene, sc != .parade, sceneViews[sc] == nil { scene = .parade }
+        if on {
+            // Place the stage first: a scene lays itself out from its width on restart.
+            let right = [modelBadge, fiveHourView, sevenDayView, ringsView, sendButton].compactMap { $0 as NSView? }
+                .filter { !$0.isHidden }.map(\.frame.minX).min() ?? (title.superview?.bounds.maxX ?? 0)
+            let stage = NSRect(x: title.frame.minX, y: 0, width: max(0, right - title.frame.minX - 6), height: 30)
+            parade.frame = stage
+            for v in sceneViews.values { v.frame = stage }
+        }
+        if scene != sceneShowing || asked != sceneWasAsked {
+            if let sc = scene, let v = sceneViews[sc] {
+                var ctx = SceneContext()
+                ctx.fivePercent = usage.fiveHour?.percent
+                ctx.fiveResetsAt = usage.fiveHour?.resetsAt
+                (ctx.blueWins, ctx.redWins) = duelScore
+                ctx.rematch = asked && askedScene?.rematch == true
+                v.context = ctx
+                v.restart()
+            }
             // An idle scene just ended: next time, the next one.
             if sceneShowing != nil, scene == nil, !sceneWasAsked { idleIndex += 1 }
             sceneShowing = scene
             sceneWasAsked = asked
         }
-        if on {
-            let right = [modelBadge, fiveHourView, sevenDayView, sendButton].compactMap { $0 }
-                .filter { !$0.isHidden }.map(\.frame.minX).min() ?? (title.superview?.bounds.maxX ?? 0)
-            let stage = NSRect(x: title.frame.minX, y: 0, width: max(0, right - title.frame.minX - 6), height: 30)
-            parade.frame = stage
-            sleigh?.frame = stage
-            duel?.frame = stage
-        }
         parade.isHidden = scene != .parade
-        sleigh?.isHidden = scene != .sleigh
-        duel?.isHidden = scene != .duel
+        for (k, v) in sceneViews { v.isHidden = scene != k }
         snow?.isHidden = scene == .parade   // confetti replaces snow; the sleigh rides through it
+        mascot?.watching = scene != nil && scene != .parade
         title.alphaValue = on ? 0 : 1
         detailLabel?.alphaValue = on ? 0 : 1
     }
@@ -292,6 +374,7 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         flashLines = nil
         peekBar?.highlighted = false
         peekBar = nil
+        ringsView?.highlighted = false
         update()
     }
 
@@ -301,6 +384,23 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         let room = title.frame.width + (spacer?.frame.width ?? 0)
         let font = title.font ?? .systemFont(ofSize: 14)
         return lines.first { ($0 as NSString).size(withAttributes: [.font: font]).width <= room } ?? lines.last ?? ""
+    }
+
+    /// Tap on the rings: both windows, longest line that fits. Tap again to dismiss.
+    private func peekRings() {
+        if live { Sounds.play(.tap) } else { Sounds.preview(.tap) }
+        guard let rings = ringsView, !rings.highlighted || flashLines == nil else { endFlash(); return }
+        func part(_ short: String, _ w: PlanUsage.Window?, long: Bool) -> String? {
+            guard let w = w else { return nil }
+            guard let r = w.resetsAt else { return "\(short) \(w.percent)%" }
+            return "\(short) \(w.percent)% · " + (long ? "resets \(LimitBarView.resetTime(r))" : "↻ \(LimitBarView.countdown(to: r))")
+        }
+        let five = rings.showsFive ? usage.fiveHour : nil, week = rings.showsWeek ? usage.sevenDay : nil
+        let long = [part("5h", five, long: true), part("Week", week, long: true)].compactMap { $0 }.joined(separator: "  ·  ")
+        let short = [part("5h", five, long: false), part("7d", week, long: false)].compactMap { $0 }.joined(separator: " · ")
+        let tiny = [five.map { "5h \($0.percent)%" }, week.map { "7d \($0.percent)%" }].compactMap { $0 }.joined(separator: " · ")
+        flash(long.isEmpty ? ["Limits: no data yet", "No data yet"] : [long, short, tiny], color: Palette.primary)
+        rings.highlighted = true
     }
 
     /// Tap on a limit bar: say when it resets. Tap again to dismiss.
@@ -337,7 +437,7 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
     /// Claude is doing something else. Returns false → a random trick.
     private func mascotTapped() -> Bool {
         lastEvent = Date()
-        if voice.isListening { announce(["Listening… tap Talk to stop", "Listening…"]); return true }
+        if voice.isListening { announce(["Listening… tap the mic to stop", "Listening…"]); return true }
         if case .permission = mode {
             mascot?.play(.jump)
             announce(["Waiting for you: answer on the right", "Waiting for you"])
@@ -412,7 +512,7 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         if permission && !widgets.contains(.status) { widgets.append(.status) }
 
         mascot = nil; titleLabel = nil; detailLabel = nil
-        fiveHourView = nil; sevenDayView = nil; micView = nil; modelBadge = nil; sendButton = nil; clearButton = nil
+        fiveHourView = nil; sevenDayView = nil; ringsView = nil; micView = nil; modelBadge = nil; sendButton = nil; clearButton = nil
         flashTimer?.invalidate(); flashTimer = nil; flashLines = nil; peekBar = nil
         var views: [NSView] = []
         for widget in widgets {
@@ -440,6 +540,12 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
                 b.onTap = { [weak self] in self?.statusTapped() }
                 modelBadge = b
                 views.append(b)
+            case .fiveHour where !permission && config.limitStyle != .bars, .sevenDay where !permission && config.limitStyle != .bars:
+                guard ringsView == nil else { break }   // one dial for both, where the first one sits
+                let v = LimitRingsView(five: widgets.contains(.fiveHour), week: widgets.contains(.sevenDay),
+                                       numbers: config.limitStyle == .ringsNumbers)
+                ringsView = v
+                views.append(v)
             case .fiveHour where !permission, .sevenDay where !permission:
                 let v = LimitBarView(weekly: widget == .sevenDay, style: config.limitLabel)
                 if widget == .fiveHour { fiveHourView = v } else { sevenDayView = v }
@@ -464,6 +570,7 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         // With status text on the bar, a tapped limit explains itself there.
         if titleLabel != nil {
             for bar in [fiveHourView, sevenDayView] { bar?.onTap = { [weak self] in self?.peek($0) } }
+            ringsView?.onTap = { [weak self] in self?.peekRings() }
         }
 
         // Everything except the title keeps its size.
@@ -490,46 +597,60 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         if let title = titleLabel { stack.setCustomSpacing(6, after: title) }
 
         // Root: fixed size, optional snowfall behind the widgets.
-        let root = NSView()
+        // `content` is the fixed-width bar; `root` adds room on the left while
+        // Clawdbar itself is in front (see `closeBoxInset`).
+        let root = NSView(), content = NSView()
         root.translatesAutoresizingMaskIntoConstraints = false
+        content.translatesAutoresizingMaskIntoConstraints = false
+        root.addSubview(content)
         var layers: [NSView] = [stack]
         if config.season.isWinterNow { let s = SnowView(); snow = s; layers.insert(s, at: 0) }
-        if live && titleLabel != nil {
+        if titleLabel != nil {
             let p = ParadeView(lineup: paradeLineup())
             p.isHidden = true
             let end: () -> Void = { [weak self] in self?.lastEvent = Date(); self?.askedScene = nil; self?.update() }
             p.onTouch = end
             p.translatesAutoresizingMaskIntoConstraints = true
             parade = p
-            func scene<V: SceneView>(_ v: V) -> V {
+            sceneViews = [:]
+            let kinds: [(Scene, SceneView.Type)] = [(.duel, DuelView.self), (.boss, LimitBossView.self), (.heist, HeistView.self)]
+                + (config.season.isWinterNow ? [(.sleigh, SleighView.self)] : [])
+            for (kind, type) in kinds {
+                let v = type.init(frame: .zero)
                 v.isHidden = true
                 v.onTouch = end
+                v.onBeat = { [weak self] in self?.sceneBeat($0, in: kind) }
+                v.onSound = { [weak self] cue in
+                    guard let self = self else { return }
+                    Sounds.scene(cue, asked: self.sceneWasAsked || !self.live)   // the preview only plays scenes you asked for
+                }
                 v.translatesAutoresizingMaskIntoConstraints = true
-                return v
-            }
-            duel = scene(DuelView(frame: .zero))
-            if config.season.isWinterNow {
-                sleigh = scene(SleighView(frame: .zero))
-                idleScenes = [.sleigh, .parade, .duel]
-            } else {
-                idleScenes = [.parade, .duel]
+                sceneViews[kind] = v
             }
         }
         for layer in layers {
             layer.translatesAutoresizingMaskIntoConstraints = false
-            root.addSubview(layer)
+            content.addSubview(layer)
             NSLayoutConstraint.activate([
-                layer.leadingAnchor.constraint(equalTo: root.leadingAnchor),
-                layer.trailingAnchor.constraint(equalTo: root.trailingAnchor),
-                layer.topAnchor.constraint(equalTo: root.topAnchor),
-                layer.bottomAnchor.constraint(equalTo: root.bottomAnchor),
+                layer.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+                layer.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+                layer.topAnchor.constraint(equalTo: content.topAnchor),
+                layer.bottomAnchor.constraint(equalTo: content.bottomAnchor),
             ])
         }
-        if let p = parade { root.addSubview(p) }
-        if let s = sleigh { root.addSubview(s) }
-        if let d = duel { root.addSubview(d) }   // above the widgets; placed by updateParade
-        root.widthAnchor.constraint(equalToConstant: Layout.width).isActive = true
-        root.heightAnchor.constraint(equalToConstant: 30).isActive = true
+        if let p = parade { content.addSubview(p) }
+        for v in sceneViews.values { content.addSubview(v) }   // above the widgets; placed by updateParade
+        let inset = live ? closeBoxInset : 0
+        let lead = content.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: inset)
+        let width = root.widthAnchor.constraint(equalToConstant: Layout.width + inset)
+        NSLayoutConstraint.activate([
+            lead, width,
+            content.topAnchor.constraint(equalTo: root.topAnchor),
+            content.widthAnchor.constraint(equalToConstant: Layout.width),
+            content.heightAnchor.constraint(equalToConstant: 30),
+            root.heightAnchor.constraint(equalToConstant: 30),
+        ])
+        insetConstraints = (lead, width)
         return root
     }
 

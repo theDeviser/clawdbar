@@ -26,6 +26,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem?
     private var permissionMessage: String?
     private var sawSubagentStop = false
+    /// The last session to finish a turn, for the duel rematch.
+    private var lastFinish: (id: String, at: Date)?
     private static let agentTools: Set<String> = ["Agent", "Task"]
     private var watchedAppFrontmost = false
     private var settingsOpen = false
@@ -53,6 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         VoiceController.diagnostics = config.diagnostics
         Sounds.mode = config.sounds
+        Sounds.sceneSounds = config.sceneSounds
         Sounds.isAway = { [weak self] in !(self?.watchedAppFrontmost ?? false) }
 
         let server = HookServer(socketPath: Config.socketPath) { [weak self] data in
@@ -84,7 +87,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if name == "ClawdbarParade" { touchBar.startParade(); return }
         if name == "ClawdbarSleigh" { touchBar.startScene(.sleigh); return }
         if name == "ClawdbarDuel" { touchBar.startScene(.duel); return }
+        if name == "ClawdbarBoss" { touchBar.startScene(.boss); return }
+        if name == "ClawdbarHeist" { touchBar.startScene(.heist); return }
+        if name == "ClawdbarRematch" { touchBar.startScene(.duel, rematch: true); return }
 
+        // Diagnostics only: open Settings (to check the bar while it's in front).
+        if name == "ClawdbarDebugSettings" { if config.diagnostics { openSettings() }; return }
         // Diagnostics only: drive the Talk button as a finger would.
         if name == "ClawdbarDebugMic" {
             guard config.diagnostics else { return }
@@ -146,8 +154,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
         case "Stop":
             permissionMessage = nil
+            let finished = activity.isWorking
             if activity.isWorking && activity.agents == 0 { Sounds.play(.done) }
             activity.finishTurn()
+            // Two sessions finishing within a minute of each other: a rematch,
+            // one Clawd per session (only when the scenes are on).
+            if finished {
+                if let other = lastFinish, other.id != id, Date().timeIntervalSince(other.at) < 60, config.paradeAfter > 0 {
+                    lastFinish = nil
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+                        guard let self = self, self.permissionMessage == nil,
+                              !self.sessions.values.contains(where: { $0.tracker.isWorking }) else { return }
+                        self.touchBar.startScene(.duel, rematch: true)
+                    }
+                } else {
+                    lastFinish = (id, Date())
+                }
+            }
         default:
             break
         }
@@ -336,9 +359,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         menu.addItem(.separator())
         action("Show on Touch Bar", #selector(togglePaused)).state = paused ? .off : .on
-        _ = action("Start Parade", #selector(startParade))
-        if config.season.isWinterNow { _ = action("Start Sleigh Ride", #selector(startSleighRide)) }
-        _ = action("Start Duel", #selector(startDuel))
+        let scenes = NSMenu()
+        for (title, scene) in [("Parade", TouchBarController.Scene.parade), ("Duel", .duel), ("Limit Boss", .boss), ("The Heist", .heist)]
+            + (config.season.isWinterNow ? [("Sleigh Ride", .sleigh)] : []) {
+            let i = NSMenuItem(title: title, action: #selector(startScene(_:)), keyEquivalent: "")
+            i.target = self
+            i.representedObject = scene
+            scenes.addItem(i)
+        }
+        let scenesItem = NSMenuItem(title: "Scenes", action: nil, keyEquivalent: "")
+        scenesItem.image = NSImage(systemSymbolName: "sparkles", accessibilityDescription: nil)
+        scenesItem.submenu = scenes
+        menu.addItem(scenesItem)
         _ = action("Settings…", #selector(openSettings), ",")
         menu.addItem(.separator())
         _ = action("About Clawdbar", #selector(showAbout))
@@ -346,9 +378,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func togglePaused() { paused.toggle(); refresh() }
-    @objc private func startParade() { touchBar.startParade() }
-    @objc private func startSleighRide() { touchBar.startScene(.sleigh) }
-    @objc private func startDuel() { touchBar.startScene(.duel) }
+    @objc private func startScene(_ sender: NSMenuItem) {
+        if let scene = sender.representedObject as? TouchBarController.Scene { touchBar.startScene(scene) }
+    }
     @objc private func openAccessibility() { KeySender.openAccessibilitySettings() }
     @objc private func showAbout() {
         NSApp.activate(ignoringOtherApps: true)
@@ -376,12 +408,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }()
 
     @objc private func openSettings() {
-        settings.onStartScene = { [weak self] in self?.touchBar.startScene($0) }
+        settings.onStartScene = { [weak self] scene, onBar in
+            if onBar { self?.touchBar.startScene(scene) } else { self?.previewController?.startScene(scene) }
+        }
         settings.show(config: config) { [weak self] newConfig in
             guard let self = self else { return }
             self.config = newConfig
             VoiceController.diagnostics = newConfig.diagnostics
             Sounds.mode = newConfig.sounds
+            Sounds.sceneSounds = newConfig.sceneSounds
             self.touchBar.apply(newConfig)
         } makePreview: { [weak self] config, permission in
             guard let self = self else { return NSView() }

@@ -122,6 +122,19 @@ enum LimitLabel: String, CaseIterable, Codable, Identifiable {
     }
 }
 
+/// How the plan limits look: two bars, or one dial with two rings.
+enum LimitStyle: String, CaseIterable, Codable, Identifiable {
+    case bars, rings, ringsNumbers
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .bars: return "Bars"
+        case .rings: return "Rings"
+        case .ringsNumbers: return "Rings + numbers"
+        }
+    }
+}
+
 /// Seasonal dressing: Santa hat + falling snow.
 enum Season: String, CaseIterable, Codable, Identifiable {
     case auto, winter, off
@@ -166,6 +179,22 @@ enum ClaudeSettings {
     }
 }
 
+/// Which scene plays when the bar has been quiet for a while.
+enum IdleScene: String, Codable, CaseIterable, Identifiable {
+    case turns, parade, duel, heist, boss, sleigh
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .turns: return "Take turns"
+        case .parade: return "Parade"
+        case .duel: return "Duel"
+        case .heist: return "The heist"
+        case .boss: return "Limit boss"
+        case .sleigh: return "Sleigh ride"
+        }
+    }
+}
+
 /// ~/.clawdbar/config.json. Every key is optional.
 struct Config: Codable, Equatable {
     var widgets: [Widget]
@@ -183,6 +212,11 @@ struct Config: Codable, Equatable {
     var showUsageAge: Bool
     /// Minutes of nothing happening before mascots parade across the bar (0 = off).
     var paradeAfter: Int
+    /// The idle scene, or all of them taking turns.
+    var idleScene: IdleScene = .turns
+    /// Sound effects in scenes (still follows Sounds: never when that's Off).
+    var sceneSounds = true
+    var limitStyle: LimitStyle = .bars
     /// Opt-in: token totals Claude Code records per project (numbers only).
     var tokenCounts: Bool
     /// Names you gave your mascots, keyed by mascot id ("clawd", "custom:tempo").
@@ -249,6 +283,9 @@ struct Config: Codable, Equatable {
         limitLabel = (try? c.decodeIfPresent(LimitLabel.self, forKey: .limitLabel)) ?? .countdown
         showUsageAge = try c.decodeIfPresent(Bool.self, forKey: .showUsageAge) ?? false
         paradeAfter = max(0, try c.decodeIfPresent(Int.self, forKey: .paradeAfter) ?? 10)
+        idleScene = (try? c.decodeIfPresent(IdleScene.self, forKey: .idleScene)) ?? .turns
+        sceneSounds = (try? c.decodeIfPresent(Bool.self, forKey: .sceneSounds)) ?? true
+        limitStyle = (try? c.decodeIfPresent(LimitStyle.self, forKey: .limitStyle)) ?? .bars
         tokenCounts = try c.decodeIfPresent(Bool.self, forKey: .tokenCounts) ?? false
         mascotNames = (try? c.decodeIfPresent([String: String].self, forKey: .mascotNames)) ?? [:]
     }
