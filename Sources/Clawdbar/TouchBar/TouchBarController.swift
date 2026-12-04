@@ -1,4 +1,5 @@
 import AppKit
+import PostHog
 
 /// The Touch Bar never shrinks an item that doesn't fit — it silently drops
 /// whole items from the end. So the entire bar is ONE item with a fixed
@@ -567,12 +568,35 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
     // MARK: - Actions (keys pressed in the frontmost app)
 
     @objc private func pressEscape() { guard canPress() else { return }; KeySender.tap(KeySender.escape) }
-    @objc private func allowOnce() { guard canPress() else { return }; KeySender.type("1"); show(.status) }
-    @objc private func alwaysAllow() { guard canPress() else { return }; KeySender.type("2"); show(.status) }
-    @objc private func reject() { guard canPress() else { return }; KeySender.tap(KeySender.escape); show(.status) }
+    @objc private func allowOnce() {
+        guard canPress() else { return }
+        KeySender.type("1")
+        PostHogSDK.shared.capture("permission_response", properties: ["response": "allow_once"])
+        show(.status)
+    }
+    @objc private func alwaysAllow() {
+        guard canPress() else { return }
+        KeySender.type("2")
+        PostHogSDK.shared.capture("permission_response", properties: ["response": "always_allow"])
+        show(.status)
+    }
+    @objc private func reject() {
+        guard canPress() else { return }
+        KeySender.tap(KeySender.escape)
+        PostHogSDK.shared.capture("permission_response", properties: ["response": "reject"])
+        show(.status)
+    }
 
-    @objc private func voiceSend() { guard live else { return }; voice.send() }
-    @objc private func voiceClear() { guard live else { return }; voice.clear() }
+    @objc private func voiceSend() {
+        guard live else { return }
+        PostHogSDK.shared.capture("voice_transcript_sent")
+        voice.send()
+    }
+    @objc private func voiceClear() {
+        guard live else { return }
+        PostHogSDK.shared.capture("voice_transcript_cleared")
+        voice.clear()
+    }
 
     /// The app the active Claude session runs in (its bundle id, from the hook).
     var sessionHost: String?

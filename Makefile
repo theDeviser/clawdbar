@@ -32,10 +32,11 @@ all: bundle
 #   make release ARCHS="arm64 x86_64"     (needs full Xcode, as in CI)
 ARCHS ?= $(shell uname -m)
 
-build: $(SOURCES)
+build: $(SOURCES) Package.swift
 	mkdir -p $(BUILD)
 	for a in $(ARCHS); do \
-	  swiftc -O -swift-version 5 -target $$a-apple-$(TARGET) $(SOURCES) -o $(BINARY)-$$a || exit 1; \
+	  swift build -c release --arch $$a --build-path $(BUILD)/swiftpm-$$a --product $(APP) || exit 1; \
+	  cp "$$(swift build -c release --arch $$a --build-path $(BUILD)/swiftpm-$$a --show-bin-path)/$(APP)" $(BINARY)-$$a || exit 1; \
 	done
 	lipo -create $(foreach a,$(ARCHS),$(BINARY)-$(a)) -output $(BINARY)
 

@@ -1,4 +1,5 @@
 import AppKit
+import PostHog
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -92,6 +93,7 @@ final class MascotStudio: ObservableObject {
             NSPasteboard.general.setString(cmd, forType: .string)
             command = cmd
             error = nil
+            PostHogSDK.shared.capture("custom_mascot_created", properties: ["has_description": !details.isEmpty])
         } catch {
             self.error = "Couldn't save the brief: \(error.localizedDescription)"
         }

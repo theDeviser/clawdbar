@@ -25,3 +25,4 @@ __pycache__/
 /docs/scenes/
 /docs/sounds/
 /docs/icon.png
+.env

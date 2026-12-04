@@ -1,4 +1,5 @@
 import AppKit
+import PostHog
 import SwiftUI
 
 /// Widget list: switch on/off and drag to reorder. Changes save to
@@ -97,6 +98,7 @@ final class SettingsModel: ObservableObject {
     }
 
     func restoreDefaults() {
+        PostHogSDK.shared.capture("settings_restored")
         rows = Self.rows(for: Config.defaultWidgets)
         diagnostics = false
         mascot = .clawd

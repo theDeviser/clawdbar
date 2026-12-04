@@ -1,4 +1,5 @@
 import AppKit
+import PostHog
 
 /// Wires hook events → state → Touch Bar. The bar takes over only while a
 /// Claude session is alive AND one of `config.apps` is frontmost (or while
@@ -35,6 +36,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var previewController: TouchBarController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        configurePostHog()
+
         guard Device.hasTouchBar else {
             let alert = NSAlert()
             alert.messageText = "Clawdbar needs a Touch Bar"
@@ -58,7 +61,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let server = HookServer(socketPath: Config.socketPath) { [weak self] data in
             DispatchQueue.main.async { self?.handle(data) }
         }
-        do { try server.start(); self.server = server } catch { NSLog("Clawdbar: hook socket — \(error)") }
+        do {
+            try server.start()
+            self.server = server
+            capturePostHogLog("hook_server_started", attributes: ["transport": "unix_socket"])
+        } catch {
+            NSLog("Clawdbar: hook socket — \(error)")
+        }
 
         touchBar.onOpenSettings = { [weak self] in self?.openSettings() }
         touchBar.onStatusTap = { [weak self] in self?.statusTapped() }
@@ -72,6 +81,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self, selector: #selector(frontmostChanged(_:)),
             name: NSWorkspace.didActivateApplicationNotification, object: nil)
         watchedAppFrontmost = NSWorkspace.shared.frontmostApplication.map(isWatched) ?? false
+    }
+
+    private func configurePostHog() {
+        let environment = ProcessInfo.processInfo.environment
+        guard let projectToken = environment["POSTHOG_PROJECT_TOKEN"], !projectToken.isEmpty else {
+            #if DEBUG
+            assertionFailure("POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once POSTHOG_PROJECT_TOKEN is configured")
+            #endif
+            return
+        }
+        guard let host = environment["POSTHOG_HOST"], !host.isEmpty else {
+            #if DEBUG
+            assertionFailure("POSTHOG_HOST variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once POSTHOG_HOST is configured")
+            #endif
+            return
+        }
+
+        let config = PostHogConfig(projectToken: projectToken, host: host)
+        config.errorTrackingConfig.autoCapture = true
+        config.logs.serviceName = "clawdbar"
+        PostHogSDK.shared.setup(config)
+        capturePostHogLog("app_launched")
+    }
+
+    /// Routes only purpose-written application logs to PostHog; existing logs stay local.
+    private func capturePostHogLog(_ message: String, attributes: [String: Any] = [:]) {
+        PostHogSDK.shared.logger?.info(message, attributes: attributes)
     }
 
     // MARK: - Hook events
@@ -249,6 +285,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         config.mascot = all[(i + step + all.count) % all.count]
         try? config.save()
         touchBar.switchMascot(to: config.mascot, direction: step)
+        PostHogSDK.shared.capture("mascot_changed")
         Sounds.play(.tap)
     }
 
@@ -345,11 +382,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(NSMenuItem(title: "Quit Clawdbar", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
 
-    @objc private func togglePaused() { paused.toggle(); refresh() }
-    @objc private func startParade() { touchBar.startParade() }
-    @objc private func startSleighRide() { touchBar.startScene(.sleigh) }
-    @objc private func startDuel() { touchBar.startScene(.duel) }
-    @objc private func openAccessibility() { KeySender.openAccessibilitySettings() }
+    @objc private func togglePaused() {
+        paused.toggle()
+        PostHogSDK.shared.capture("touch_bar_visibility_changed", properties: ["is_visible": !paused])
+        refresh()
+    }
+    @objc private func startParade() {
+        touchBar.startParade()
+        PostHogSDK.shared.capture("idle_scene_started", properties: ["scene": "parade"])
+        capturePostHogLog("idle_scene_started", attributes: ["scene": "parade"])
+    }
+    @objc private func startSleighRide() {
+        touchBar.startScene(.sleigh)
+        PostHogSDK.shared.capture("idle_scene_started", properties: ["scene": "sleigh"])
+        capturePostHogLog("idle_scene_started", attributes: ["scene": "sleigh"])
+    }
+    @objc private func startDuel() {
+        touchBar.startScene(.duel)
+        PostHogSDK.shared.capture("idle_scene_started", properties: ["scene": "duel"])
+        capturePostHogLog("idle_scene_started", attributes: ["scene": "duel"])
+    }
+    @objc private func openAccessibility() {
+        PostHogSDK.shared.capture("accessibility_setup_opened")
+        capturePostHogLog("accessibility_setup_opened")
+        KeySender.openAccessibilitySettings()
+    }
     @objc private func showAbout() {
         NSApp.activate(ignoringOtherApps: true)
         NSApp.orderFrontStandardAboutPanel(nil)
@@ -376,6 +433,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }()
 
     @objc private func openSettings() {
+        PostHogSDK.shared.capture("settings_opened")
         settings.onStartScene = { [weak self] in self?.touchBar.startScene($0) }
         settings.show(config: config) { [weak self] newConfig in
             guard let self = self else { return }
