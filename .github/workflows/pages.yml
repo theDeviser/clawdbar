@@ -5,7 +5,7 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: ["docs/**", "Sources/**/Mascot/**", "mascots/**", "Resources/**", "scripts/export-sprites.swift", "Makefile"]
+    paths: ["docs/**", "Sources/**/Mascot/**", "mascots/**", "Resources/**", "scripts/export-sprites.swift", "Makefile", "CHANGELOG.md", "scripts/make-changelog.py"]
   workflow_dispatch:
 
 permissions:

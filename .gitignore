@@ -20,6 +20,7 @@ __pycache__/
 # Website build output (make site; published by .github/workflows/pages.yml)
 /docs/index.html
 /docs/mascots.html
+/docs/changelog.html
 /docs/sprites.js
 /docs/sounds/
 /docs/icon.png
