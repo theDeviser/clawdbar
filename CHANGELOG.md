@@ -11,6 +11,8 @@ section.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-04
+
 ### Added
 - **Scenes:** when nothing's happening the bar now takes turns between three shows over the status area, and the menu can start each one. Any Claude update, a tap, a permission prompt or dictation ends a scene at once.
   - **Sleigh ride** (1 Dec – 6 Jan): four reindeer pull Clawd's sledge along a snowy path while the bar's snow keeps falling. They stop, Clawd turns to wave at you, tosses a present onto the path, and the team takes off over a twinkling Christmas tree. Late at night Clawd looks drowsy.
