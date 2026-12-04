@@ -265,8 +265,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         watchedAppFrontmost = NSWorkspace.shared.frontmostApplication.map(isWatched) ?? false
         guard settingsOpen || (!paused && !sessions.isEmpty && watchedAppFrontmost) else {
             touchBar.dismiss()
+            AnimationClock.shared.stop()
             return
         }
+        AnimationClock.shared.start()
         touchBar.show(permissionMessage.map { .permission(message: $0) } ?? .status)
     }
 

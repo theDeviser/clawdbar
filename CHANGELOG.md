@@ -20,6 +20,7 @@ section.
 - **Picture rules, stated up front:** PNG, JPEG, HEIC, WebP, GIF or TIFF, at least 64 px, up to 25 MB. WebP is newly accepted, and unreadable or too-small pictures get a clear message.
 
 ### Fixed
+- **Much lighter on battery:** animations (mascot, snow, parade) now share one clock that stops whenever the bar isn't on screen. Before, they kept drawing in the background at about 5% CPU all day; now it's 0% when hidden and about 3.5% while showing, with half the snow redraws.
 - **Busy sessions show again:** a chat left idle ("Claude is waiting for your input") no longer outranks sessions that are working, so the bar follows whichever session is busy. Sessions closed without ending fade out after 20 minutes of silence.
 
 ## [0.1.0] - 2026-12-01

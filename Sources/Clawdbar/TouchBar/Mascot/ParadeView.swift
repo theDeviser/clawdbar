@@ -13,7 +13,6 @@ final class ParadeView: NSView {
     private var head: CGFloat = 40          // x of the leader's slot
     private var halt = 0                    // ticks left marking time in place
     private var tick = 0
-    private var timer: Timer?
     private let spacing: CGFloat = 58, speed: CGFloat = 1.1
     var onTouch: (() -> Void)?
 
@@ -26,15 +25,13 @@ final class ParadeView: NSView {
         confetti = (0..<18).map { i in
             Bit(x: .random(in: 0...1), y: .random(in: 0...1), speed: .random(in: 0.012...0.03), color: colors[i % colors.count])
         }
-        timer = Timer.scheduledTimer(withTimeInterval: 1.0 / 15, repeats: true) { [weak self] t in
-            guard let self = self else { t.invalidate(); return }
-            guard !self.isHidden else { return }
+        AnimationClock.shared.add(self) { [weak self] in
+            guard let self = self, !self.isHidden else { return }
             self.step()
             self.needsDisplay = true
         }
     }
     required init?(coder: NSCoder) { fatalError() }
-    deinit { timer?.invalidate() }
 
     override func touchesBegan(with event: NSEvent) { onTouch?() }
     override func mouseDown(with event: NSEvent) { onTouch?() }

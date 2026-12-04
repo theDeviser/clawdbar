@@ -100,7 +100,6 @@ final class MascotView: NSView {
     private var trickStart = 0
     private var moodStart = 0
     private var touchStart: Date?
-    private var timer: Timer?
     private var sprite: Sprite
     /// Swipe transition: the old sprite slides out, the new one slides in.
     private var slide: (old: Sprite, dir: Int, start: Int)?
@@ -111,8 +110,8 @@ final class MascotView: NSView {
         sprite = Self.sprite(for: character)
         super.init(frame: NSRect(origin: .zero, size: Self.slot))
         allowedTouchTypes = [.direct]
-        timer = Timer.scheduledTimer(withTimeInterval: 1.0 / 15, repeats: true) { [weak self] t in
-            guard let self = self else { t.invalidate(); return }
+        AnimationClock.shared.add(self) { [weak self] in
+            guard let self = self else { return }
             self.tick += 1
             if self.trick != nil, self.tick - self.trickStart >= Trick.length { self.trick = nil }
             self.needsDisplay = true
@@ -120,7 +119,6 @@ final class MascotView: NSView {
     }
 
     required init?(coder: NSCoder) { fatalError() }
-    deinit { timer?.invalidate() }
 
     /// Fixed slot (Clawd's width), so switching character never moves the
     /// rest of the bar; narrower characters sit centred in it.

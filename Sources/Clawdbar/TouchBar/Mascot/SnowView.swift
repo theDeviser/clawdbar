@@ -5,7 +5,6 @@ import AppKit
 final class SnowView: NSView {
     private struct Flake { var x: CGFloat; var y: CGFloat; let speed: CGFloat; let size: CGFloat; let alpha: CGFloat; let phase: CGFloat }
     private var flakes: [Flake] = []
-    private var timer: Timer?
     private var t: CGFloat = 0
 
     override init(frame frameRect: NSRect) {
@@ -16,12 +15,13 @@ final class SnowView: NSView {
                   speed: .random(in: 0.010...0.025, using: &rng), size: [1.5, 2, 2.5].randomElement(using: &rng)!,
                   alpha: .random(in: 0.22...0.45, using: &rng), phase: .random(in: 0...6.28, using: &rng))
         }
-        timer = Timer.scheduledTimer(withTimeInterval: 1.0 / 15, repeats: true) { [weak self] tm in
-            guard let self = self else { tm.invalidate(); return }
-            guard !Palette.reduceMotion else { return }
+        // Every other clock tick (7.5 fps) in double steps: same fall, half the redraws.
+        AnimationClock.shared.add(self) { [weak self] in
+            guard let self = self, !Palette.reduceMotion else { return }
             self.t += 1
+            guard Int(self.t) % 2 == 0 else { return }
             for i in self.flakes.indices {
-                self.flakes[i].y -= self.flakes[i].speed
+                self.flakes[i].y -= self.flakes[i].speed * 2
                 if self.flakes[i].y < -0.05 { self.flakes[i].y = 1.05; self.flakes[i].x = .random(in: 0...1) }
             }
             self.needsDisplay = true
@@ -29,7 +29,6 @@ final class SnowView: NSView {
     }
 
     required init?(coder: NSCoder) { fatalError() }
-    deinit { timer?.invalidate() }
 
     override func hitTest(_ point: NSPoint) -> NSView? { nil } // never steals touches
 
