@@ -30,7 +30,7 @@ final class SettingsModel: ObservableObject {
     @Published var mascots: [MascotCharacter] = MascotCharacter.all
     let studio = MascotStudio()
     /// The section on show (not saved).
-    @Published var pane: SettingsView.Pane? = .touchBar
+    @Published var pane: SettingsView.Pane = .touchBar
     /// Plays a scene on the real Touch Bar ("Try a scene").
     var startScene: ((TouchBarController.Scene) -> Void)?
     @Published var paradeAfter: Int { didSet { if paradeAfter != oldValue { commit() } } }
@@ -154,7 +154,7 @@ struct SettingsView: View {
         }
     }
 
-    private var pane: Pane { model.pane ?? .touchBar }
+    private var pane: Pane { model.pane }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -189,12 +189,29 @@ struct SettingsView: View {
 
     private var sidebar: some View {
         VStack(spacing: 0) {
-            List(selection: $model.pane) {
-                ForEach(Pane.allCases) { p in
-                    Label(p.title, systemImage: p.symbol).tag(Optional(p))
+            // Plain buttons rather than a selectable List: one click always
+            // switches section, even before the window has become active.
+            ScrollView {
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(Pane.allCases) { p in
+                        let on = p == pane
+                        Button { model.pane = p } label: {
+                            HStack(spacing: 8) {
+                                Image(systemName: p.symbol).frame(width: 20)
+                                Text(p.title)
+                            }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 10).padding(.vertical, 6)
+                                .foregroundColor(on ? .white : .primary)
+                                .background(RoundedRectangle(cornerRadius: 6).fill(on ? Color.accentColor : Color.clear))
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                    }
                 }
+                .padding(10)
             }
-            .listStyle(.sidebar)
             VStack(alignment: .leading, spacing: 8) {
                 Button("Restore Defaults", action: model.restoreDefaults)
                 Text(Device.summary).font(.caption).foregroundColor(.secondary)
