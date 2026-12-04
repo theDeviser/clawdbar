@@ -223,6 +223,7 @@ final class VoiceController {
             h.seekToEndOfFile(); h.write(Data(line.utf8)); try? h.close()
         } else {
             try? line.write(to: url, atomically: true, encoding: .utf8)
+            chmod(url.path, 0o600)
         }
     }
 }

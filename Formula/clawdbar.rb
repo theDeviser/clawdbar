@@ -44,6 +44,6 @@ class Clawdbar < Formula
 
   test do
     assert_predicate prefix/"Clawdbar.app/Contents/MacOS/Clawdbar", :executable?
-    assert_predicate libexec/"scripts/install.sh", :exist?
+    assert_path_exists libexec/"scripts/install.sh"
   end
 end

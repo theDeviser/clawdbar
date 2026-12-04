@@ -25,6 +25,13 @@ section.
 - **New mascot gallery layout:** a roster of small cards that all act out the same mood together, and a spotlight on the one you pick with every mood side by side, outfits for Clawd, and a link to share (e.g. `mascots.html#tempo`).
 - **Picture rules, stated up front:** PNG, JPEG, HEIC, WebP, GIF or TIFF, at least 64 px, up to 25 MB. WebP is newly accepted, and unreadable or too-small pictures get a clear message.
 
+### Changed
+- **Settings redesigned:** sections in a sidebar (Touch Bar, Mascot, Scenes & Seasons, Sounds, Advanced), the live bar preview pinned at the top, and each section scrolling on its own. The window now fits your screen, can be resized and remembers its size, so nothing runs off the bottom any more. Scenes & Seasons can play the parade, sleigh ride or duel on your Touch Bar right away.
+
+### Security
+- **Keys only go to Claude's window:** Allow, Always Allow, Reject and Esc now press keys only when the app in front is one of your editors or terminals and, when known, the very app the Claude session runs in. Before, a tap typed into whatever app was in front.
+- **Diagnostics logs are private:** `events.log` and `voice.log` in `~/.clawdbar` are now readable by you only, like the rest of that folder.
+
 ### Fixed
 - **Much lighter on battery:** animations (mascot, snow, parade) now share one clock that stops whenever the bar isn't on screen. Before, they kept drawing in the background at about 5% CPU all day; now it's 0% when hidden and about 3.5% while showing, with half the snow redraws. Memory stays around 13–22 MB: 40 rounds of hiding and showing the bar added under 1 MB, and quiet sessions (and their timers) are now released instead of piling up.
 - **Busy sessions show again:** a chat left idle ("Claude is waiting for your input") no longer outranks sessions that are working, so the bar follows whichever session is busy. Sessions closed without ending fade out after 20 minutes of silence.

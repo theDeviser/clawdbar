@@ -48,6 +48,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         KeySender.requestAccess()
         try? FileManager.default.createDirectory(at: Config.directory, withIntermediateDirectories: true)
         chmod(Config.directory.path, 0o700)
+        for log in ["events.log", "voice.log"] {   // diagnostics logs: yours only
+            chmod(Config.directory.appendingPathComponent(log).path, 0o600)
+        }
         VoiceController.diagnostics = config.diagnostics
         Sounds.mode = config.sounds
         Sounds.isAway = { [weak self] in !(self?.watchedAppFrontmost ?? false) }
@@ -271,6 +274,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return
         }
         AnimationClock.shared.start()
+        touchBar.sessionHost = activeID.flatMap { sessions[$0]?.host }
         touchBar.show(permissionMessage.map { .permission(message: $0) } ?? .status)
     }
 
@@ -372,6 +376,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }()
 
     @objc private func openSettings() {
+        settings.onStartScene = { [weak self] in self?.touchBar.startScene($0) }
         settings.show(config: config) { [weak self] newConfig in
             guard let self = self else { return }
             self.config = newConfig

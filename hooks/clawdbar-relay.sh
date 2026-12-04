@@ -11,6 +11,7 @@
 #   • at most ~1s spent (nc -w 1), and only when Clawdbar is running
 #   • nothing is written to disk unless "diagnostics": true — and then only
 #     the event name and a timestamp
+umask 077   # anything this script writes is readable by you only
 home="$HOME/.clawdbar"
 sock="$home/clawdbar.sock"
 jq=""

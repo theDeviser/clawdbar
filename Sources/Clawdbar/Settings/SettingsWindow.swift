@@ -29,8 +29,10 @@ final class SettingsModel: ObservableObject {
     @Published var revision = 0
     @Published var mascots: [MascotCharacter] = MascotCharacter.all
     let studio = MascotStudio()
-    /// General or Advanced (not saved).
-    @Published var tab = 0
+    /// The section on show (not saved).
+    @Published var pane: SettingsView.Pane? = .touchBar
+    /// Plays a scene on the real Touch Bar ("Try a scene").
+    var startScene: ((TouchBarController.Scene) -> Void)?
     @Published var paradeAfter: Int { didSet { if paradeAfter != oldValue { commit() } } }
     /// Your name for the mascot on show; empty keeps its own name.
     @Published var nickname: String = "" {
@@ -123,208 +125,292 @@ final class SettingsModel: ObservableObject {
     }
 }
 
+/// Settings, laid out like System Settings: a sidebar of sections, the live
+/// bar preview pinned on top, and each section scrolling on its own, so the
+/// window fits any screen and can be resized.
 struct SettingsView: View {
     @ObservedObject var model: SettingsModel
 
-    private let labelWidth: CGFloat = 92, controlWidth: CGFloat = 214
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text("Touch Bar").font(.title2.bold())
-                Spacer()
-                Picker("Preview", selection: $model.previewPermission) {
-                    Text("Status").tag(false)
-                    Text("Permission prompt").tag(true)
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .frame(width: 260)
-            }
-            TouchBarPreview(config: model.config, permission: model.previewPermission, revision: model.revision, make: model.makePreview)
-                .frame(width: Layout.width + 16, height: 42)
-                .accessibilityLabel("Preview of your Touch Bar")
-            Text("The preview and your real Touch Bar update as you change settings. Click a limit or the mascot in the preview to try it; preview buttons never press keys.")
-                .font(.callout)
-                .foregroundColor(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Picker("Section", selection: $model.tab) {
-                Text("General").tag(0)
-                Text("Advanced").tag(1)
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .frame(width: 240)
-            .frame(maxWidth: .infinity)
-
-            if model.tab == 0 {
-                GroupBox(label: Text("Widgets").font(.headline)) {
-                    List {
-                        ForEach($model.rows) { $row in
-                            HStack(spacing: 10) {
-                                Image(systemName: row.widget.symbol).frame(width: 20)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(row.widget.title)
-                                    Text(row.widget.detail).font(.caption).foregroundColor(.secondary)
-                                }
-                                Spacer()
-                                Toggle(row.widget.title, isOn: $row.enabled).labelsHidden().toggleStyle(.switch)
-                            }
-                            .padding(.vertical, 3)
-                            .opacity(row.enabled ? 1 : 0.55)
-                        }
-                        .onMove(perform: model.move)
-                    }
-                    .frame(height: 280)
-                    Text("Drag rows to reorder.").font(.caption).foregroundColor(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-
-                HStack(alignment: .top, spacing: 16) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        row("Winter theme") { menu("Winter theme", $model.season, Season.allCases, \.title) }
-                        row("Limit labels") { menu("Limit labels", $model.limitLabel, LimitLabel.allCases, \.title) }
-                        row("Sounds") {
-                            HStack(spacing: 6) {
-                                Picker("Sounds", selection: $model.sounds) {
-                                    ForEach(SoundMode.allCases) { Text($0.title).tag($0) }
-                                }
-                                .labelsHidden().fixedSize()
-                                .help("“When I'm away” plays “needs you”, “done” and “limit reached” only while your editor or terminal isn't in front.")
-                                Button(action: { Sounds.preview(.attention); DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { Sounds.preview(.done) } }) {
-                                    Image(systemName: "play.fill")
-                                }
-                                .help("Hear the “needs you” and “done” sounds")
-                                .disabled(model.sounds == .off)
-                            }
-                        }
-                    }
-                    Spacer(minLength: 0)
-                    mascotPanel
-                }
-            } else {
-                advanced
-            }
-
-            Divider()
-            HStack {
-                Button("Restore Defaults", action: model.restoreDefaults)
-                Spacer()
-                Text(Device.summary).font(.caption).foregroundColor(.secondary)
+    enum Pane: String, CaseIterable, Identifiable {
+        case touchBar, mascot, scenes, sounds, advanced
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .touchBar: return "Touch Bar"
+            case .mascot: return "Mascot"
+            case .scenes: return "Scenes & Seasons"
+            case .sounds: return "Sounds"
+            case .advanced: return "Advanced"
             }
         }
-        .padding(20)
-        .frame(width: Layout.width + 56)
+        var symbol: String {
+            switch self {
+            case .touchBar: return "rectangle.split.3x1"
+            case .mascot: return "face.smiling"
+            case .scenes: return "sparkles"
+            case .sounds: return "speaker.wave.2"
+            case .advanced: return "slider.horizontal.3"
+            }
+        }
+    }
+
+    private var pane: Pane { model.pane ?? .touchBar }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            sidebar.frame(width: 196)
+            Divider()
+            VStack(spacing: 0) {
+                previewHeader
+                Divider()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 20) {
+                        Text(pane.title).font(.title2.bold())
+                        switch pane {
+                        case .touchBar: touchBarPane
+                        case .mascot: mascotPane
+                        case .scenes: scenesPane
+                        case .sounds: soundsPane
+                        case .advanced: advancedPane
+                        }
+                    }
+                    .padding(22)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
+        .frame(minWidth: 196 + 1 + Layout.width + 56, minHeight: 460)
         .sheet(isPresented: $model.studioOpen) {
             MascotStudioView(studio: model.studio) { model.studioOpen = false; model.reload() }
         }
     }
 
-    /// The empty right-hand corner becomes the mascot's stage: the current
-    /// character at 3×, acting out any mood, with its outfit and the way in
-    /// to making your own.
-    private var mascotPanel: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Mascot").font(.headline)
-            VStack(spacing: 10) {
-                MascotStage(config: model.config, mood: model.stageMood, revision: model.revision)
-                    .frame(width: 22 * 2.5 * 3, height: 30 * 3)
-                    .frame(maxWidth: .infinity)
-                    .contentShape(Rectangle())
-                    .padding(.vertical, 6)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(Color.black))
-                    .help("Click for a trick")
-                panelRow("Mood") {
+    // MARK: Frame
+
+    private var sidebar: some View {
+        VStack(spacing: 0) {
+            List(selection: $model.pane) {
+                ForEach(Pane.allCases) { p in
+                    Label(p.title, systemImage: p.symbol).tag(Optional(p))
+                }
+            }
+            .listStyle(.sidebar)
+            VStack(alignment: .leading, spacing: 8) {
+                Button("Restore Defaults", action: model.restoreDefaults)
+                Text(Device.summary).font(.caption).foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// The bar drawn by the real widget code, always in view.
+    private var previewHeader: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("Preview").font(.headline)
+                Spacer()
+                Picker("Preview", selection: $model.previewPermission) {
+                    Text("Status").tag(false)
+                    Text("Permission prompt").tag(true)
+                }
+                .pickerStyle(.segmented).labelsHidden().fixedSize()
+            }
+            TouchBarPreview(config: model.config, permission: model.previewPermission, revision: model.revision, make: model.makePreview)
+                .frame(width: Layout.width + 16, height: 42)
+                .frame(maxWidth: .infinity)
+                .accessibilityLabel("Preview of your Touch Bar")
+            Text("Your real Touch Bar updates too. Click a limit or the mascot here to try it; preview buttons never press keys.")
+                .font(.caption).foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 22).padding(.vertical, 14)
+    }
+
+    // MARK: Sections
+
+    private var touchBarPane: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            card("Widgets", footer: "Drag rows to reorder. The bar is one fixed width; only the status text shrinks to fit.") {
+                List {
+                    ForEach($model.rows) { $row in
+                        HStack(spacing: 10) {
+                            Image(systemName: row.widget.symbol).frame(width: 20)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(row.widget.title)
+                                Text(row.widget.detail).font(.caption).foregroundColor(.secondary)
+                            }
+                            Spacer()
+                            Toggle(row.widget.title, isOn: $row.enabled).labelsHidden().toggleStyle(.switch)
+                        }
+                        .padding(.vertical, 3)
+                        .opacity(row.enabled ? 1 : 0.55)
+                    }
+                    .onMove(perform: model.move)
+                }
+                .frame(height: CGFloat(model.rows.count) * 46)
+                .padding(.horizontal, -8)
+            }
+            card {
+                setting("Limit labels", "What the 5-hour and weekly bars show beside them. Tap a bar for the exact time.") {
+                    picker("Limit labels", $model.limitLabel, LimitLabel.allCases, \.title)
+                }
+            }
+        }
+    }
+
+    private var mascotPane: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            HStack(alignment: .top, spacing: 16) {
+                VStack(spacing: 10) {
+                    MascotStage(config: model.config, mood: model.stageMood, revision: model.revision)
+                        .frame(width: 22 * 2.5 * 3, height: 30 * 3)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .background(RoundedRectangle(cornerRadius: 10).fill(Color.black))
+                        .contentShape(Rectangle())
+                        .help("Click for a trick")
                     Picker("Mood", selection: $model.stageMood) {
                         ForEach(Mood.allCases, id: \.self) { Text($0.title).tag($0) }
                     }
+                    .labelsHidden().fixedSize()
+                    .help("Act out a mood on the stage")
                 }
-                panelRow("Mascot") {
-                    Picker("Character", selection: $model.mascot) {
-                        ForEach(model.mascots) { Text($0.title).tag($0) }
+                .frame(width: 250)
+                card {
+                    setting("Mascot") {
+                        Picker("Mascot", selection: $model.mascot) {
+                            ForEach(model.mascots) { Text($0.title).tag($0) }
+                        }
+                        .labelsHidden().fixedSize()
+                    }
+                    Divider()
+                    setting("Name", "Leave empty to keep “\(model.mascot.title)”.") {
+                        TextField(model.mascot.title, text: $model.nickname).frame(width: 150)
+                    }
+                    Divider()
+                    setting("Outfit", model.mascot == .clawd ? nil : "Outfits are for Clawd.") {
+                        picker("Outfit", $model.outfit, Outfit.allCases, \.title).disabled(model.mascot != .clawd)
                     }
                 }
-                panelRow("Name") {
-                    TextField(model.mascot.title, text: $model.nickname)
-                        .frame(width: 150)
-                        .help("Give your mascot a name, or leave it empty to keep “\(model.mascot.title)”.")
-                }
-                panelRow("Outfit") {
-                    Picker("Outfit", selection: $model.outfit) {
-                        ForEach(Outfit.allCases) { Text($0.title).tag($0) }
-                    }
-                    .disabled(model.mascot != .clawd)
-                }
+            }
+            card("Your own mascot", footer: "New Mascot turns a picture into pixel art on this Mac. Reload picks up mascots Claude has just drawn.") {
                 HStack {
                     Button("New Mascot…", action: model.newMascot)
+                    Button("Reload", action: model.reload)
                     Spacer()
-                    Button("Reload", action: model.reload).help("Pick up mascots Claude has just drawn")
-                    Button(action: model.openMascotsFolder) { Image(systemName: "folder") }
-                        .help("Show the mascots folder")
+                    Button(action: model.openMascotsFolder) { Label("Show Folder", systemImage: "folder") }
+                }
+                .padding(.vertical, 10)
+            }
+        }
+    }
+
+    private var scenesPane: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            card {
+                setting("Play scenes when idle", "When nothing has happened for a while, a scene plays where the status sits: the parade, the duel and, in winter, the sleigh ride, taking turns. Any touch or Claude event ends it.") {
+                    Picker("Play scenes when idle", selection: $model.paradeAfter) {
+                        Text("Off").tag(0)
+                        Text("After 5 minutes").tag(5)
+                        Text("After 10 minutes").tag(10)
+                        Text("After 30 minutes").tag(30)
+                        if ![0, 5, 10, 30].contains(model.paradeAfter) {   // set by hand in config.json
+                            Text("After \(model.paradeAfter) minute\(model.paradeAfter == 1 ? "" : "s")").tag(model.paradeAfter)
+                        }
+                    }
+                    .labelsHidden().fixedSize()
+                }
+                Divider()
+                setting("Winter theme", "Snow on the bar, a Santa hat for Clawd and the sleigh ride. Automatic runs 1 Dec – 6 Jan.") {
+                    picker("Winter theme", $model.season, Season.allCases, \.title)
                 }
             }
-            .padding(10)
-            .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.05)))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.primary.opacity(0.1)))
-        }
-        .frame(width: 302)
-    }
-
-    /// Classic macOS form row: right-aligned label, control in a fixed column.
-    private func row<C: View>(_ label: String, @ViewBuilder _ control: () -> C) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(label.isEmpty ? "" : label + ":").frame(width: labelWidth, alignment: .trailing)
-            control().frame(width: controlWidth, alignment: .leading)
-            Spacer(minLength: 0)
-        }
-    }
-
-    /// Settings you rarely need, kept off the main page.
-    private var advanced: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            row("Usage") {
-                Toggle("Show how old usage is", isOn: $model.showUsageAge)
-            }
-            note("Adds “updated 12m ago” to limit details and the menu. Claude Code refreshes usage on its own schedule; Clawdbar never fetches it.")
-            row("Tokens") { Toggle("Show token counts", isOn: $model.tokenCounts) }
-            note("Tokens from the last session in the current project, and today's total, in the menu and when you tap the status. Read from the totals Claude Code saves when a session ends (terminal sessions; editor sessions may not save them): numbers only, never your conversations.")
-            row("Idle parade") {
-                Picker("Idle parade", selection: $model.paradeAfter) {
-                    Text("Off").tag(0)
-                    Text("After 5 minutes").tag(5)
-                    Text("After 10 minutes").tag(10)
-                    Text("After 30 minutes").tag(30)
+            card("Try a scene", footer: "Plays on your Touch Bar for 30 seconds. A tap on the bar ends it sooner.") {
+                HStack(spacing: 10) {
+                    Button("Parade") { model.startScene?(.parade) }
+                    Button("Sleigh Ride") { model.startScene?(.sleigh) }
+                        .disabled(!model.config.season.isWinterNow)
+                        .help(model.config.season.isWinterNow ? "" : "Turn the winter theme on to ride")
+                    Button("Duel") { model.startScene?(.duel) }
+                    Spacer()
                 }
-                .labelsHidden().fixedSize()
+                .padding(.vertical, 10)
             }
-            note("When nothing has happened for a while, a few mascots wander across the status area. Any touch or Claude event ends it.")
-            row("Diagnostics") { Toggle("Log for troubleshooting", isOn: $model.diagnostics) }
-            note("Writes event names and Talk steps to ~/.clawdbar (never prompts or file contents), and accepts test events. Leave off unless you're reporting a problem.")
-        }
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func note(_ text: String) -> some View {
-        HStack(spacing: 8) {
-            Spacer().frame(width: labelWidth)
-            Text(text).font(.caption).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.top, -8)
-    }
-
-    /// Mascot panel row: short right-aligned label, menu on a shared edge.
-    private func panelRow<C: View>(_ label: String, @ViewBuilder _ control: () -> C) -> some View {
-        HStack(spacing: 8) {
-            Text(label + ":").frame(width: 58, alignment: .trailing)
-            control().labelsHidden().fixedSize()
-            Spacer(minLength: 0)
         }
     }
 
-    /// A pop-up menu on the control column's left edge, so all menus line up.
-    private func menu<T: Hashable & Identifiable, Items: RandomAccessCollection>(
+    private var soundsPane: some View {
+        card(footer: "Small original chirps for “needs you”, “done” and “limit reached”. “When I'm away” plays them only while your editor or terminal isn't in front.") {
+            setting("Play sounds") {
+                HStack(spacing: 6) {
+                    Picker("Sounds", selection: $model.sounds) {
+                        ForEach(SoundMode.allCases) { Text($0.title).tag($0) }
+                    }
+                    .labelsHidden().fixedSize()
+                    Button(action: { Sounds.preview(.attention); DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { Sounds.preview(.done) } }) {
+                        Image(systemName: "play.fill")
+                    }
+                    .help("Hear the “needs you” and “done” sounds")
+                    .disabled(model.sounds == .off)
+                }
+            }
+        }
+    }
+
+    private var advancedPane: some View {
+        card {
+            setting("Show how old usage is", "Adds “updated 12m ago” to limit details and the menu. Claude Code refreshes usage on its own schedule; Clawdbar never fetches it.") {
+                Toggle("Show how old usage is", isOn: $model.showUsageAge).labelsHidden().toggleStyle(.switch)
+            }
+            Divider()
+            setting("Show token counts", "The last session in this project and today's total, in the menu and when you tap the status. Numbers Claude Code saves when a session ends, never your conversations.") {
+                Toggle("Show token counts", isOn: $model.tokenCounts).labelsHidden().toggleStyle(.switch)
+            }
+            Divider()
+            setting("Diagnostics", "Logs event names and Talk steps to ~/.clawdbar (never prompts or file contents) and accepts test events. Leave off unless you're reporting a problem.") {
+                Toggle("Diagnostics", isOn: $model.diagnostics).labelsHidden().toggleStyle(.switch)
+            }
+        }
+    }
+
+    // MARK: Building blocks
+
+    /// A rounded group of rows, with an optional heading and footnote.
+    private func card<C: View>(_ title: String? = nil, footer: String? = nil, @ViewBuilder _ content: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let title = title { Text(title).font(.headline) }
+            VStack(alignment: .leading, spacing: 0) { content() }
+                .padding(.horizontal, 14).padding(.vertical, 4)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(0.04)))
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.primary.opacity(0.09)))
+            if let footer = footer {
+                Text(footer).font(.caption).foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 4)
+            }
+        }
+    }
+
+    /// One setting: name and explanation on the left, its control on the right.
+    private func setting<C: View>(_ label: String, _ detail: String? = nil, @ViewBuilder _ control: () -> C) -> some View {
+        HStack(alignment: .center, spacing: 16) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(label)
+                if let detail = detail {
+                    Text(detail).font(.caption).foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            control()
+        }
+        .padding(.vertical, 10)
+    }
+
+    private func picker<T: Hashable & Identifiable, Items: RandomAccessCollection>(
         _ title: String, _ selection: Binding<T>, _ items: Items, _ name: @escaping (T) -> String
     ) -> some View where Items.Element == T {
         Picker(title, selection: selection) {
@@ -332,7 +418,6 @@ struct SettingsView: View {
         }
         .labelsHidden()
         .fixedSize()
-        .frame(width: controlWidth, alignment: .leading)
     }
 }
 
@@ -374,15 +459,26 @@ struct TouchBarPreview: NSViewRepresentable {
 final class SettingsWindowController: NSObject, NSWindowDelegate {
     private var window: NSWindow?
     var onVisibilityChange: ((Bool) -> Void)?
+    var onStartScene: ((TouchBarController.Scene) -> Void)?
 
     func show(config: Config, onChange: @escaping (Config) -> Void, makePreview: @escaping (Config, Bool) -> NSView) {
         if window == nil {
-            let w = NSWindow(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: false)
+            let model = SettingsModel(config: config, onChange: onChange, makePreview: makePreview)
+            model.startScene = { [weak self] in self?.onStartScene?($0) }
+            // Resizable, and sized to fit the screen it opens on.
+            let visible = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame.size ?? NSSize(width: 1440, height: 900)
+            let size = NSSize(width: min(980, visible.width - 40), height: min(700, visible.height - 40))
+            let w = NSWindow(contentRect: NSRect(origin: .zero, size: size),
+                             styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                             backing: .buffered, defer: false)
             w.title = "Clawdbar Settings"
             w.isReleasedWhenClosed = false
             w.delegate = self
-            w.contentView = NSHostingView(rootView: SettingsView(model: SettingsModel(config: config, onChange: onChange, makePreview: makePreview)))
-            w.center()
+            w.contentView = NSHostingView(rootView: SettingsView(model: model))
+            w.contentMinSize = NSSize(width: 196 + 1 + Layout.width + 56, height: 460)
+            w.setContentSize(size)
+            if !w.setFrameUsingName("ClawdbarSettings") { w.center() }   // last size and place, else centred
+            w.setFrameAutosaveName("ClawdbarSettings")
             window = w
         }
         NSApp.activate(ignoringOtherApps: true)

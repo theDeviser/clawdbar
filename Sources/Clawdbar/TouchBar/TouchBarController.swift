@@ -574,8 +574,20 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
     @objc private func voiceSend() { guard live else { return }; voice.send() }
     @objc private func voiceClear() { guard live else { return }; voice.clear() }
 
+    /// The app the active Claude session runs in (its bundle id, from the hook).
+    var sessionHost: String?
+
+    /// Keys only ever go to Claude's own window: the front app must be one of
+    /// the editors/terminals in Settings and, when the session says where it
+    /// runs, that very app. So an event from elsewhere can't make Allow type
+    /// into another app.
     private func canPress() -> Bool {
         guard live else { return false }
+        let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? ""
+        guard config.apps.contains(front), sessionHost == nil || sessionHost == front else {
+            flash(["Switch to Claude's window first", "Switch to Claude first", "Switch to Claude"], color: Palette.amber)
+            return false
+        }
         if KeySender.hasAccess { Sounds.play(.tap); return true }
         needAccess()
         return false
