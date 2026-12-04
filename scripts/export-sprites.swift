@@ -113,11 +113,42 @@ enum ExportSprites {
         print("wrote \(dest.path) (\(json.utf8.count / 1024) KB, \(all.count) mascots)")
         let dir = dest.deletingLastPathComponent().appendingPathComponent("scenes")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        try exportScene(SleighView(frame: .zero), to: dir.appendingPathComponent("sleigh.png"))
-        try exportScene(DuelView(frame: .zero), to: dir.appendingPathComponent("duel.png"))
+        for entry in SceneCatalog.all {
+            let view = entry.type.init(frame: .zero)
+            try exportScene(view, to: dir.appendingPathComponent(entry.id + ".png"))
+            try exportCards(view, title: entry.title, to: dir.appendingPathComponent(entry.id + ".json"))
+        }
     }
 
-    /// Scenes (sleigh ride, duel) as frame sheets for the website: every tick
+    /// The scene's speech bubbles, narration boxes and impact words as tick
+    /// ranges, its poster frame and credits, so the page can lay the text over
+    /// the frames like the bar does. Uses the same roll as the sheet
+    /// (exportScene ran restart() already). Speech x, y are sprite pixels on
+    /// the 96 × 12 export stage.
+    static func exportCards(_ view: SceneView, title: String, to url: URL) throws {
+        struct Card: Encodable { let from: Int, to: Int, text: String, kind: String, x: Int?, y: Int?, color: String }
+        struct Person: Encodable { let name: String, github: String }
+        struct File: Encodable { let title: String, caption: String, poster: Int, length: Int, credit: Person, idea: Person?, cards: [Card] }
+        let kind = type(of: view)
+        let cards = view.cards.map { c -> Card in
+            let rgb = c.card.color.usingColorSpace(.sRGB) ?? .white
+            let hex = String(format: "#%02X%02X%02X", Int(rgb.redComponent * 255), Int(rgb.greenComponent * 255), Int(rgb.blueComponent * 255))
+            switch c.card.kind {
+            case .speech(let x, let y): return Card(from: c.from, to: c.to, text: c.card.text, kind: "speech", x: x, y: y, color: hex)
+            case .narration: return Card(from: c.from, to: c.to, text: c.card.text, kind: "narration", x: nil, y: nil, color: hex)
+            case .impact: return Card(from: c.from, to: c.to, text: c.card.text, kind: "impact", x: nil, y: nil, color: hex)
+            }
+        }
+        let cr = kind.credit
+        let idea = cr.ideaGithub.map { Person(name: cr.ideaName ?? $0, github: $0) }
+        let file = File(title: title, caption: view.liveCaption, poster: kind.posterTick, length: kind.length,
+                        credit: Person(name: cr.name, github: cr.github), idea: idea, cards: cards)
+        let enc = JSONEncoder(); enc.outputFormatting = [.sortedKeys]
+        try enc.encode(file).write(to: url)
+        print("wrote \(url.path) (\(cards.count) cards)")
+    }
+
+    /// Scenes as frame sheets for the website: every tick
     /// of the 30 s script on a 96 × 12 stage, one sprite pixel per image
     /// pixel, transparent, 15 frames to a row. The page draws them over its
     /// own black glass (and snow), so the bar and the site share one script.
@@ -128,6 +159,9 @@ enum ExportSprites {
                                    colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
         view.u = 1; view.showsCaption = false
         view.frame = NSRect(x: 0, y: 0, width: w, height: h)
+        // The website's fixed cut: the showcase roll, and a sample 5-hour bar.
+        view.seed = type(of: view).showcaseSeed
+        view.context = SceneContext(fivePercent: 86, fiveResetsAt: nil)
         view.restart()
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)

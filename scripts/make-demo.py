@@ -148,39 +148,41 @@ def touch_bar():
     for key, spans in CLAWD_TIMELINE.items():
         g.append(f'<g class="{visible(spans)}">{FRAMES[key]}</g>')
 
-    # Talk button: idle vs listening
-    mic = ('<rect x="141" y="8" width="6" height="10" rx="3" fill="#fff"/>'
-           '<path d="M138.5 15a5.5 5.5 0 0 0 11 0M144 20.5v3" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>')
-    g.append(f'<g class="{visible([(0, 5.0), (7.6, 12.4), (14.6, 15)])}"><rect x="131" y="0" width="70" height="30" rx="6" fill="#3B3B3B"/>{mic}'
-             f'{text(158, 20, "Talk", 14, weight=500)}</g>')
-    g.append(f'<g class="{visible([(12.4, 14.6)])}"><rect x="131" y="0" width="70" height="30" rx="6" fill="#8F2B21"/>'
-             f'<circle class="{anim([(12.4, 1), (12.9, 0.45), (13.4, 1), (13.9, 0.45), (14.4, 1)])}" cx="146" cy="15" r="5" fill="#fff"/>'
-             f'{text(158, 20, "0:01", 14, weight=500, cls=visible([(12.4, 13.5)]))}'
-             f'{text(158, 20, "0:02", 14, weight=500, cls=visible([(13.5, 14.6)]))}</g>')
+    # Talk button (44 pt, mic icon only): idle vs listening (pulsing record dot)
+    mic = ('<rect x="150" y="7" width="6" height="10" rx="3" fill="#fff"/>'
+           '<path d="M147.5 14a5.5 5.5 0 0 0 11 0M153 19.5v3.5" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>')
+    g.append(f'<g class="{visible([(0, 5.0), (7.6, 12.4), (14.6, 15)])}"><rect x="131" y="0" width="44" height="30" rx="6" fill="#3B3B3B"/>{mic}</g>')
+    g.append(f'<g class="{visible([(12.4, 14.6)])}"><rect x="131" y="0" width="44" height="30" rx="6" fill="#8F2B21"/>'
+             f'<circle class="{anim([(12.4, 1), (12.9, 0.45), (13.4, 1), (13.9, 0.45), (14.4, 1)])}" cx="153" cy="15" r="5" fill="#fff"/></g>')
 
     # Status text (normal mode)
     status = [("Ready", GREY, 0, 2.0), ("Pondering…", WHITE, 2.0, 3.2), ("Reading AppDelegate.swift", WHITE, 3.2, 5.0),
-              ("Running npm test", WHITE, 7.6, 10.0), ("Done", GREEN, 10.0, 15.0)]
+              ("Running npm test", WHITE, 7.6, 10.0)]
     for s, color, a, b in status:
-        g.append(text(211, 20, s, 14, color, cls=visible([(a, b)])))
+        g.append(text(185, 20, s, 14, color, cls=visible([(a, b)])))
+    # The mic shows only a dot while listening; the status says so, with the time.
+    g.append(text(185, 20, "Done", 14, GREEN, cls=visible([(10.0, 12.4), (14.6, 15.0)])))
+    g.append(text(185, 20, "Listening…", 14, WHITE, cls=visible([(12.4, 14.6)])))
+    g.append(text(266, 20, "1s", 12, GREY, 400, cls=visible([(12.4, 13.5)])))
+    g.append(text(266, 20, "2s", 12, GREY, 400, cls=visible([(13.5, 14.6)])))
     # Turn timer: whole seconds since the prompt (2.0 s), then frozen at "Done"
     for n in range(1, 9):
         a, b = 2.0 + n - 1, 2.0 + n
         if a >= 5.0 and b <= 7.6:
             continue
-        x = 297 if a < 3.2 else (404 if a < 5.0 else 342)
+        x = 271 if a < 3.2 else (378 if a < 5.0 else 316)
         g.append(text(x, 20, f"{n}s", 12, GREY, 400, cls=visible([(a, min(b, 10.0))])))
-    g.append(text(255, 20, "8s", 12, GREY, 400, cls=visible([(10.0, 15.0)])))
+    g.append(text(229, 20, "8s", 12, GREY, 400, cls=visible([(10.0, 12.4), (14.6, 15.0)])))
 
     # Limits (normal mode)
     bars = f'<g class="{visible([(0, 5.0), (7.6, 15)])}">'
-    bars += text(460, 19.5, "3h", 12, GREY) + f'<rect x="498" y="11.5" width="30" height="7" rx="3.5" fill="{TRACK}"/>'
+    bars += text(494, 19.5, "3h", 12, GREY, anchor="end") + f'<rect x="498" y="11.5" width="30" height="7" rx="3.5" fill="{TRACK}"/>'
     bars += (f'<rect class="{anim([(0, 10.2), (7.6, 10.2), (10.0, 15.6)], "width", "linear")} '
              f'{anim([(0, "#BDD423"), (7.6, "#BDD423"), (10.0, "#FFD20A")], "fill", "linear")}" '
              f'x="498" y="11.5" width="10.2" height="7" rx="3.5" fill="#BDD423"/>')
     for v, a, b in [("34%", 0, 8.2), ("40%", 8.2, 8.8), ("46%", 8.8, 9.4), ("52%", 9.4, 15)]:
         bars += text(532, 20, v, 13, WHITE, 500, cls=visible([(a, b)]))
-    bars += text(578, 19.5, "2d", 12, GREY) + f'<rect x="616" y="11.5" width="30" height="7" rx="3.5" fill="{TRACK}"/>'
+    bars += text(612, 19.5, "2d", 12, GREY, anchor="end") + f'<rect x="616" y="11.5" width="30" height="7" rx="3.5" fill="{TRACK}"/>'
     bars += (f'<rect class="{anim([(0, 6.3), (8.8, 6.3), (10.0, 7.2)], "width", "linear")}" '
              f'x="616" y="11.5" width="6.3" height="7" rx="3.5" fill="#87D337"/>')
     for v, a, b in [("21%", 0, 9.4), ("24%", 9.4, 15)]:
@@ -208,7 +210,7 @@ def touch_bar():
     g.append(snow + "</g>")
 
     # Finger taps (Allow Once, then press-and-hold Talk)
-    for cx, a, b in [(441, 6.6, 7.4), (166, 12.2, 14.7)]:
+    for cx, a, b in [(441, 6.6, 7.4), (153, 12.2, 14.7)]:
         g.append(f'<g class="{visible([(a, b)])}"><circle cx="{cx}" cy="15" r="13" fill="#fff" opacity="0.28"/>'
                  f'<circle cx="{cx}" cy="15" r="13" fill="none" stroke="#fff" stroke-opacity="0.7" stroke-width="1.5"/></g>')
 
@@ -274,7 +276,7 @@ captions = [
     (5.0, 7.6, "Permission prompts become one tap"),
     (7.6, 10.0, "Plan limits: how full, and how long until each resets"),
     (10.0, 12.0, "Done — Clawd celebrates"),
-    (12.0, 15.0, "Hold Talk to dictate · winter theme in December"),
+    (12.0, 15.0, "Hold the mic to dictate · winter theme in December"),
 ]
 cap = "".join(text(600, 52, s, 24, WHITE, 600, "middle", visible([(a, b)])) for a, b, s in captions)
 

@@ -1,6 +1,18 @@
 <title>Clawdbar</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Claude Code, live on your MacBook Pro Touch Bar: status, plan limits, one-tap permissions and a mascot that acts it all out.">
+<link rel="canonical" href="https://thedeviser.github.io/clawdbar/">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Clawdbar">
+<meta property="og:title" content="Clawdbar: Claude Code, live on your Touch Bar">
+<meta property="og:description" content="Status, plan limits, one-tap permissions, dictation, a pixel mascot and idle scenes on the MacBook Pro Touch Bar. Free, open source, offline.">
+<meta property="og:url" content="https://thedeviser.github.io/clawdbar/">
+<meta property="og:image" content="https://thedeviser.github.io/clawdbar/icon.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Clawdbar: Claude Code, live on your Touch Bar">
+<meta name="twitter:description" content="Status, plan limits, one-tap permissions and a pixel mascot on the MacBook Pro Touch Bar.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Clawdbar","applicationCategory":"DeveloperApplication","operatingSystem":"macOS 12 or later (MacBook Pro with Touch Bar)","description":"A menu-bar app that shows Claude Code's live status, plan limits, permission buttons, dictation and a pixel mascot on the MacBook Pro Touch Bar.","url":"https://thedeviser.github.io/clawdbar/","downloadUrl":"https://github.com/theDeviser/clawdbar/releases/latest","codeRepository":"https://github.com/theDeviser/clawdbar","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Vedansh Tripathi","url":"https://github.com/theDeviser"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Silkscreen&display=swap">
@@ -30,7 +42,7 @@
   --coral-ink: #E99878; color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { background: var(--bg); color: var(--fg); font: 400 16px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+body { background: var(--bg); color: var(--fg); font: 400 16px/1.6 var(--body); -webkit-font-smoothing: antialiased; margin: 0; }
 .wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 a { color: inherit; }
 h1, h2, h3 { font-family: var(--display); line-height: 1.05; text-wrap: balance; margin: 0; letter-spacing: -0.02em; }
@@ -55,9 +67,14 @@ nav.top .links a { text-decoration: none; } nav.top .links a:hover { color: var(
 .gh { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 9px; background: var(--key); color: var(--key-fg); text-decoration: none; font: 500 14px var(--body); position: relative; isolation: isolate; }
 .gh:hover { color: #fff; }
 .gh svg { width: 17px; height: 17px; fill: currentColor; }
+.gh .stars { white-space: nowrap; padding: 1px 8px; border-radius: 99px; background: rgba(255,255,255,.16); font: 600 12px/1.5 var(--body); }
+.privacy { font-size: 12.5px; color: var(--muted); }
+.nudge { font-size: 14px; }
+.nudge a { color: var(--coral-ink, var(--coral)); font-weight: 600; }
 .peek { position: absolute; left: 50%; bottom: 100%; width: 44px; height: 24px; transform: translate(-50%, 60%); opacity: 0; transition: transform .35s cubic-bezier(.3,1.4,.5,1), opacity .15s; pointer-events: none; image-rendering: pixelated; }
 .gh:hover .peek, .gh:focus-visible .peek { transform: translate(-50%, 10%); opacity: 1; }
-@media (max-width: 720px) { nav.top .links { display: none; } nav.top .gh { margin-left: auto; } }
+@media (max-width: 720px) { nav.top .wrap { gap: 14px; } nav.top .links { gap: 14px; } nav.top .links a[href$="#bar"], nav.top .links a[href$="#install"] { display: none; } }
+@media (max-width: 430px) { nav.top .gh .lbl { display: none; } nav.top .gh { padding: 8px 10px; } .brand { font-size: 17px; } }
 
 /* hero */
 .hero { padding-block: clamp(40px, 6vw, 72px) clamp(56px, 8vw, 96px); }
@@ -119,7 +136,7 @@ canvas.mascot { flex: none; width: calc(var(--pt) * 55); height: calc(var(--pt) 
 .tbtn { flex: none; height: calc(var(--pt) * 30); border-radius: calc(var(--pt) * 6); border: 0; background: #3B3B3B; color: #fff; font: 500 calc(var(--pt) * 14) var(--body); display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--pt) * 7); padding: 0 calc(var(--pt) * 12); cursor: pointer; }
 .tbtn:active { filter: brightness(1.3); }
 .tbtn svg { width: calc(var(--pt) * 12); height: calc(var(--pt) * 15); fill: #fff; }
-.talk { width: calc(var(--pt) * 70); }
+.talk { width: calc(var(--pt) * 44); padding: 0; }
 .talk.on { background: #8F2B21; }
 .talk .dot { width: calc(var(--pt) * 10); height: calc(var(--pt) * 10); border-radius: 50%; background: #fff; display: none; animation: blink 1s steps(1) infinite; }
 .talk.on .dot { display: block; } .talk.on svg { display: none; }
@@ -127,15 +144,15 @@ canvas.mascot { flex: none; width: calc(var(--pt) * 55); height: calc(var(--pt) 
 .status { flex: 1; min-width: 0; display: flex; align-items: center; gap: calc(var(--pt) * 6); cursor: pointer; background: none; border: 0; padding: 0; color: inherit; text-align: left; }
 .status .title { font: 600 calc(var(--pt) * 14) var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .status .detail { flex: none; width: calc(var(--pt) * 44); font: 400 calc(var(--pt) * 12) var(--mono); color: #B8B8B8; }
-.limit { flex: none; width: calc(var(--pt) * 114); height: calc(var(--pt) * 28); border-radius: calc(var(--pt) * 6); border: 0; background: transparent; color: #fff; display: flex; align-items: center; padding: 0 calc(var(--pt) * 4); gap: calc(var(--pt) * 3); cursor: pointer; }
+.limit { flex: none; width: calc(var(--pt) * 88); height: calc(var(--pt) * 28); border-radius: calc(var(--pt) * 6); border: 0; background: transparent; color: #fff; display: flex; align-items: center; padding: 0 calc(var(--pt) * 3); gap: calc(var(--pt) * 4); cursor: pointer; }
 .limit.on { background: #3B3B3B; }
-.limit .lab { width: calc(var(--pt) * 36); text-align: left; font: 600 calc(var(--pt) * 12) var(--mono); color: #B8B8B8; }
+.limit .lab { width: calc(var(--pt) * 22); text-align: right; font: 600 calc(var(--pt) * 12) var(--mono); color: #B8B8B8; }
 .limit.on .lab { color: #fff; }
 .limit .track { position: relative; width: calc(var(--pt) * 26); height: calc(var(--pt) * 7); border-radius: 99px; background: #3D3D3D; overflow: hidden; }
 .limit.on .track { background: #141414; }
 .limit .fill { position: absolute; inset: 0 auto 0 0; border-radius: 99px; transition: width .6s ease, background-color .6s; }
 .limit .fill.hot { background-image: repeating-linear-gradient(60deg, rgba(0,0,0,.45) 0 1.5px, transparent 1.5px 4px); }
-.limit .val { width: calc(var(--pt) * 38); text-align: left; font: 500 calc(var(--pt) * 13) var(--mono); }
+.limit .val { width: calc(var(--pt) * 32); text-align: left; font: 500 calc(var(--pt) * 13) var(--mono); }
 .perm { display: none; gap: calc(var(--pt) * 8); }
 .tb.asking .perm { display: flex; }
 .tb.asking .limit, .tb.asking .talk { display: none; }
@@ -165,15 +182,18 @@ canvas.mascot { flex: none; width: calc(var(--pt) * 55); height: calc(var(--pt) 
 .mascots .eyebrow { color: var(--coral); }
 .mascots h2, .mascots h3 { color: #fff; }
 .mascots p { color: #9A9CA3; }
-.scenes-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, .8fr); gap: 14px; margin-top: 28px; align-items: stretch; }
-.st { display: grid; gap: 10px; padding: 10px 10px 14px; border-radius: 14px; border: 1px solid #2A2B30; text-decoration: none; color: #fff; transition: border-color .15s; }
+.scenes-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 28px; align-items: stretch; }
+.st { display: grid; align-content: start; gap: 10px; padding: 10px 10px 14px; border-radius: 14px; border: 1px solid #2A2B30; text-decoration: none; color: #fff; transition: border-color .15s; }
 .st:hover { border-color: var(--coral); }
 .st .g { position: relative; display: block; height: 64px; border-radius: 9px; background: #000; overflow: hidden; }
 .st canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 .st b { font: 700 17px var(--display); padding-inline: 4px; }
 .st small { display: block; font-size: 13px; color: #9A9CA3; padding-inline: 4px; margin-top: 2px; }
-.scenes-strip .more { align-self: center; color: #9A9CA3; font-size: 15px; }
-.scenes-strip .more a { color: #fff; }
+.cinema { background: #000; border-bottom: 1px solid #1d1e22; }
+.lede-dark { color: #9A9CA3; max-width: 62ch; margin-top: 12px; }
+.more-dark { margin-top: 18px; font-size: 15px; }
+.more-dark a { color: #fff; font-weight: 600; }
+.cinema .st { border-color: #222328; background: #0B0B0D; }
 @media (max-width: 760px) { .scenes-strip { grid-template-columns: minmax(0, 1fr); } }
 .rail { position: relative; height: 120px; margin-top: 36px; border-bottom: 2px solid #26272B; overflow: hidden; }
 .walker { position: absolute; bottom: 2px; left: 0; width: 99px; height: 54px; cursor: pointer; background: none; border: 0; padding: 0; }
@@ -215,11 +235,10 @@ footer p { font-size: 13px; color: var(--muted); max-width: 72ch; }
 <nav class="top" aria-label="Main">
   <div class="wrap">
     <a class="brand" href="#top"><img src="icon.png" alt="" width="30" height="30">Clawdbar</a>
-    <div class="links"><a href="#bar">Try it</a><a href="mascots.html">Mascots</a><a href="#install">Install</a></div>
-    <a class="gh" href="https://github.com/theDeviser/clawdbar" target="_blank" rel="noopener">
+    <div class="links"><a href="#bar">Try it</a><a href="scenes.html">Scenes</a><a href="mascots.html">Mascots</a><a href="#install">Install</a></div>
+    <a class="gh" href="https://github.com/theDeviser/clawdbar" target="_blank" rel="noopener" data-track="star_click" data-prop-where="nav" aria-label="Star Clawdbar on GitHub">
       <canvas class="peek" width="22" height="12" aria-hidden="true"></canvas>
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-      GitHub
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span class="lbl">Star</span><span class="stars" data-stars hidden></span>
     </a>
   </div>
 </nav>
@@ -246,8 +265,8 @@ footer p { font-size: 13px; color: var(--muted); max-width: 72ch; }
             <div class="x" aria-hidden="true">✕</div>
             <div class="app">
               <canvas class="mascot" id="mascot" data-tip="Tap for a reaction · swipe to switch mascot" width="22" height="12" tabindex="0" role="button" aria-label="Mascot. Click for a reaction; swipe sideways or use the arrow keys to switch mascot."></canvas>
-              <button class="tbtn talk" id="talk" type="button" data-tip="Tap to dictate, tap again to stop · or hold" aria-label="Talk: hold to dictate">
-                <svg viewBox="0 0 12 16" aria-hidden="true"><rect x="3" y="0" width="6" height="10" rx="3"/><path d="M1 7a5 5 0 0 0 10 0" stroke="#fff" stroke-width="1.6" fill="none"/><rect x="5.2" y="12" width="1.6" height="3"/></svg><span class="dot"></span><span id="talkLabel">Talk</span>
+              <button class="tbtn talk" id="talk" type="button" data-tip="Tap the mic to dictate, tap again to stop · or hold" aria-label="Talk: hold to dictate">
+                <svg viewBox="0 0 12 16" aria-hidden="true"><rect x="3" y="0" width="6" height="10" rx="3"/><path d="M1 7a5 5 0 0 0 10 0" stroke="#fff" stroke-width="1.6" fill="none"/><rect x="5.2" y="12" width="1.6" height="3"/></svg><span class="dot"></span>
               </button>
               <button class="status" id="status" type="button" data-tip="Tap for the project, model and mode" aria-live="polite"><span class="title" id="title">Ready</span><span class="detail" id="detail"></span></button>
               <button class="limit" id="five" type="button" data-tip="5-hour limit: tap for the exact reset time" aria-label="5-hour limit"><span class="lab"></span><span class="track"><span class="fill"></span></span><span class="val"></span></button>
@@ -280,8 +299,22 @@ footer p { font-size: 13px; color: var(--muted); max-width: 72ch; }
     <div class="three">
       <div><canvas data-mood="Building" width="22" height="12"></canvas><h3>What Claude is doing</h3><p>“Editing LimitBarView.swift”, then “Done · 3 files edited”. Several sessions? The one that needs you comes first.</p></div>
       <div><canvas data-mood="Needs you" width="22" height="12"></canvas><h3>Permission in one tap</h3><p>“Allow Bash?” becomes Allow Once, Always Allow and Reject, with a soft chime if you're in another app.</p></div>
-      <div><canvas data-mood="Resting" width="22" height="12"></canvas><h3>How much is left</h3><p>Both plan limits with time to reset. Run out and Clawd naps until the reset, and suggests a break.</p></div>
+      <div><canvas data-mood="Resting" width="22" height="12"></canvas><h3>How much is left</h3><p>Both plan limits with time to reset, as two bars or one compact dial with two rings. Run out and Clawd naps until the reset, and suggests a break.</p></div>
     </div>
+  </div>
+</section>
+
+<section class="mascots cinema" id="scenes" aria-labelledby="scenesTitle">
+  <div class="wrap">
+    <p class="eyebrow">Scenes</p>
+    <h2 id="scenesTitle" style="margin-top:12px">When it's quiet, there's a show.</h2>
+    <p class="lede-dark">Tiny comic-strip scenes play where the status sits: speech bubbles, K.O.s and endings that change each time, while your mascot turns to watch. A tap or any Claude update ends them.</p>
+    <div class="scenes-strip" aria-label="Idle scenes">
+      <a class="st" href="scenes.html#duel" data-track="scenes_click" data-prop-scene="duel"><span class="g"><canvas id="teaseDuel" role="img" aria-label="Duel scene"></canvas></span><span><b>Duel</b><small>Taunts, a blade lock, a K.O., and now and then a golden comeback.</small></span></a>
+      <a class="st" href="scenes.html#boss" data-track="scenes_click" data-prop-scene="boss"><span class="g"><canvas id="teaseBoss" role="img" aria-label="Limit boss scene"></canvas></span><span><b>Limit boss</b><small>Your real 5-hour limit, as a monster. Ends at your real reset time.</small></span></a>
+      <a class="st" href="scenes.html#heist" data-track="scenes_click" data-prop-scene="heist"><span class="g"><canvas id="teaseHeist" role="img" aria-label="The heist scene"></canvas></span><span><b>The heist</b><small>Late at night: lasers, a guard's torch and one cookie.</small></span></a>
+    </div>
+    <p class="more-dark"><a href="scenes.html">All five scenes, and how to make your own without a Touch Bar →</a></p>
   </div>
 </section>
 
@@ -290,11 +323,6 @@ footer p { font-size: 13px; color: var(--muted); max-width: 72ch; }
     <p class="eyebrow">Mascot community</p>
     <h2 style="margin-top:12px">Pick one, or bring your own.</h2>
     <div class="rail" id="rail"></div>
-    <div class="scenes-strip" aria-label="Idle scenes">
-      <a class="st" href="mascots.html#scenes"><span class="g"><canvas id="teaseSleigh" role="img" aria-label="Sleigh ride scene"></canvas></span><span><b>Sleigh ride</b><small>Reindeer, a present and a tree. 1 Dec – 6 Jan.</small></span></a>
-      <a class="st" href="mascots.html#scenes"><span class="g"><canvas id="teaseDuel" role="img" aria-label="Duel scene"></canvas></span><span><b>Duel</b><small>Blue blade, red blade, then a bow.</small></span></a>
-      <p class="more">When nothing's happening, the bar puts on a show: these two and Tempo's parade. A tap or any Claude update ends it. <a href="mascots.html#scenes">See the scenes →</a></p>
-    </div>
     <div class="cols">
       <div>
         <h3>Make yours</h3>
@@ -324,7 +352,10 @@ footer p { font-size: 13px; color: var(--muted); max-width: 72ch; }
       <p class="eyebrow">Install</p>
       <h2 style="margin-top:12px">One command.</h2>
       <div class="cmd" style="margin-top:24px"><code id="cmdInstall"><b>brew</b> tap theDeviser/clawdbar https://github.com/theDeviser/clawdbar &amp;&amp; <b>brew</b> trust thedeviser/clawdbar &amp;&amp; <b>brew</b> install clawdbar &amp;&amp; <b>clawdbar-setup</b></code><button type="button" data-copy="cmdInstall">Copy</button></div>
-      <p class="small" style="margin-top:14px">MacBook Pro with Touch Bar (2016–2022) · macOS 12+ · Claude Code with a Claude plan. Works in the terminal, Cursor, VS Code and the Claude app.</p>
+      <h3 style="margin-top:28px">Or let your agent do it</h3>
+      <p class="small" style="margin-top:6px">Paste this into Claude Code (or any coding agent). It checks for a Touch Bar, reads the security notes, builds from source and tells you the one switch to flip.</p>
+      <div class="cmd" style="margin-top:10px"><code id="cmdAgent" style="white-space:normal;overflow-wrap:anywhere">Install Clawdbar on this Mac: follow https://thedeviser.github.io/clawdbar/llms.txt</code><button type="button" data-copy="cmdAgent">Copy</button></div>
+      <p class="small" style="margin-top:14px">Prefer a download? <a href="https://github.com/theDeviser/clawdbar/releases/latest" target="_blank" rel="noopener" data-track="download_click">Latest release</a> · MacBook Pro with Touch Bar (2016–2022) · macOS 12+ · Claude Code with a Claude plan. Works in the terminal, Cursor, VS Code and the Claude app.</p>
     </div>
     <div class="promise">
       <div><h3>No network code</h3><p>Usage comes from the cache Claude Code already keeps on your Mac.</p></div>
@@ -341,6 +372,8 @@ footer p { font-size: 13px; color: var(--muted); max-width: 72ch; }
     <a class="small" href="https://github.com/theDeviser/clawdbar/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute</a>
     <a class="small" href="changelog.html">Changelog</a>
     <p>MIT License. An independent project, not affiliated with or endorsed by Anthropic. “Claude”, “Claude Code” and Clawd are trademarks of Anthropic, PBC.</p>
+    <p class="nudge">Like it? <a href="https://github.com/theDeviser/clawdbar" target="_blank" rel="noopener" data-track="star_click" data-prop-where="footer">Star it on GitHub</a>, or <a href="https://github.com/theDeviser/clawdbar/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">add a mascot or a scene</a>.</p>
+    <p class="privacy">This site counts visits with PostHog, without cookies. The app itself never goes online.</p>
   </div>
 </footer>
 <div class="toast" id="toast" role="status"></div>
@@ -362,12 +395,15 @@ footer p { font-size: 13px; color: var(--muted); max-width: 72ch; }
 </dialog>
 <div class="tip" id="tip" aria-hidden="true"></div>
 
+<script src="site.js"></script>
 <script src="sprites.js"></script>
 <script src="scenes.js"></script>
 <script>
 if (window.ClawdbarScenes) {
-  ClawdbarScenes.play(document.getElementById("teaseSleigh"), "sleigh", { snow: true, poster: 250 });
-  ClawdbarScenes.play(document.getElementById("teaseDuel"), "duel", { poster: 262 });
+  // Teasers open on each scene's best moment (its poster frame).
+  ClawdbarScenes.play(document.getElementById("teaseDuel"), "duel", { fromPoster: true });
+  ClawdbarScenes.play(document.getElementById("teaseBoss"), "boss", { fromPoster: true });
+  ClawdbarScenes.play(document.getElementById("teaseHeist"), "heist", { fromPoster: true });
 }
 </script>
 <script>
@@ -455,6 +491,9 @@ if (window.ClawdbarScenes) {
       t.style.color = st.flash.color;
       for (const l of st.flash.lines) { t.textContent = l; if (t.scrollWidth <= t.clientWidth + 1) break; }
       $("#detail").textContent = "";
+    } else if (st.listening) {
+      t.textContent = "Listening…"; t.style.color = "#fff";
+      $("#detail").textContent = Math.floor(now() - st.listenStart) + "s";
     } else {
       if (st.flash) { st.flash = null; st.peek = null; renderLimits(); }
       t.textContent = st.title; t.style.color = st.color;
@@ -546,7 +585,7 @@ if (window.ClawdbarScenes) {
     play("tap");
     const sp = spriteFor(st.mascot), tricks = Object.keys(sp.tricks || {});
     const quick = name => { st.trick = sp.tricks?.[name] ? name : null; st.trickStart = tick; };
-    if (st.listening) return flash(["Listening… tap Talk to stop"]);
+    if (st.listening) return flash(["Listening… tap the mic to stop"]);
     if (st.asking) { quick("jump"); return flash(["Waiting for you: answer on the right", "Waiting for you"], "#FFC233"); }
     if (st.mood === "Resting") { quick("wink"); return flash([breaks[(Math.random() * breaks.length) | 0]], "#B8B8B8"); }
     if (["Thinking", "Working", "Building"].includes(st.mood)) { quick("wink"); return flash([`On it · ${fmt(now() - st.turnStart)} so far`, "On it"]); }
@@ -570,7 +609,7 @@ if (window.ClawdbarScenes) {
   }
   $("#status").addEventListener("click", () => { play("tap"); flash(["clawdbar · Opus · plan mode · 1 of 2", "clawdbar · Opus · 1 of 2", "clawdbar"]); });
   const talk = $("#talk"); let talkDown = 0;
-  const listen = on => { st.listening = on; st.listenStart = now(); talk.classList.toggle("on", on); play(on ? "talk-start" : "talk-stop"); if (!on) $("#talkLabel").textContent = "Talk"; };
+  const listen = on => { st.listening = on; st.listenStart = now(); talk.classList.toggle("on", on); play(on ? "talk-start" : "talk-stop"); renderText(); };
   talk.addEventListener("pointerdown", () => { if (st.listening) { listen(false); talkDown = 0; } else { talkDown = now(); listen(true); } });
   talk.addEventListener("pointerup", () => { if (talkDown && now() - talkDown >= .4) listen(false); talkDown = 0; });
   talk.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); listen(!st.listening); } });
@@ -641,7 +680,6 @@ if (window.ClawdbarScenes) {
       if (st.trick && sp.tricks?.[st.trick]) { const r = sp.tricks[st.trick]; if (tick - st.trickStart >= total(r)) st.trick = null; else rows = frameAt(r, tick - st.trickStart); }
       draw(mascot, sp, rows || frameAt(moodRuns(sp, st.listening ? "Listening" : st.mood), tick));
     }
-    if (st.listening) { const s = Math.floor(now() - st.listenStart); $("#talkLabel").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
 
     drawSnow();
     if (ts - lastSec > 1000) { lastSec = ts; renderText(); st.five.reset = Math.max(60, st.five.reset - 1); st.week.reset = Math.max(3600, st.week.reset - 1); }

@@ -1,0 +1,5 @@
+# Everyone, people's agents and AI crawlers included, is welcome.
+User-agent: *
+Allow: /
+
+Sitemap: https://thedeviser.github.io/clawdbar/sitemap.xml

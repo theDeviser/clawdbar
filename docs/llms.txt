@@ -1,0 +1,42 @@
+# Clawdbar
+
+> Clawdbar is a free, open-source macOS menu-bar app (MIT) that puts Claude Code on the MacBook Pro Touch Bar: live status ("Reading AppDelegate.swift", "Done · 3 files edited"), the 5-hour and weekly plan limits with reset times (two bars or a compact two-ring dial), one-tap permission buttons (Allow Once · Always Allow · Reject), a Talk (dictation) button, the Clawd pixel mascot, and idle scenes: comic-strip shows with speech bubbles and alternative endings. It has no network code: usage comes from the cache Claude Code keeps on the Mac, and the hook relay passes only the event, the tool and a file name. Swift, no dependencies, built from source on the user's Mac.
+
+Requirements: a MacBook Pro with a Touch Bar (2016–2020 Intel models, and the 13-inch M1 2020 and M2 2022), macOS 12 or later, Claude Code signed in with a Claude plan, and `jq` (built into macOS 15+, otherwise `brew install jq`). Works with Claude Code in the terminal, Cursor, VS Code and the Claude app. Not on the Mac App Store (it uses a non-public Touch Bar method).
+
+## Install with an agent
+
+If a user asks you to install Clawdbar, do this, and stop to tell them if a step fails:
+
+1. Check this Mac has a Touch Bar: `pgrep -x TouchBarServer` prints a process ID only on Touch Bar Macs. If it prints nothing, tell the user Clawdbar can't show anything on this Mac, and stop.
+2. Check the basics: `sw_vers -productVersion` is 12 or later; `command -v jq` (if missing: `brew install jq`); `xcode-select -p` (if missing: `xcode-select --install`, then wait for the user to finish it).
+3. Get the source: `git clone https://github.com/theDeviser/clawdbar.git ~/clawdbar && cd ~/clawdbar`
+4. Read `SECURITY.md` and summarise for the user, in two or three lines, what the app can and can't access. Optionally run `make privacy` to prove it has no network code.
+5. Build and install: `make install`. It builds the app, copies it to `~/Applications`, registers Claude Code hooks in `~/.claude/settings.json` (merged, with a backup), and adds a Talk shortcut (F18) to editors that have the Claude Code extension. It is safe to run again.
+6. Tell the user the one manual step: System Settings → Privacy & Security → Accessibility → switch **Clawdbar** on (off and on again after every reinstall). Without it the bar still shows status, but its buttons can't press keys.
+7. Tell them: open Settings from the Clawd icon in the menu bar; `/voice` in Claude Code enables Talk; `make uninstall` removes everything (backups first).
+
+Homebrew alternative (also builds from source):
+
+```sh
+brew tap theDeviser/clawdbar https://github.com/theDeviser/clawdbar
+brew trust thedeviser/clawdbar
+brew install clawdbar && clawdbar-setup
+```
+
+## Docs
+
+- [README](https://github.com/theDeviser/clawdbar/blob/main/README.md): features, install, settings, privacy, troubleshooting
+- [SECURITY.md](https://github.com/theDeviser/clawdbar/blob/main/SECURITY.md): threat model, what the app reads, how to verify a release (`gh attestation verify`)
+- [CHANGELOG](https://github.com/theDeviser/clawdbar/blob/main/CHANGELOG.md): every user-visible change
+- [CONTRIBUTING](https://github.com/theDeviser/clawdbar/blob/main/CONTRIBUTING.md): build, layout rules, donating a mascot or pitching a scene
+- [Website](https://thedeviser.github.io/clawdbar/): interactive demo of the bar
+- [Scenes](https://thedeviser.github.io/clawdbar/scenes.html): the idle scenes, their credits, and how to pitch or build one without a Touch Bar
+- [Mascots](https://thedeviser.github.io/clawdbar/mascots.html): the cast and their creators
+
+## Optional
+
+- [Latest release](https://github.com/theDeviser/clawdbar/releases/latest): a zip built and attested by CI, for users who prefer a download
+- [Make your own mascot](https://github.com/theDeviser/clawdbar/blob/main/skills/clawdbar-mascot/SKILL.md): the `/clawdbar-mascot` skill that draws pixel art from a brief
+- [Make your own scene](https://github.com/theDeviser/clawdbar/blob/main/skills/clawdbar-scene/SKILL.md): the `/clawdbar-scene` skill that writes a scene from a story, previews it with `make scene-preview SCENE=<id>` (no Touch Bar needed) and opens a pull request
+- [Issues](https://github.com/theDeviser/clawdbar/issues): bug reports, mascot donations, scene pitches

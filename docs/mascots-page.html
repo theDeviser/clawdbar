@@ -1,6 +1,7 @@
 <title>Clawdbar Mascots</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Meet the Clawdbar mascots: who they are, how they act out Claude's moods, and how to make your own.">
+<meta name="description" content="Meet the Clawdbar mascots and scenes: who they are, how they act out Claude's moods, and how to make your own.">
+<link rel="canonical" href="https://thedeviser.github.io/clawdbar/mascots.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Silkscreen&display=swap">
@@ -39,7 +40,12 @@ nav.top .links { display: flex; gap: 20px; margin-left: auto; font-size: 14px; c
 nav.top .links a { text-decoration: none; } nav.top .links a:hover, nav.top .links a[aria-current] { color: var(--fg); }
 .gh { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 9px; background: var(--key); color: var(--key-fg); text-decoration: none; font: 500 14px var(--body); }
 .gh svg { width: 17px; height: 17px; fill: currentColor; }
-@media (max-width: 640px) { nav.top .links { display: none; } nav.top .gh { margin-left: auto; } }
+.gh .stars { white-space: nowrap; padding: 1px 8px; border-radius: 99px; background: rgba(255,255,255,.16); font: 600 12px/1.5 var(--body); }
+.privacy { font-size: 12.5px; color: var(--muted); }
+.nudge { font-size: 14px; }
+.nudge a { color: var(--coral-ink, var(--coral)); font-weight: 600; }
+@media (max-width: 720px) { nav.top .wrap { gap: 14px; } nav.top .links { gap: 14px; } nav.top .links a[href$="#bar"], nav.top .links a[href$="#install"] { display: none; } }
+@media (max-width: 430px) { nav.top .gh .lbl { display: none; } nav.top .gh { padding: 8px 10px; } .brand { font-size: 17px; } }
 
 header { padding-block: clamp(40px, 6vw, 72px) 0; }
 header h1 { font-size: clamp(40px, 6vw, 72px); font-weight: 800; margin-top: 14px; }
@@ -78,6 +84,9 @@ header p.lede { color: var(--muted); font-size: 18px; max-width: 56ch; margin-to
 .credit { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
 .credit .av { width: 28px; height: 28px; border-radius: 50%; background: var(--line); overflow: hidden; display: grid; place-items: center; font: 600 11px var(--body); color: var(--fg); flex: none; }
 .credit .av img { width: 100%; height: 100%; display: block; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); font: 500 12.5px/1.4 var(--body); color: var(--fg); text-decoration: none; }
+a.badge:hover { border-color: var(--coral); }
+.badge .av { width: 20px; height: 20px; font-size: 10px; }
 .adopt { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--line); }
 .adopt label { font-weight: 600; font-size: 14px; flex-basis: 100%; }
 .adopt input { font: 500 14px var(--body); padding: 9px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); width: 200px; min-width: 0; flex: 0 1 200px; }
@@ -96,20 +105,11 @@ header p.lede { color: var(--muted); font-size: 18px; max-width: 56ch; margin-to
 @media (max-width: 880px) { .spot { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 420px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .card .glass { height: 84px; } .card .cn { font-size: 19px; } .card .line { display: none; } .sheet { gap: 6px; } }
 
-/* ---- scenes */
-.scenes { padding-block: 8px 80px; scroll-margin-top: 72px; }
-.scenes h2 { font-size: clamp(30px, 4vw, 44px); font-weight: 800; margin-top: 12px; }
-.scenes .lede { color: var(--muted); max-width: 64ch; margin-top: 12px; }
-.scene-list { display: grid; gap: 14px; margin-top: 26px; }
-.scene { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 22px; align-items: center; padding: 14px 14px 14px 22px; border: 1px solid var(--line); background: var(--surface); border-radius: 18px; }
-.scene > * { min-width: 0; }
-.scene h3 { font-size: 26px; font-weight: 800; margin-top: 6px; }
-.scene .meta p:not(.tag) { color: var(--muted); font-size: 15px; margin-top: 8px; }
-.scene .meta .how { font-size: 13.5px; color: var(--fg); }
-.scene .how kbd { font: 500 12.5px var(--body); padding: 2px 7px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); }
-.scene .glass { position: relative; background: var(--bar); border-radius: 12px; height: 84px; overflow: hidden; box-shadow: 0 0 0 1px #000; }
-.scene .glass canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
-@media (max-width: 760px) { .scene { grid-template-columns: minmax(0, 1fr); padding: 14px; } .scene .glass { height: 64px; } }
+/* ---- link to the scenes page */
+.scenes-link { padding-block: 0 64px; }
+.scenes-link p { padding: 16px 20px; border: 1px dashed var(--line); border-radius: 16px; color: var(--muted); }
+.scenes-link b { color: var(--fg); }
+.scenes-link a { color: var(--coral-ink); font-weight: 600; }
 
 .join { background: var(--key); color: var(--key-fg); padding-block: clamp(56px, 8vw, 88px); }
 .join .wrap { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: center; }
@@ -138,8 +138,8 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
 <nav class="top" aria-label="Main">
   <div class="wrap">
     <a class="brand" href="index.html"><img src="icon.png" alt="" width="30" height="30">Clawdbar</a>
-    <div class="links"><a href="index.html#bar">Try it</a><a href="mascots.html" aria-current="page">Mascots</a><a href="index.html#install">Install</a></div>
-    <a class="gh" href="https://github.com/theDeviser/clawdbar" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a>
+    <div class="links"><a href="index.html#bar">Try it</a><a href="scenes.html">Scenes</a><a href="mascots.html" aria-current="page">Mascots</a><a href="index.html#install">Install</a></div>
+    <a class="gh" href="https://github.com/theDeviser/clawdbar" target="_blank" rel="noopener" data-track="star_click" data-prop-where="nav" aria-label="Star Clawdbar on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span class="lbl">Star</span><span class="stars" data-stars hidden></span></a>
   </div>
 </nav>
 
@@ -163,24 +163,8 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
   <section class="spot" id="spot" aria-live="polite"></section>
 </main>
 
-<section class="scenes wrap" id="scenes" aria-labelledby="scenesTitle">
-  <p class="eyebrow">Scenes</p>
-  <h2 id="scenesTitle">When it's quiet, there's a show.</h2>
-  <p class="lede">After a few idle minutes (you choose how many in Settings → Advanced), the bar puts on a scene where the status usually sits. Any Claude update, a tap or a permission prompt ends it at once, so work always wins. In winter the three take turns.</p>
-  <div class="scene-list">
-    <article class="scene">
-      <div class="meta"><p class="tag">All year</p><h3>Parade</h3><p>Tempo drums the cast across the bar in single file over falling confetti, stopping now and then to mark time.</p><p class="how">Menu bar → <kbd>Start Parade</kbd></p></div>
-      <div class="glass"><canvas id="sceneParade" role="img" aria-label="The parade: Tempo leads the mascots across the bar"></canvas></div>
-    </article>
-    <article class="scene">
-      <div class="meta"><p class="tag">1 Dec – 6 Jan</p><h3>Sleigh ride</h3><p>Four reindeer pull Clawd's sledge through the snow. They stop, he turns to wave, tosses a present onto the path, and the team takes off over the Christmas tree.</p><p class="how">Menu bar → <kbd>Start Sleigh Ride</kbd></p></div>
-      <div class="glass"><canvas id="sceneSleigh" role="img" aria-label="The sleigh ride: reindeer pull Clawd's sledge past a Christmas tree"></canvas></div>
-    </article>
-    <article class="scene">
-      <div class="meta"><p class="tag">All year</p><h3>Duel</h3><p>A hooded Clawd with a blue blade meets a visored one with a red blade: three clashes and a blade lock, then they switch off, bow and walk off together. Nobody loses.</p><p class="how">Menu bar → <kbd>Start Duel</kbd></p></div>
-      <div class="glass"><canvas id="sceneDuel" role="img" aria-label="The duel: two Clawds cross blue and red blades, then bow"></canvas></div>
-    </article>
-  </div>
+<section class="scenes-link wrap" aria-label="Scenes">
+  <p>The cast also stars in <b>scenes</b>: duels, a limit boss, a midnight heist. <a href="scenes.html" data-track="scenes_click" data-prop-where="mascots">Watch them on the Scenes page →</a></p>
 </section>
 
 <section class="join" id="join">
@@ -197,11 +181,11 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
   </div>
 </section>
 
-<footer><div class="wrap"><p class="flinks"><a href="https://github.com/theDeviser/clawdbar" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/theDeviser/clawdbar/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute</a><a href="changelog.html">Changelog</a></p><p>Clawd is the mascot of Claude Code, drawn here as fan art. Clawdbar is an independent project, not affiliated with or endorsed by Anthropic. Community mascots belong to their creators and are shared under the MIT License.</p></div></footer>
+<footer><div class="wrap"><p class="flinks"><a href="https://github.com/theDeviser/clawdbar" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/theDeviser/clawdbar/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute</a><a href="changelog.html">Changelog</a></p><p>Clawd is the mascot of Claude Code, drawn here as fan art. Clawdbar is an independent project, not affiliated with or endorsed by Anthropic. Community mascots and scenes belong to their creators and are shared under the MIT License.</p><p class="nudge">Like it? <a href="https://github.com/theDeviser/clawdbar" target="_blank" rel="noopener" data-track="star_click" data-prop-where="footer">Star it on GitHub</a>, or <a href="https://github.com/theDeviser/clawdbar/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">add a mascot or a scene</a>.</p><p class="privacy">This site counts visits with PostHog, without cookies. The app itself never goes online.</p></div></footer>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="site.js"></script>
 <script src="sprites.js"></script>
-<script src="scenes.js"></script>
 <script>
 (() => {
   "use strict";
@@ -278,12 +262,15 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
   let current = null, sheetSprite = null, sheet = [], outfitTiles = [];
   function select(name, fromClick) {
     if (!byName[name]) name = CAST[0];
+    if (fromClick && name !== current) window.clawdbarTrack?.("mascot_open", { mascot: name });
     current = name; sheetSprite = byName[name];
     roster.forEach(r => r.el.setAttribute("aria-pressed", String(r.name === name)));
     const sp = byName[name], p = profile(name), saved = store.get("clawdbar-name-" + name);
     const credit = house(sp)
       ? `<p class="credit">Ships with Clawdbar</p>`
-      : `<p class="credit"><span class="av">${sp.github ? `<img src="https://github.com/${esc(sp.github)}.png?size=56" alt="" data-i="${esc(sp.author[0])}">` : esc(sp.author[0])}</span>Drawn by ${sp.github ? `<a href="https://github.com/${esc(sp.github)}" target="_blank" rel="noopener">${esc(sp.author)}</a>` : esc(sp.author)}</p>`;
+      : sp.github
+        ? `<p class="credit"><a class="badge" href="https://github.com/${esc(sp.github)}" target="_blank" rel="noopener" title="Drawn by ${esc(sp.author)}"><span class="av"><img src="https://github.com/${esc(sp.github)}.png?size=40" alt="" data-i="${esc(sp.author[0])}"></span>@${esc(sp.github)}</a></p>`
+        : `<p class="credit"><span class="badge" title="Drawn by ${esc(sp.author)}"><span class="av">${esc(sp.author[0])}</span>${esc(sp.author)}</span></p>`;
     const outfits = (p.outfits || []).filter(o => byName[o]);
     spot.innerHTML = `
       <div class="who">
@@ -334,7 +321,7 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
   }
   addEventListener("resize", sizeAll);
 
-  // ---- the parade: Tempo leads, the cast follows (header band and Scenes row)
+  // ---- the parade: Tempo leads, the cast follows (header band)
   const lineup = ["Tempo", "Clawd", "Clawd · Propeller", "Sparky", "Sunny", "Clawd · Chef", "Clawd · Headphones"].filter(n => byName[n]).map(n => byName[n]);
   function makeParade(pc) {
     const pg = pc.getContext("2d");
@@ -357,11 +344,7 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
       });
     };
   }
-  const parades = [makeParade($("#parade")), makeParade($("#sceneParade"))];
-  if (window.ClawdbarScenes) {
-    ClawdbarScenes.play($("#sceneSleigh"), "sleigh", { snow: true, poster: 250 });
-    ClawdbarScenes.play($("#sceneDuel"), "duel", { poster: 262 });
-  }
+  const parades = [makeParade($("#parade"))];
 
   // ---- copy + toast
   function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1800); }
