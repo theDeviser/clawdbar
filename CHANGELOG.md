@@ -12,7 +12,11 @@ section.
 ## [Unreleased]
 
 ### Added
-- **Sleigh ride** (1 Dec – 6 Jan): a new idle scene. Four reindeer pull a sledge along a snowy path with Clawd riding in a Santa hat while the bar's snow keeps falling: they gallop in, stop for a wave, a present pops out, and they lift off into the sky. In winter, idle time alternates the sleigh ride and the parade, and the menu has **Start Sleigh Ride**. Late at night Clawd looks drowsy; with Reduce motion the team stands still mid-stage.
+- **Scenes:** when nothing's happening the bar now takes turns between three shows over the status area, and the menu can start each one. Any Claude update, a tap, a permission prompt or dictation ends a scene at once.
+  - **Sleigh ride** (1 Dec – 6 Jan): four reindeer pull Clawd's sledge along a snowy path while the bar's snow keeps falling. They stop, Clawd turns to wave at you, tosses a present onto the path, and the team takes off over a twinkling Christmas tree. Late at night Clawd looks drowsy.
+  - **Duel**: a hooded Clawd with a blue blade meets a visored one with a red blade: three clashes, a blade lock, then they switch off, bow and walk off together.
+  - With Reduce motion, each scene shows a single still frame.
+- **Scenes on the website:** the mascots page has a Scenes section and the home page a strip, both playing frames exported from the app's own drawing code.
 - **Parallel agents:** the status counts subagents Claude runs at once ("3 agents · Reading AppDelegate.swift"), keeps showing background agents after Claude's turn ends ("1 agent working"), and says Done when the last one finishes. The installer now adds the `SubagentStop` hook.
 - **Instant custom mascots:** New Mascot now turns your picture into pixel art on your Mac, ready to use at once. It finds the subject (transparent or plain backgrounds work best), crops to it, fits it to the bar and keeps up to 7 colours that read on black. Claude's `/clawdbar-mascot` is now an optional upgrade to hand-drawn frames.
 - **Every mood for every mascot:** moods a mascot doesn't draw itself are acted out automatically: thought puffs, a working bob, sparks, a hop with "!", confetti, sound waves, and a dimmed nap with "z".

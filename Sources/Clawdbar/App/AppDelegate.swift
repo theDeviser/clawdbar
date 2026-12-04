@@ -80,6 +80,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // Start the idle parade now (only changes what the bar shows).
         if name == "ClawdbarParade" { touchBar.startParade(); return }
         if name == "ClawdbarSleigh" { touchBar.startScene(.sleigh); return }
+        if name == "ClawdbarDuel" { touchBar.startScene(.duel); return }
 
         // Diagnostics only: drive the Talk button as a finger would.
         if name == "ClawdbarDebugMic" {
@@ -333,6 +334,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         action("Show on Touch Bar", #selector(togglePaused)).state = paused ? .off : .on
         _ = action("Start Parade", #selector(startParade))
         if config.season.isWinterNow { _ = action("Start Sleigh Ride", #selector(startSleighRide)) }
+        _ = action("Start Duel", #selector(startDuel))
         _ = action("Settings…", #selector(openSettings), ",")
         menu.addItem(.separator())
         _ = action("About Clawdbar", #selector(showAbout))
@@ -342,6 +344,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func togglePaused() { paused.toggle(); refresh() }
     @objc private func startParade() { touchBar.startParade() }
     @objc private func startSleighRide() { touchBar.startScene(.sleigh) }
+    @objc private func startDuel() { touchBar.startScene(.duel) }
     @objc private func openAccessibility() { KeySender.openAccessibilitySettings() }
     @objc private func showAbout() {
         NSApp.activate(ignoringOtherApps: true)

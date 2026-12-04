@@ -96,6 +96,21 @@ header p.lede { color: var(--muted); font-size: 18px; max-width: 56ch; margin-to
 @media (max-width: 880px) { .spot { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 420px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .card .glass { height: 84px; } .card .cn { font-size: 19px; } .card .line { display: none; } .sheet { gap: 6px; } }
 
+/* ---- scenes */
+.scenes { padding-block: 8px 80px; scroll-margin-top: 72px; }
+.scenes h2 { font-size: clamp(30px, 4vw, 44px); font-weight: 800; margin-top: 12px; }
+.scenes .lede { color: var(--muted); max-width: 64ch; margin-top: 12px; }
+.scene-list { display: grid; gap: 14px; margin-top: 26px; }
+.scene { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 22px; align-items: center; padding: 14px 14px 14px 22px; border: 1px solid var(--line); background: var(--surface); border-radius: 18px; }
+.scene > * { min-width: 0; }
+.scene h3 { font-size: 26px; font-weight: 800; margin-top: 6px; }
+.scene .meta p:not(.tag) { color: var(--muted); font-size: 15px; margin-top: 8px; }
+.scene .meta .how { font-size: 13.5px; color: var(--fg); }
+.scene .how kbd { font: 500 12.5px var(--body); padding: 2px 7px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); }
+.scene .glass { position: relative; background: var(--bar); border-radius: 12px; height: 84px; overflow: hidden; box-shadow: 0 0 0 1px #000; }
+.scene .glass canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+@media (max-width: 760px) { .scene { grid-template-columns: minmax(0, 1fr); padding: 14px; } .scene .glass { height: 64px; } }
+
 .join { background: var(--key); color: var(--key-fg); padding-block: clamp(56px, 8vw, 88px); }
 .join .wrap { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: center; }
 .join h2 { color: #fff; font-size: clamp(28px, 3.6vw, 40px); font-weight: 800; }
@@ -148,6 +163,26 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
   <section class="spot" id="spot" aria-live="polite"></section>
 </main>
 
+<section class="scenes wrap" id="scenes" aria-labelledby="scenesTitle">
+  <p class="eyebrow">Scenes</p>
+  <h2 id="scenesTitle">When it's quiet, there's a show.</h2>
+  <p class="lede">After a few idle minutes (you choose how many in Settings → Advanced), the bar puts on a scene where the status usually sits. Any Claude update, a tap or a permission prompt ends it at once, so work always wins. In winter the three take turns.</p>
+  <div class="scene-list">
+    <article class="scene">
+      <div class="meta"><p class="tag">All year</p><h3>Parade</h3><p>Tempo drums the cast across the bar in single file over falling confetti, stopping now and then to mark time.</p><p class="how">Menu bar → <kbd>Start Parade</kbd></p></div>
+      <div class="glass"><canvas id="sceneParade" role="img" aria-label="The parade: Tempo leads the mascots across the bar"></canvas></div>
+    </article>
+    <article class="scene">
+      <div class="meta"><p class="tag">1 Dec – 6 Jan</p><h3>Sleigh ride</h3><p>Four reindeer pull Clawd's sledge through the snow. They stop, he turns to wave, tosses a present onto the path, and the team takes off over the Christmas tree.</p><p class="how">Menu bar → <kbd>Start Sleigh Ride</kbd></p></div>
+      <div class="glass"><canvas id="sceneSleigh" role="img" aria-label="The sleigh ride: reindeer pull Clawd's sledge past a Christmas tree"></canvas></div>
+    </article>
+    <article class="scene">
+      <div class="meta"><p class="tag">All year</p><h3>Duel</h3><p>A hooded Clawd with a blue blade meets a visored one with a red blade: three clashes and a blade lock, then they switch off, bow and walk off together. Nobody loses.</p><p class="how">Menu bar → <kbd>Start Duel</kbd></p></div>
+      <div class="glass"><canvas id="sceneDuel" role="img" aria-label="The duel: two Clawds cross blue and red blades, then bow"></canvas></div>
+    </article>
+  </div>
+</section>
+
 <section class="join" id="join">
   <div class="wrap">
     <div>
@@ -166,6 +201,7 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
 <div class="toast" id="toast" role="status"></div>
 
 <script src="sprites.js"></script>
+<script src="scenes.js"></script>
 <script>
 (() => {
   "use strict";
@@ -298,25 +334,33 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
   }
   addEventListener("resize", sizeAll);
 
-  // ---- the parade strip: Tempo leads, the cast follows
-  const pc = $("#parade"), pg = pc.getContext("2d");
+  // ---- the parade: Tempo leads, the cast follows (header band and Scenes row)
   const lineup = ["Tempo", "Clawd", "Clawd · Propeller", "Sparky", "Sunny", "Clawd · Chef", "Clawd · Headphones"].filter(n => byName[n]).map(n => byName[n]);
-  let head = 0;
-  const bits = Array.from({ length: 40 }, (_, i) => ({ x: Math.random(), y: Math.random(), v: .004 + Math.random() * .008, c: ["#FFC233", "#30D158", "#F4B9A3", "#FFFFFF", "#FF453A", "#1C5ED9"][i % 6] }));
-  function drawParade() {
-    const r = pc.getBoundingClientRect(), u = r.height / 12;   // one sprite pixel
-    if (pc.width !== Math.round(r.width) || pc.height !== Math.round(r.height)) { pc.width = Math.round(r.width); pc.height = Math.round(r.height); }
-    pg.clearRect(0, 0, pc.width, pc.height); pg.imageSmoothingEnabled = false;
-    for (const b of bits) { if (!reduce) { b.y += b.v; if (b.y > 1.05) { b.y = -.05; b.x = Math.random(); } } pg.globalAlpha = .55; pg.fillStyle = b.c; pg.fillRect(Math.round(b.x * pc.width), Math.round(b.y * pc.height), Math.ceil(u), Math.ceil(u)); }
-    pg.globalAlpha = 1;
-    const gap = 26 * u;
-    if (!reduce) { head += u * .5; if (head - (lineup.length - 1) * gap > pc.width) head = -22 * u; }
-    lineup.forEach((sp, i) => {
-      const x = (reduce ? pc.width - 30 * u - i * gap : head - i * gap);
-      if (x < -30 * u || x > pc.width) return;
-      const rows = frameAt(runsFor(sp, reduce ? "Idle" : "Working"), tick + i * 3);
-      pg.drawImage(tile(sp, rows), Math.round(x + (22 - sp.width) / 2 * u), 0, sp.width * u, 12 * u);
-    });
+  function makeParade(pc) {
+    const pg = pc.getContext("2d");
+    let head = 0;
+    const bits = Array.from({ length: 40 }, (_, i) => ({ x: Math.random(), y: Math.random(), v: .004 + Math.random() * .008, c: ["#FFC233", "#30D158", "#F4B9A3", "#FFFFFF", "#FF453A", "#1C5ED9"][i % 6] }));
+    return function drawParade() {
+      const r = pc.getBoundingClientRect(), u = r.height / 12;   // one sprite pixel
+      if (!r.height) return;
+      if (pc.width !== Math.round(r.width) || pc.height !== Math.round(r.height)) { pc.width = Math.round(r.width); pc.height = Math.round(r.height); }
+      pg.clearRect(0, 0, pc.width, pc.height); pg.imageSmoothingEnabled = false;
+      for (const b of bits) { if (!reduce) { b.y += b.v; if (b.y > 1.05) { b.y = -.05; b.x = Math.random(); } } pg.globalAlpha = .55; pg.fillStyle = b.c; pg.fillRect(Math.round(b.x * pc.width), Math.round(b.y * pc.height), Math.ceil(u), Math.ceil(u)); }
+      pg.globalAlpha = 1;
+      const gap = 26 * u;
+      if (!reduce) { head += u * .5; if (head - (lineup.length - 1) * gap > pc.width) head = -22 * u; }
+      lineup.forEach((sp, i) => {
+        const x = (reduce ? pc.width - 30 * u - i * gap : head - i * gap);
+        if (x < -30 * u || x > pc.width) return;
+        const rows = frameAt(runsFor(sp, reduce ? "Idle" : "Working"), tick + i * 3);
+        pg.drawImage(tile(sp, rows), Math.round(x + (22 - sp.width) / 2 * u), 0, sp.width * u, 12 * u);
+      });
+    };
+  }
+  const parades = [makeParade($("#parade")), makeParade($("#sceneParade"))];
+  if (window.ClawdbarScenes) {
+    ClawdbarScenes.play($("#sceneSleigh"), "sleigh", { snow: true, poster: 250 });
+    ClawdbarScenes.play($("#sceneDuel"), "duel", { poster: 262 });
   }
 
   // ---- copy + toast
@@ -340,7 +384,7 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
     roster.forEach(r => draw(r.cv, r.sp, frameAt(runsFor(r.sp, mood), tick - since)));
     sheet.forEach(s => draw(s.cv, sheetSprite, frameAt(runsFor(sheetSprite, s.mood), tick)));
     outfitTiles.forEach((t, i) => draw(t.cv, t.sp, frameAt(runsFor(t.sp, "Idle"), tick + i * 9)));
-    drawParade();
+    parades.forEach(d => d());
   }
 
   const fromHash = () => CAST.find(n => "#" + slug(n) === location.hash.toLowerCase());

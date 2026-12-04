@@ -44,13 +44,15 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
     /// The active session's permission mode and effort (from hooks).
     /// Last Claude event or touch; the idle parade starts after a while.
     var lastEvent = Date()
-    /// Idle scenes over the status area. In winter the idle scene alternates
-    /// sleigh ride and parade, sleigh first; otherwise it's the parade.
-    enum Scene { case parade, sleigh }
+    /// Idle scenes over the status area, taking turns: in winter sleigh ride,
+    /// parade, duel; otherwise parade, duel.
+    enum Scene { case parade, sleigh, duel }
     /// A scene asked for from the menu: runs until then, or until a touch.
     private var askedScene: (scene: Scene, until: Date)?
     private var sceneEndTimer: Timer?
-    private var idleScene: Scene = .parade
+    private var idleScenes: [Scene] = [.parade, .duel]
+    private var idleIndex = 0
+    private var idleScene: Scene { idleScenes[idleIndex % idleScenes.count] }
     private var sceneShowing: Scene?
     private var sceneWasAsked = false
 
@@ -66,6 +68,7 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
     func startParade() { startScene(.parade) }
     private weak var parade: ParadeView?
     private weak var sleigh: SleighView?
+    private weak var duel: DuelView?
     private weak var snow: SnowView?
     private var idleTimer: Timer?
     var sessionMode: String? { didSet { update() } }
@@ -231,10 +234,9 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         let scene: Scene? = on ? (asked ? askedScene?.scene ?? .parade : idleScene) : nil
         if scene != sceneShowing {
             if scene == .sleigh { sleigh?.restart() }
-            // An idle scene just ended: next time, the other one (winter only).
-            if sceneShowing != nil, scene == nil, !sceneWasAsked, sleigh != nil {
-                idleScene = idleScene == .parade ? .sleigh : .parade
-            }
+            if scene == .duel { duel?.restart() }
+            // An idle scene just ended: next time, the next one.
+            if sceneShowing != nil, scene == nil, !sceneWasAsked { idleIndex += 1 }
             sceneShowing = scene
             sceneWasAsked = asked
         }
@@ -244,9 +246,11 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
             let stage = NSRect(x: title.frame.minX, y: 0, width: max(0, right - title.frame.minX - 6), height: 30)
             parade.frame = stage
             sleigh?.frame = stage
+            duel?.frame = stage
         }
         parade.isHidden = scene != .parade
         sleigh?.isHidden = scene != .sleigh
+        duel?.isHidden = scene != .duel
         snow?.isHidden = scene == .parade   // confetti replaces snow; the sleigh rides through it
         title.alphaValue = on ? 0 : 1
         detailLabel?.alphaValue = on ? 0 : 1
@@ -497,13 +501,18 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
             p.onTouch = end
             p.translatesAutoresizingMaskIntoConstraints = true
             parade = p
+            func scene<V: SceneView>(_ v: V) -> V {
+                v.isHidden = true
+                v.onTouch = end
+                v.translatesAutoresizingMaskIntoConstraints = true
+                return v
+            }
+            duel = scene(DuelView(frame: .zero))
             if config.season.isWinterNow {
-                let s = SleighView(frame: .zero)
-                s.isHidden = true
-                s.onTouch = end
-                s.translatesAutoresizingMaskIntoConstraints = true
-                sleigh = s
-                if sceneShowing == nil { idleScene = .sleigh }
+                sleigh = scene(SleighView(frame: .zero))
+                idleScenes = [.sleigh, .parade, .duel]
+            } else {
+                idleScenes = [.parade, .duel]
             }
         }
         for layer in layers {
@@ -517,7 +526,8 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
             ])
         }
         if let p = parade { root.addSubview(p) }
-        if let s = sleigh { root.addSubview(s) }   // above the widgets; placed by updateParade
+        if let s = sleigh { root.addSubview(s) }
+        if let d = duel { root.addSubview(d) }   // above the widgets; placed by updateParade
         root.widthAnchor.constraint(equalToConstant: Layout.width).isActive = true
         root.heightAnchor.constraint(equalToConstant: 30).isActive = true
         return root

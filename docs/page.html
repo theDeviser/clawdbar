@@ -165,6 +165,16 @@ canvas.mascot { flex: none; width: calc(var(--pt) * 55); height: calc(var(--pt) 
 .mascots .eyebrow { color: var(--coral); }
 .mascots h2, .mascots h3 { color: #fff; }
 .mascots p { color: #9A9CA3; }
+.scenes-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, .8fr); gap: 14px; margin-top: 28px; align-items: stretch; }
+.st { display: grid; gap: 10px; padding: 10px 10px 14px; border-radius: 14px; border: 1px solid #2A2B30; text-decoration: none; color: #fff; transition: border-color .15s; }
+.st:hover { border-color: var(--coral); }
+.st .g { position: relative; display: block; height: 64px; border-radius: 9px; background: #000; overflow: hidden; }
+.st canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.st b { font: 700 17px var(--display); padding-inline: 4px; }
+.st small { display: block; font-size: 13px; color: #9A9CA3; padding-inline: 4px; margin-top: 2px; }
+.scenes-strip .more { align-self: center; color: #9A9CA3; font-size: 15px; }
+.scenes-strip .more a { color: #fff; }
+@media (max-width: 760px) { .scenes-strip { grid-template-columns: minmax(0, 1fr); } }
 .rail { position: relative; height: 120px; margin-top: 36px; border-bottom: 2px solid #26272B; overflow: hidden; }
 .walker { position: absolute; bottom: 2px; left: 0; width: 99px; height: 54px; cursor: pointer; background: none; border: 0; padding: 0; }
 .walker canvas { width: 100%; height: 100%; image-rendering: pixelated; }
@@ -280,12 +290,17 @@ footer p { font-size: 13px; color: var(--muted); max-width: 72ch; }
     <p class="eyebrow">Mascot community</p>
     <h2 style="margin-top:12px">Pick one, or bring your own.</h2>
     <div class="rail" id="rail"></div>
+    <div class="scenes-strip" aria-label="Idle scenes">
+      <a class="st" href="mascots.html#scenes"><span class="g"><canvas id="teaseSleigh" role="img" aria-label="Sleigh ride scene"></canvas></span><span><b>Sleigh ride</b><small>Reindeer, a present and a tree. 1 Dec – 6 Jan.</small></span></a>
+      <a class="st" href="mascots.html#scenes"><span class="g"><canvas id="teaseDuel" role="img" aria-label="Duel scene"></canvas></span><span><b>Duel</b><small>Blue blade, red blade, then a bow.</small></span></a>
+      <p class="more">When nothing's happening, the bar puts on a show: these two and Tempo's parade. A tap or any Claude update ends it. <a href="mascots.html#scenes">See the scenes →</a></p>
+    </div>
     <div class="cols">
       <div>
         <h3>Make yours</h3>
         <ol class="howto">
           <li><p><b>Add a picture.</b> Settings → New Mascot. A square image, a name, how it should act.</p></li>
-          <li><div><p><b>Ask Claude to draw it.</b> Paste this into any Claude Code chat:</p>
+          <li><div><p><b>Create it.</b> Clawdbar turns it into pixel art on your Mac, ready at once. For hand-drawn frames, paste this into any Claude Code chat:</p>
             <div class="cmd"><code id="cmdMascot"><b>/clawdbar-mascot</b> your-mascot</code><button type="button" data-copy="cmdMascot">Copy</button></div></div></li>
           <li><p><b>Pick it.</b> It acts out every mood: thinking, working, needing you, done and resting.</p></li>
         </ol>
@@ -348,6 +363,13 @@ footer p { font-size: 13px; color: var(--muted); max-width: 72ch; }
 <div class="tip" id="tip" aria-hidden="true"></div>
 
 <script src="sprites.js"></script>
+<script src="scenes.js"></script>
+<script>
+if (window.ClawdbarScenes) {
+  ClawdbarScenes.play(document.getElementById("teaseSleigh"), "sleigh", { snow: true, poster: 250 });
+  ClawdbarScenes.play(document.getElementById("teaseDuel"), "duel", { poster: 262 });
+}
+</script>
 <script>
 (() => {
   "use strict";
