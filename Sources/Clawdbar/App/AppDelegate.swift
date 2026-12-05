@@ -68,6 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         touchBar.onMascotSwipe = { [weak self] in self?.swipeMascot($0) }
         settings.onVisibilityChange = { [weak self] open in
             self?.settingsOpen = open
+            if !open { self?.previewController?.stopScene() }   // the preview goes with the window
             self?.refresh()
         }
 
@@ -83,12 +84,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let name = obj["hook_event_name"] as? String else { return }
 
-        // Start the idle parade now (only changes what the bar shows).
+        // Start a scene now (only changes what the bar shows); "ending": n
+        // plays that ending instead of rolling one.
+        let ending = obj["ending"] as? Int
         if name == "ClawdbarParade" { touchBar.startParade(); return }
-        if name == "ClawdbarSleigh" { touchBar.startScene(.sleigh); return }
-        if name == "ClawdbarDuel" { touchBar.startScene(.duel); return }
-        if name == "ClawdbarBoss" { touchBar.startScene(.boss); return }
-        if name == "ClawdbarHeist" { touchBar.startScene(.heist); return }
+        if name == "ClawdbarSleigh" { touchBar.startScene(.sleigh, ending: ending); return }
+        if name == "ClawdbarDuel" { touchBar.startScene(.duel, ending: ending); return }
+        if name == "ClawdbarBoss" { touchBar.startScene(.boss, ending: ending); return }
+        if name == "ClawdbarHeist" { touchBar.startScene(.heist, ending: ending); return }
         if name == "ClawdbarRematch" { touchBar.startScene(.duel, rematch: true); return }
 
         // Diagnostics only: open Settings (to check the bar while it's in front).
@@ -367,7 +370,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             i.representedObject = scene
             scenes.addItem(i)
         }
-        let scenesItem = NSMenuItem(title: "Scenes", action: nil, keyEquivalent: "")
+        let scenesItem = NSMenuItem(title: "Cutscenes", action: nil, keyEquivalent: "")
         scenesItem.image = NSImage(systemSymbolName: "sparkles", accessibilityDescription: nil)
         scenesItem.submenu = scenes
         menu.addItem(scenesItem)
@@ -408,9 +411,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }()
 
     @objc private func openSettings() {
-        settings.onStartScene = { [weak self] scene, onBar in
-            if onBar { self?.touchBar.startScene(scene) } else { self?.previewController?.startScene(scene) }
+        // One scene at a time: starting it on one stops the other, sounds and all.
+        settings.onStartScene = { [weak self] scene, ending, onBar in
+            guard let self = self else { return }
+            if onBar { self.previewController?.stopScene(); self.touchBar.startScene(scene, ending: ending) }
+            else { self.touchBar.stopScene(); self.previewController?.startScene(scene, ending: ending) }
         }
+        settings.onStopScenes = { [weak self] in self?.previewController?.stopScene(); self?.touchBar.stopScene() }
         settings.show(config: config) { [weak self] newConfig in
             guard let self = self else { return }
             self.config = newConfig
@@ -422,6 +429,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             guard let self = self else { return NSView() }
             let preview = TouchBarController(config: config, usage: self.usage, activity: self.activity,
                                              voice: self.voice, live: false)
+            self.previewController?.stopScene()   // a rebuilt preview replaces this one
             self.previewController = preview
             let bar = preview.previewBar(permission: permission)
             return bar

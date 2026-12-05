@@ -1,11 +1,12 @@
 ---
 name: clawdbar-scene
-description: Build a Clawdbar idle scene (a 30-second pixel-art short film on the MacBook Touch Bar) from a described scenario, a scene-pitch issue, reference images or existing mascots, preview it without a Touch Bar, and open a pull request with credit. Use when the user runs /clawdbar-scene, asks to make, pitch-to-code, restage or tweak a Clawdbar scene, or wants to contribute a scene.
+description: Build a Clawdbar cutscene (an idle scene in the code; a 30-second pixel-art short film on the MacBook Touch Bar) from a described scenario, a cutscene-pitch issue, reference images or existing mascots, preview it without a Touch Bar, and open a pull request with credit. Use when the user runs /clawdbar-scene, asks to make, pitch-to-code, restage or tweak a Clawdbar scene, or wants to contribute a scene or cutscene.
 ---
 
 # Build a Clawdbar scene
 
-Clawdbar plays short scenes where the Touch Bar's status text sits when Claude
+Clawdbar plays short scenes (called **cutscenes** everywhere users see them:
+menu, Settings, website) where the Touch Bar's status text sits when Claude
 is idle. You turn a scenario into one Swift file, preview it as a PNG and a
 GIF (no Touch Bar needed), and open a pull request that credits the builder
 and whoever pitched the idea.

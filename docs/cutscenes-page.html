@@ -1,0 +1,538 @@
+<title>Cutscenes for Claude Code on the Touch Bar · Clawdbar</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Clawdbar's cutscenes: pixel-art short films that play on your MacBook Pro Touch Bar while Claude Code is idle. A duel with five endings, a limit boss made of your real 5-hour usage, a cookie heist, a parade and a sleigh ride. Watch every ending here.">
+<link rel="canonical" href="https://thedeviser.github.io/clawdbar/cutscenes.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Clawdbar">
+<meta property="og:title" content="Clawdbar Cutscenes: cinema on your Touch Bar">
+<meta property="og:description" content="Pixel-art cutscenes with speech bubbles, K.O.s and alternative endings, starring Claude Code's Clawd on the MacBook Pro Touch Bar. Pitch or build your own.">
+<meta property="og:url" content="https://thedeviser.github.io/clawdbar/cutscenes.html">
+<meta property="og:image" content="https://thedeviser.github.io/clawdbar/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Clawdbar on a MacBook Pro Touch Bar: the Clawd mascot, Claude Code's live status and plan limits">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Clawdbar Cutscenes: cinema on your Touch Bar">
+<meta name="twitter:description" content="Pixel-art cutscenes that play on the MacBook Pro Touch Bar while Claude Code is idle.">
+<meta name="twitter:image" content="https://thedeviser.github.io/clawdbar/assets/og.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Clawdbar Cutscenes","url":"https://thedeviser.github.io/clawdbar/cutscenes.html","description":"Pixel-art cutscenes that play on the MacBook Pro Touch Bar while Claude Code is idle, with every ending.","isPartOf":{"@type":"WebSite","name":"Clawdbar","url":"https://thedeviser.github.io/clawdbar/"},"about":{"@type":"SoftwareApplication","name":"Clawdbar","applicationCategory":"DeveloperApplication","operatingSystem":"macOS"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Clawdbar","item":"https://thedeviser.github.io/clawdbar/"},{"@type":"ListItem","position":2,"name":"Cutscenes","item":"https://thedeviser.github.io/clawdbar/cutscenes.html"}]}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Silkscreen&display=swap">
+<style>
+/* Layout: a short header; then one Touch Bar, sticky under the nav at the size
+   of the real thing, that plays whichever cutscene or ending you pick (its
+   Control Strip keys play, pause, replay and switch sound, off until you ask);
+   then a grid of equal cards, one per cutscene; then a call to make one. */
+:root {
+  --bg: #E7E8EB; --surface: #F3F4F6; --fg: #16171A; --muted: #565A63; --line: #C6C9CF;
+  --key: #18191C; --key-fg: #D9DADE; --bar: #000000; --coral: #D77757; --coral-ink: #9E4526;
+  --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --pixel: "Silkscreen", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #121316; --surface: #1B1C20; --fg: #ECEDF0; --muted: #A0A4AD; --line: #2E3036; --key: #0B0B0D; --key-fg: #C9CACF; --coral-ink: #E99878; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #121316; --surface: #1B1C20; --fg: #ECEDF0; --muted: #A0A4AD; --line: #2E3036; --key: #0B0B0D; --key-fg: #C9CACF; --coral-ink: #E99878; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 400 16px/1.6 var(--body); -webkit-font-smoothing: antialiased; margin: 0; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.05; margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+p { margin: 0; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; border-radius: 6px; }
+.eyebrow, .role, .tag { font: 400 11px/1.2 var(--pixel); letter-spacing: .12em; text-transform: uppercase; color: var(--coral-ink); }
+canvas.px { image-rendering: pixelated; display: block; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+nav.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+nav.top .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 800 19px var(--display); text-decoration: none; }
+.brand img { width: 30px; height: 30px; }
+nav.top .links { display: flex; gap: 20px; margin-left: auto; font-size: 14px; color: var(--muted); }
+nav.top .links a { text-decoration: none; } nav.top .links a:hover, nav.top .links a[aria-current] { color: var(--fg); }
+.gh { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 9px; background: var(--key); color: var(--key-fg); text-decoration: none; font: 500 14px var(--body); }
+.gh svg { width: 17px; height: 17px; fill: currentColor; }
+.gh .stars { white-space: nowrap; padding: 1px 8px; border-radius: 99px; background: rgba(255,255,255,.16); font: 600 12px/1.5 var(--body); }
+.privacy { font-size: 12.5px; color: var(--muted); }
+.nudge { font-size: 14px; }
+.nudge a { color: var(--coral-ink, var(--coral)); font-weight: 600; }
+@media (max-width: 720px) { nav.top .wrap { gap: 14px; } nav.top .links { gap: 14px; } nav.top .links a[href$="#bar"], nav.top .links a[href$="#install"] { display: none; } }
+@media (max-width: 480px) { nav.top .wrap { gap: 10px; } nav.top .links { gap: 12px; font-size: 13.5px; } nav.top .gh .lbl, nav.top .gh .stars { display: none; } nav.top .gh { padding: 8px 9px; } .brand { font-size: 16px; gap: 7px; } .brand img { width: 26px; height: 26px; } }
+@media (max-width: 374px) { nav.top .wrap { gap: 8px; } nav.top .links { gap: 10px; font-size: 13px; } .brand { font-size: 15px; } }
+/* "Cutscenes" makes the links wider: under 430 px the brand keeps its icon only */
+@media (max-width: 430px) { nav.top .brand { font-size: 0; gap: 0; } }
+
+
+header { padding-block: clamp(36px, 5vw, 60px) 20px; }
+header h1 { font-size: clamp(38px, 5.4vw, 64px); font-weight: 800; margin-top: 14px; }
+header p.lede { color: var(--muted); font-size: 18px; max-width: 60ch; margin-top: 12px; }
+.crowd { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 18px; padding: 8px 14px 8px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); font-size: 14px; }
+.crowd .px { width: 10px; height: 10px; background: var(--coral); box-shadow: 0 0 0 2px color-mix(in srgb, var(--coral) 30%, transparent); flex: none; }
+.crowd a { color: var(--coral-ink); font-weight: 600; text-decoration: none; }
+.crowd a:hover { text-decoration: underline; }
+
+/* ---- the theatre: one Touch Bar, sticky under the nav, at the size of the
+   real thing (--pt px per point, set by the script): ✕, the app's 624 pt
+   strip (mascot, mic, the cutscene over the status area, the limits with
+   ▲ ▼ to switch their style), then the Control Strip, whose two keys here
+   are the player's: play / pause / replay, and sound. Narrow screens keep
+   the mascot, the stage and those two keys. */
+.theater { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 61px); z-index: 4; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); padding-block: 14px 10px; --pt: 1px; }
+.theater .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.tb { width: calc(var(--pt) * 816); max-width: 100%; height: calc(var(--pt) * 38); margin-inline: auto; padding-block: calc(var(--pt) * 4); background: var(--bar); border-radius: calc(var(--pt) * 6); display: flex; align-items: center; color: #fff; position: relative; overflow: hidden; box-shadow: 0 0 0 1px #000, 0 0 28px -8px color-mix(in srgb, var(--coral) 55%, transparent); }
+.tb .x { flex: none; width: calc(var(--pt) * 22); height: calc(var(--pt) * 22); margin-left: calc(var(--pt) * 8); border-radius: 50%; background: #3A3A3C; display: grid; place-items: center; font: 600 calc(var(--pt) * 12) var(--body); }
+.tb .app { flex: none; width: calc(var(--pt) * 624); height: calc(var(--pt) * 30); margin-left: calc(var(--pt) * 18); display: flex; align-items: center; gap: calc(var(--pt) * 8); }
+.tb .mascot { flex: none; width: calc(var(--pt) * 55); height: calc(var(--pt) * 30); image-rendering: pixelated; }
+.tb .mic { flex: none; width: calc(var(--pt) * 44); height: calc(var(--pt) * 30); border-radius: calc(var(--pt) * 6); background: #3B3B3B; display: grid; place-items: center; }
+.tb .mic svg { width: calc(var(--pt) * 12); height: calc(var(--pt) * 15); fill: #fff; }
+/* the status area: the cutscene plays over it, 6 pt short of the limits as in the app */
+.tb .stagebox { flex: 1 1 0; min-width: 0; height: calc(var(--pt) * 30); padding-right: calc(var(--pt) * 6); }
+.tb .stagebox canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.tb .limit { flex: none; width: calc(var(--pt) * 88); height: calc(var(--pt) * 28); display: flex; align-items: center; padding: 0 calc(var(--pt) * 3); gap: calc(var(--pt) * 4); }
+.tb .limit .lab { width: calc(var(--pt) * 22); text-align: right; font: 600 calc(var(--pt) * 12) var(--mono); color: #B8B8B8; }
+.tb .limit .track { position: relative; width: calc(var(--pt) * 26); height: calc(var(--pt) * 7); border-radius: 99px; background: #3D3D3D; overflow: hidden; }
+.tb .limit .fill { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: #30D158; }
+.tb .limit .val { width: calc(var(--pt) * 32); font: 500 calc(var(--pt) * 13) var(--mono); color: #fff; }
+/* Rings: one 26 pt dial, 5-hour outside, week inside; 34 pt wide, 64 pt with the legend */
+.tb .rings { flex: none; display: none; align-items: center; gap: calc(var(--pt) * 5); width: calc(var(--pt) * 34); height: calc(var(--pt) * 28); padding: 0 calc(var(--pt) * 4); }
+.tb .rings svg { flex: none; width: calc(var(--pt) * 26); height: calc(var(--pt) * 26); overflow: visible; }
+.tb .rings .trk { fill: none; stroke: #3D3D3D; stroke-width: 3.5; }
+.tb .rings .arc { fill: none; stroke: #30D158; stroke-width: 3.5; stroke-linecap: round; }
+.tb .rings .legend { display: none; font: 600 calc(var(--pt) * 11) / calc(var(--pt) * 13) var(--mono); color: #fff; white-space: nowrap; }
+.tb .rings .legend b { display: block; font-weight: 600; }
+.tb[data-limits="rings"] .rings, .tb[data-limits="legend"] .rings { display: flex; }
+.tb[data-limits="legend"] .rings { width: calc(var(--pt) * 64); }
+.tb[data-limits="legend"] .rings .legend { display: block; }
+.tb[data-limits="rings"] .limit, .tb[data-limits="legend"] .limit { display: none; }
+/* ▲ ▼ beside the limits: Bars → Rings → Rings + legend; 16 pt wide */
+.tb .cycle { flex: none; display: grid; grid-template-rows: 1fr 1fr; gap: calc(var(--pt) * 2); width: calc(var(--pt) * 16); height: calc(var(--pt) * 30); }
+.tb .cycle button { display: grid; place-items: center; min-height: 0; padding: 0; border: 0; border-radius: calc(var(--pt) * 4); background: #3A3A3C; color: #E5E5EA; cursor: pointer; }
+.tb .cycle button:hover { background: #4A4A4D; }
+.tb .cycle svg { width: calc(var(--pt) * 8); height: calc(var(--pt) * 5); fill: currentColor; }
+.tb button:focus-visible { outline: 2px solid var(--coral); outline-offset: -2px; }
+/* the Control Strip: ‹, then the player's two keys */
+.tb .strip { flex: none; margin-left: calc(var(--pt) * 10); margin-right: calc(var(--pt) * 4); height: calc(var(--pt) * 30); display: flex; background: #2A2A2C; border-radius: calc(var(--pt) * 5); overflow: hidden; }
+.tb .strip > * { width: calc(var(--pt) * 54); display: grid; place-items: center; border: 0; border-left: 1px solid #1d1d1f; background: transparent; color: #fff; padding: 0; }
+.tb .strip > .chev { width: calc(var(--pt) * 22); border: 0; }
+.tb .strip button { cursor: pointer; }
+.tb .strip button:hover { background: #3A3A3C; }
+.tb .strip button:active { filter: brightness(1.3); }
+.tb .strip button[hidden] { display: none; }
+.tb .strip button:disabled { cursor: default; opacity: .45; background: transparent; }
+.tb .strip svg { width: calc(var(--pt) * 15); height: calc(var(--pt) * 15); stroke: #fff; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tb .strip .snd[aria-pressed="true"] { background: #3A3A3C; }
+.tb .strip .fillsvg { fill: #fff; stroke: none; }
+.tb.compact { width: 100%; }
+.tb.compact .x, .tb.compact .mic, .tb.compact .limit, .tb.compact .rings, .tb.compact .cycle, .tb.compact .strip > .chev { display: none !important; }
+.tb.compact .app { flex: 1 1 auto; width: auto; min-width: 0; margin-left: calc(var(--pt) * 6); }
+.np { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; width: min(100%, calc(var(--pt) * 816)); margin-inline: auto; font-size: 14px; color: var(--muted); }
+.np .now { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np .now b { color: var(--fg); font-weight: 600; }
+.np .lbl { font: 400 10px/1 var(--pixel); letter-spacing: .12em; text-transform: uppercase; color: var(--coral-ink); margin-right: 8px; }
+.np .st { flex: none; margin-right: auto; font: 600 12px/1.4 var(--mono); padding: 2px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--fg); }
+.np .hint { flex: none; font-size: 12.5px; }
+@media (max-width: 760px) { .np .hint { display: none; } }
+
+/* ---- the cards: one per cutscene, all the same size. A still, the title
+   and when it plays, a story clamped to four lines, the endings as chips
+   with the picked one's twist under them, and the credits at the bottom. */
+.reel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding-block: 28px 24px; }
+.card { display: flex; flex-direction: column; gap: 12px; padding: 10px 10px 14px; border: 1px solid var(--line); background: var(--surface); border-radius: 18px; scroll-margin-top: calc(var(--theater-h, 120px) + 76px); transition: border-color .15s, box-shadow .15s; cursor: pointer; min-width: 0; }
+.card:hover { border-color: color-mix(in srgb, var(--coral) 60%, var(--line)); }
+.card.on { border-color: var(--coral); box-shadow: 0 0 0 1px var(--coral), 0 14px 34px -24px var(--coral); }
+.shot { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 11px; background: var(--bar); aspect-ratio: 115 / 24; overflow: hidden; cursor: pointer; box-shadow: 0 0 0 1px #000; flex: none; }
+.shot canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.shot .hint { position: absolute; left: 7px; top: 7px; display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 99px; background: rgba(0,0,0,.78); color: #fff; font: 600 11.5px/1.5 var(--body); border: 1px solid rgba(255,255,255,.24); }
+.card:hover .shot .hint, .shot:focus-visible .hint { border-color: var(--coral); }
+.card.on .shot .hint { background: var(--coral); color: #1A0C06; border-color: var(--coral); }
+.body { display: flex; flex-direction: column; gap: 10px; flex: 1; padding-inline: 4px; min-width: 0; }
+.head { display: grid; gap: 4px; }
+.head h2 { font-size: 24px; font-weight: 800; }
+.head .tag { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.story { color: var(--muted); font-size: 14.5px; line-height: 1.55; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+.story b { color: var(--fg); font-weight: 600; }
+.card.open .story { -webkit-line-clamp: unset; line-clamp: none; }
+.more { align-self: flex-start; margin-top: -6px; padding: 0; border: 0; background: none; color: var(--coral-ink); font: 600 13px var(--body); cursor: pointer; }
+.more[hidden] { display: none; }
+.ends { display: grid; gap: 8px; }
+.ends .lbl { font: 400 10px/1 var(--pixel); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 8px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); font: 600 12.5px/1.35 var(--body); cursor: pointer; color: var(--fg); }
+.chip:hover { border-color: var(--coral); }
+.chip .ic { font-size: 8px; color: var(--muted); }
+.chip .flag { font: 600 9.5px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--coral-ink); }
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.chip[aria-pressed="true"] .ic, .chip[aria-pressed="true"] .flag { color: inherit; }
+.twist { font-size: 13.5px; line-height: 1.45; color: var(--muted); min-height: calc(13.5px * 1.45 * 3); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.twist b { color: var(--fg); font-weight: 600; }
+.foot { margin-top: auto; display: grid; gap: 8px; padding-top: 4px; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px 2px 2px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); font: 500 12px/1.4 var(--body); color: var(--fg); text-decoration: none; }
+.badge:hover { border-color: var(--coral); }
+.badge .av { width: 18px; height: 18px; border-radius: 50%; background: var(--line); overflow: hidden; display: grid; place-items: center; font: 600 9px var(--body); flex: none; }
+.badge .av img { width: 100%; height: 100%; display: block; }
+.badge.idea { padding-left: 9px; }
+.kind, .rel { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 99px; font: 600 10.5px/1.5 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--fg); background: var(--line); }
+.kind.community { background: var(--coral); color: #111; }
+.rel { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+.rel.new { border-color: var(--coral-ink); color: var(--coral-ink); }
+.rel.next { border-style: dashed; border-color: var(--coral-ink); color: var(--coral-ink); }
+.mention { font-size: 12px; line-height: 1.45; color: var(--muted); padding: 7px 10px; border-radius: 10px; border: 1px dashed var(--coral-ink); }
+.mention b { color: var(--fg); }
+@media (max-width: 1060px) { .reel { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .reel { grid-template-columns: minmax(0, 1fr); } .theater { padding-block: 10px 8px; } .np { font-size: 13px; } .np .lbl { display: none; } }
+
+/* ---- the sixth card: make one */
+.card.make { cursor: default; border-style: dashed; background: transparent; }
+.card.make:hover { border-color: var(--coral); }
+.shot.blank { display: grid; place-items: center; cursor: default; background: repeating-linear-gradient(135deg, #0b0b0d 0 10px, #141417 10px 20px); }
+.shot.blank span { font: 400 11px/1 var(--pixel); letter-spacing: .12em; text-transform: uppercase; color: #E99878; }
+.card.make .story code { font: 13px var(--mono); }
+.card.make .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { display: inline-flex; padding: 10px 15px; border-radius: 10px; font: 600 14px var(--body); text-decoration: none; }
+.btn.coral { background: var(--coral); color: #1A0C06; }
+.btn.ghost { border: 1px solid var(--line); color: var(--fg); }
+.btn.ghost:hover { border-color: var(--coral); }
+main.wrap { padding-bottom: 64px; }
+footer { border-top: 1px solid var(--line); padding-block: 32px 48px; }
+footer p { font-size: 13px; color: var(--muted); }
+footer .wrap { display: grid; gap: 12px; }
+footer .flinks { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; }
+footer .flinks a { color: var(--fg); text-decoration: none; }
+footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink); text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<nav class="top" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="icon.png" alt="" width="30" height="30">Clawdbar</a>
+    <div class="links"><a href="index.html#bar">Try it</a><a href="cutscenes.html" aria-current="page">Cutscenes</a><a href="mascots.html">Mascots</a><a href="contribute.html">Contribute</a><a href="index.html#install">Install</a></div>
+    <a class="gh" href="https://github.com/theDeviser/clawdbar" target="_blank" rel="noopener" data-track="star_click" data-prop-where="nav" aria-label="Star Clawdbar on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span class="lbl">Star</span><span class="stars" data-stars hidden></span></a>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Cutscenes</p>
+    <h1>Cinema on your Touch Bar.</h1>
+    <p class="lede">When Claude Code goes quiet, your MacBook Pro Touch Bar plays a short pixel-art cutscene where the status sits. Any update or a tap cuts straight back to work. Pick one below and it plays on the bar, at the size of the real thing.</p>
+    <p class="crowd"><span class="px" aria-hidden="true"></span>Made for the Touch Bar crowd, open to everyone. No Touch Bar needed to add one. <a href="contribute.html" data-track="contribute_click" data-prop-where="cutscenes_header">Make a cutscene →</a></p>
+  </div>
+</header>
+
+<section class="theater" id="theater" aria-label="Touch Bar preview">
+  <div class="wrap">
+    <div class="tb" id="tb" data-limits="bars">
+      <div class="x" aria-hidden="true">✕</div>
+      <div class="app">
+        <canvas class="mascot" id="mascot" width="22" height="12" aria-hidden="true"></canvas>
+        <div class="mic" aria-hidden="true"><svg viewBox="0 0 12 16"><rect x="3" y="0" width="6" height="10" rx="3"/><path d="M1 7a5 5 0 0 0 10 0" stroke="#fff" stroke-width="1.6" fill="none"/><rect x="5.2" y="12" width="1.6" height="3"/></svg></div>
+        <div class="stagebox" id="stagebox"><canvas id="stage" role="img" aria-label="Cutscene"></canvas></div>
+        <div class="limit" aria-hidden="true"><span class="lab">3h</span><span class="track"><span class="fill" style="width:42%"></span></span><span class="val">42%</span></div>
+        <div class="limit" aria-hidden="true"><span class="lab">4d</span><span class="track"><span class="fill" style="width:27%"></span></span><span class="val">12%</span></div>
+        <div class="rings" aria-hidden="true"><svg viewBox="0 0 26 26"><circle class="trk" cx="13" cy="13" r="11.25"/><path class="arc" id="arcFive"/><circle class="trk" cx="13" cy="13" r="5.75"/><path class="arc" id="arcWeek"/></svg><span class="legend"><b>3h</b><b id="lgWeek">Sat</b></span></div>
+        <div class="cycle" role="group" aria-label="Limits style">
+          <button type="button" id="lookPrev" aria-label="Previous limits style" data-track="limits_style" data-prop-where="cutscenes"><svg viewBox="0 0 8 5" aria-hidden="true"><path d="M4 0 8 5H0z"/></svg></button>
+          <button type="button" id="lookNext" aria-label="Next limits style" data-track="limits_style" data-prop-where="cutscenes"><svg viewBox="0 0 8 5" aria-hidden="true"><path d="M0 0h8L4 5z"/></svg></button>
+        </div>
+      </div>
+      <div class="strip">
+        <span class="chev" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></span>
+        <button type="button" id="playBtn" aria-label="Pause" title="Pause"></button>
+        <button type="button" class="snd" id="sound" aria-pressed="false" aria-label="Sound is off. Turn sound on" title="Sound is off" data-track="scene_sound" data-prop-to="on"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z"/><path class="waves" d="M11 5.5a3.5 3.5 0 0 1 0 5M13 3.5a6 6 0 0 1 0 9"/><path class="cross" d="M11 6l4 4M15 6l-4 4"/></svg></button>
+      </div>
+    </div>
+    <div class="np">
+      <p class="now" id="now" aria-live="polite"><span class="lbl">Now playing</span><b id="nowScene">Duel</b> <span id="nowEnding"></span></p>
+      <span class="st" id="nowState">Playing</span>
+      <span class="hint">On the bar: play, pause and sound on the right; ▲ ▼ switch the limits style</span>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <h2 class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Every Clawdbar cutscene and ending</h2>
+  <section class="reel" id="reel" aria-label="The cutscenes"></section>
+</main>
+
+<footer><div class="wrap"><p class="flinks"><a href="https://github.com/theDeviser/clawdbar" target="_blank" rel="noopener">GitHub</a><a href="cutscenes.html" aria-current="page">Cutscenes</a><a href="contribute.html">Contribute</a><a href="changelog.html">Changelog</a></p><p>Clawd is the mascot of Claude Code, drawn here as fan art. Clawdbar is an independent project, not affiliated with or endorsed by Anthropic. Community mascots and cutscenes belong to their creators and are shared under the MIT License.</p><p class="nudge">Like it? <a href="https://github.com/theDeviser/clawdbar" target="_blank" rel="noopener" data-track="star_click" data-prop-where="footer">Star it on GitHub</a>, or <a href="contribute.html">add a mascot or a cutscene</a>.</p><p class="privacy">This site counts visits with PostHog, without cookies. The app itself never goes online.</p></div></footer>
+<script src="site.js"></script>
+<script src="sprites.js"></script>
+<script src="scenes.js"></script>
+<script>
+(() => {
+  "use strict";
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const winter = (() => { const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6); })();
+  // The reel: order, story and when each plays; for each ending its twist and
+  // the tick its still shows (on its card, and under Reduce motion in the bar).
+  // Titles, credits, frames and the endings themselves come from
+  // scenes/<id>.json, exported from the app (the parade has no sheet). A
+  // cutscene with one ending gives its line in `twist`.
+  const REEL = [
+    { id: "duel", tag: "All year · 5 endings · new cut in 1.0", title: "Duel", start: "blue-k-o",
+      story: "The referee calls for a clean fight. A hooded blue Clawd and a visored red one lock eyes, a <b>VS</b> cracks the bar in two, and the trash talk begins. Blades ignite, sparks fly, and the lock in the middle shakes the whole strip. Then fate picks who walks away.",
+      endings: {
+        "draw": { t: 360, twist: "Blades off. A bow, a heart: “Same team, really.”" },
+        "blue-k-o": { t: 330, twist: "Freeze-frame. K.O. Blue's verdict: “Reviewed. Approved. Merged.”" },
+        "red-k-o": { t: 360, twist: "Blue hits the floor. Red's whole code review is one word: “Reverted.”" },
+        "clawd-max": { t: 720, flag: "Rare", twist: "Out of tokens and down for the count, blue slams the limit reset, rises gold and fires CON… TEXT… CAN… NON!" },
+        "clawd-max-special-edition": { t: 446, flag: "Voiced", special: true, twist: "The same comeback, voiced: red's “Nani?!” the moment the tokens start rising, and blue's line over the charge, landing just as the beam fires." },
+      },
+      alt: "The duel: two Clawds trade lines in speech bubbles and cross blue and red blades" },
+    { id: "boss", tag: "Over 80% of 5 hours · 2 endings", title: "Limit boss", start: "reset-clock",
+      story: "Your real 5-hour usage climbs out of the limit bar as a blocky monster, exactly as tall as what you've spent. Clawd tries <b>one more prompt</b> and eats a 429. A sip of coffee, three hits that light up the real bar, and the monster starts to shrink.",
+      endings: {
+        "reset-clock": { t: 410, twist: "The boss collapses into a clock set to your real reset time, and Clawd naps beside it." },
+        "last-word": { t: 380, twist: "Beaten, but not quiet: “I respawn… in 5 hours.”" },
+      },
+      alt: "The limit boss: Clawd fights a monster made of the 5-hour limit, which becomes a reset clock" },
+    { id: "heist", tag: "Late at night · 3 endings", title: "The heist", start: "getaway",
+      story: "Midnight. One masked Clawd, one cookie jar, two laser beams and a guard robot with a torch. He tiptoes in, freezes as the light sweeps past, shuffles under the lasers and lifts the prize. <b>Then the night decides.</b>",
+      endings: {
+        "getaway": { t: 325, flag: "Most nights", twist: "The guard nods off and Clawd bolts off the edge of the bar. All that's left is crumbs." },
+        "caught": { t: 295, twist: "A beam trips, the torch lands on him: “Halt.” “…half each?” They share it." },
+        "fortune": { t: 290, flag: "Rare", twist: "The cookie cracks open. Inside: “Write tests.” A shrug, and he slips away." },
+      },
+      alt: "The heist: a masked Clawd sneaks past lasers and a guard's torch for a cookie" },
+    { id: "parade", tag: "All year · one take", title: "Parade", parade: true,
+      story: "Tempo beats the drum and the whole cast falls in, single file across the bar, under a shower of confetti. No plot, no villain: <b>a victory lap</b> for getting through the day.",
+      twist: "Tempo leads, Clawd and friends follow, and the confetti never stops.",
+      alt: "The parade: Tempo leads the mascots across the bar", credit: { name: "Vedansh Tripathi", github: "theDeviser" } },
+    { id: "sleigh", tag: "1 Dec – 6 Jan · one take", title: "Sleigh ride", snow: true,
+      story: "Four reindeer haul a sledge down a snowy path with a Santa-hatted Clawd aboard. He stops to wave, drops a present on the path, then the team <b>takes off over the tree</b> in a trail of sparkles.",
+      twist: "A wave, a present on the path, and lift-off over the Christmas tree.",
+      alt: "The sleigh ride: reindeer pull Clawd's sledge past a Christmas tree" },
+  ];
+  // The release each cutscene first shipped in, or "next" once merged but not
+  // yet released; and what's new in this release. Missing: no badge.
+  const RELEASES = { parade: "0.1", sleigh: "0.2", duel: "0.2", boss: "0.2.1", heist: "0.2.1" };
+  const NEW = {};
+  const release = id => { const r = RELEASES[id];
+    return (r ? (r === "next" ? `<span class="rel next">Next release</span>` : `<span class="rel">Since ${esc(r)}</span>`) : "")
+      + (NEW[id] ? `<span class="rel new">${esc(NEW[id])}</span>` : ""); };
+  const badge = (p, idea) => `<a class="badge${idea ? " idea" : ""}" href="https://github.com/${esc(p.github)}" target="_blank" rel="noopener" title="${idea ? "Idea by " : "Made by "}${esc(p.name)}">`
+    + (idea ? "💡 idea " : `<span class="av"><img src="https://github.com/${esc(p.github)}.png?size=40" alt="" loading="lazy" data-i="${esc((p.name || p.github)[0])}"></span>`)
+    + `@${esc(p.github)}</a>`;
+  const MENTION = `<p class="mention"><b>Special mention:</b> Special edition voices © Toei Animation, used with permission, and the maintainer's favourite. Not MIT-licensed.</p>`;
+
+  $("#reel").innerHTML = REEL.map(s => `<article class="card" id="${s.id}" aria-labelledby="t-${s.id}">
+      <button type="button" class="shot" aria-label="Play ${esc(s.title)} on the bar above" data-track="scene_play" data-prop-scene="${s.id}" data-prop-ending="${esc(s.start || "")}" data-prop-where="card"><canvas role="img" aria-label="${esc(s.alt)}"></canvas><span class="hint" aria-hidden="true">▶ Play</span></button>
+      <div class="body">
+        <div class="head"><h2 id="t-${s.id}">${esc(s.title)}</h2><p class="tag">${esc(s.tag)}</p></div>
+        <p class="story">${s.story}</p>
+        <button type="button" class="more" aria-expanded="false" hidden>Read more</button>
+        <div class="ends"><div class="chips" role="group" aria-label="${esc(s.title)} endings"></div><p class="twist"></p></div>
+        <div class="foot"><div class="badges" data-badges>${release(s.id)}</div>${s.id === "duel" ? MENTION : ""}</div>
+      </div></article>`).join("") + `<article class="card make" aria-labelledby="makeTitle">
+      <div class="shot blank" aria-hidden="true"><span>Your cutscene here</span></div>
+      <div class="body">
+        <div class="head"><h2 id="makeTitle">Got one in you?</h2><p class="tag">No Touch Bar needed</p></div>
+        <p class="story" style="-webkit-line-clamp:unset">Pitch it in plain words and the maintainer builds it for the next release, with a GIF preview in your issue first. Or build it yourself with your own Claude and <code>/clawdbar-scene</code>.</p>
+        <div class="foot"><div class="actions">
+          <a class="btn coral" href="https://github.com/theDeviser/clawdbar/issues/new?template=scene.yml" target="_blank" rel="noopener" data-track="scene_pitch" data-prop-where="cutscenes">Pitch a cutscene</a>
+          <a class="btn ghost" href="contribute.html" data-track="contribute_click" data-prop-where="cutscenes">How it works</a>
+        </div></div>
+      </div></article>`;
+
+  // ---- the bar: sized in points like the real one
+  const tb = $("#tb"), theater = $("#theater"), stagebox = $("#stagebox");
+  let pt = 1;
+  function fit() {
+    const w = theater.querySelector(".wrap"), cs = getComputedStyle(w);
+    const avail = w.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    pt = Math.min(1.15, avail / 816);
+    const compact = pt < 0.8;
+    if (compact) pt = Math.min(1.15, avail / 330);   // mascot, a stage and the two player keys
+    tb.classList.toggle("compact", compact);
+    theater.style.setProperty("--pt", pt + "px");
+    document.documentElement.style.setProperty("--theater-h", theater.offsetHeight + "px");
+    player?.width?.(stagePx());
+  }
+  // The stage in sprite pixels (2.5 pt each, as in the app), 6 pt short of the limits.
+  const stagePx = () => Math.max(60, Math.round((stagebox.clientWidth - 6 * pt) / pt / 2.5));
+
+  // ---- the limits look, cycled by ▲ ▼ as on the home page: Bars → Rings → Rings + legend
+  const LOOKS = [["bars", "Bars"], ["rings", "Rings"], ["legend", "Rings + legend"]];
+  let look = 0;
+  const arc = (r, p) => { const a = Math.max(8, 3.6 * p) * Math.PI / 180, x = (13 + r * Math.sin(a)).toFixed(2), y = (13 - r * Math.cos(a)).toFixed(2); return `M13 ${13 - r}A${r} ${r} 0 ${a > Math.PI ? 1 : 0} 1 ${x} ${y}`; };
+  $("#arcFive").setAttribute("d", arc(11.25, 42)); $("#arcWeek").setAttribute("d", arc(5.75, 12));
+  const sat = new Date(); sat.setDate(sat.getDate() + (6 - sat.getDay() + 7) % 7 || 7);
+  $("#lgWeek").textContent = sat.toLocaleDateString([], { weekday: "short" });
+  const markLooks = () => { $("#lookPrev").dataset.propStyle = LOOKS[(look + 2) % 3][0]; $("#lookNext").dataset.propStyle = LOOKS[(look + 1) % 3][0];
+    $("#lookPrev").title = "Limits: " + LOOKS[(look + 2) % 3][1]; $("#lookNext").title = "Limits: " + LOOKS[(look + 1) % 3][1]; };
+  const cycle = step => { look = (look + step + 3) % 3; tb.dataset.limits = LOOKS[look][0]; markLooks(); player?.width?.(stagePx()); };
+  $("#lookPrev").addEventListener("click", () => cycle(-1));
+  $("#lookNext").addEventListener("click", () => cycle(1));
+  markLooks();
+
+  // The bar's own mascot keeps its slot while a cutscene plays (in the duel
+  // it referees), idling as in the app.
+  const SPRITES = window.CLAWDBAR_SPRITES || [], byName = Object.fromEntries(SPRITES.map(s => [s.name, s]));
+  const clawd = byName[winter ? "Clawd · Santa" : "Clawd"] || byName.Clawd, mascot = $("#mascot");
+  const tiles = new Map();
+  const tile = (sp, rows) => { const k = rows.join(""); let c = tiles.get(k); if (c) return c;
+    c = document.createElement("canvas"); c.width = sp.width; c.height = sp.height; const g = c.getContext("2d");
+    rows.forEach((row, y) => [...row].forEach((ch, x) => { const col = sp.palette[ch]; if (col) { g.fillStyle = col; g.fillRect(x, y, 1, 1); } }));
+    tiles.set(k, c); return c; };
+  let mtick = 0, mlast = 0;
+  function drawMascot() {
+    const runs = clawd?.moods?.Idle; if (!runs?.length) return;
+    let t = reduce ? 0 : mtick % runs.reduce((a, r) => a + r.ticks, 0), rows = runs[0].rows;
+    for (const r of runs) { if (t < r.ticks) { rows = r.rows; break; } t -= r.ticks; }
+    mascot.height = clawd.height; const g = mascot.getContext("2d"); g.clearRect(0, 0, 22, mascot.height);
+    g.drawImage(tile(clawd, rows), Math.round((22 - clawd.width) / 2), 0);
+  }
+  (function mloop(ts) { if (!reduce) requestAnimationFrame(mloop); if (ts && ts - mlast < 1000 / 15) return; mlast = ts || 0; mtick++; drawMascot(); })();
+
+  // ---- sound: off until asked, remembered (shared with the home page)
+  const SOUND_KEY = "clawdbar-sound";
+  let soundOn = false;
+  try { soundOn = localStorage.getItem(SOUND_KEY) === "on"; } catch (e) {}
+  const sbtn = $("#sound");
+  const showSound = () => {
+    sbtn.setAttribute("aria-pressed", String(soundOn));
+    sbtn.setAttribute("aria-label", soundOn ? "Sound is on. Turn sound off" : "Sound is off. Turn sound on");
+    sbtn.title = soundOn ? "Sound on · tap to mute" : "Sound off · tap to turn on";
+    $(".waves", sbtn).style.display = soundOn ? "" : "none"; $(".cross", sbtn).style.display = soundOn ? "none" : "";
+    sbtn.dataset.propTo = soundOn ? "off" : "on";   // site.js reads it on click, before the switch
+  };
+  sbtn.addEventListener("click", () => {
+    soundOn = !soundOn; showSound();
+    try { localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off"); } catch (e) {}
+    if (soundOn) ClawdbarScenes.sound.unlock(); else ClawdbarScenes.sound.stop();
+  });
+  showSound();
+
+  // ---- play / pause / replay: one key whose icon and name follow the player
+  const pbtn = $("#playBtn");
+  const ICONS = {
+    pause: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect class="fillsvg" x="4" y="3" width="2.6" height="10" rx=".6"/><rect class="fillsvg" x="9.4" y="3" width="2.6" height="10" rx=".6"/></svg>',
+    play: '<svg viewBox="0 0 16 16" aria-hidden="true"><path class="fillsvg" d="M5 2.8v10.4L13 8z"/></svg>',
+    replay: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6"/><path d="M4 1.5v3h3"/></svg>',
+  };
+  const STATES = { playing: ["pause", "Pause", "Playing"], paused: ["play", "Play", "Paused"], ended: ["replay", "Replay", "Ended"] };
+  let shown = null;
+  function refresh() {
+    const state = reduce ? "still" : player?.state?.() || "playing";
+    if (state === shown) return; shown = state;
+    if (state === "still") { $("#nowState").textContent = "Still frame"; return; }
+    const [icon, label, word] = STATES[state];
+    pbtn.innerHTML = ICONS[icon]; pbtn.setAttribute("aria-label", label); pbtn.title = label;
+    pbtn.dataset.track = state === "ended" ? "scene_replay" : state === "playing" ? "scene_pause" : "scene_resume";
+    $("#nowState").textContent = word;
+    const card = document.getElementById(current.id);
+    if (card) $(".shot .hint", card).textContent = state === "playing" ? "● Now playing" : state === "paused" ? "❚❚ Paused" : "↻ Ended · replay";
+  }
+  function toggle() {
+    if (!player) return;
+    const s = player.state();
+    if (s === "playing") player.pause(); else if (s === "paused") player.resume(); else { ClawdbarScenes.sound.stop(); player.restart(); }
+    refresh();
+  }
+  pbtn.addEventListener("click", toggle);
+  // Reduce motion: a still frame, so the keys stay in place but do nothing.
+  if (reduce) {
+    pbtn.innerHTML = ICONS.play; pbtn.disabled = sbtn.disabled = true;
+    pbtn.setAttribute("aria-label", "Play (off: Reduce motion shows a still frame)"); pbtn.title = "Reduce motion is on: still frame";
+    $(".np .hint").textContent = "Reduce motion is on: each cutscene shows its key frame";
+  }
+  if (!reduce) setInterval(refresh, 250);
+
+  // ---- what's playing
+  const stage = $("#stage");
+  let player = null, current = { id: null, ending: null };
+  fit(); if (window.ResizeObserver) new ResizeObserver(fit).observe(theater); else addEventListener("resize", fit);
+  function select(id, slug) {
+    const s = REEL.find(x => x.id === id); if (!s || !window.ClawdbarScenes) return;
+    if (current.id === id && current.ending === (slug || null) && player) { ClawdbarScenes.sound.stop(); player.restart?.(); shown = null; refresh(); return; }
+    ClawdbarScenes.sound.stop();
+    const same = current.id === id && player?.ending;   // another ending of the cutscene that's on
+    current = { id, ending: slug || null };
+    if (same) player.ending(slug || null, s.endings?.[slug]?.t);
+    else if (s.parade) { player?.stop(); player = ClawdbarScenes.parade(stage); }
+    else {
+      player?.stop();
+      player = ClawdbarScenes.play(stage, id, { fill: true, track: false, once: true, hold: true, width: stagePx(), snow: !!s.snow, sound: () => soundOn, onEnd: refresh });
+      if (slug) player.ending(slug, s.endings?.[slug]?.t);
+    }
+    $$(".card:not(.make)").forEach(c => { const on = c.id === id; c.classList.toggle("on", on); if (!on) $(".shot .hint", c).textContent = "▶ Play"; });
+    $$(".card .chip").forEach(b => b.setAttribute("aria-pressed", String(b.closest(".card").id === id && (b.dataset.slug || null) === (slug || null))));
+    showTwist(s, slug);
+    if (!s.parade) still(s, slug);
+    shown = null; refresh();
+    if (reduce) $(".shot .hint", document.getElementById(id)).textContent = "On the bar";
+    ClawdbarScenes.meta(id).then(m => {
+      const e = m?.endings?.find(x => x.slug === slug);
+      $("#nowScene").textContent = s.title;
+      $("#nowEnding").textContent = e ? "· " + e.name : "";
+      stage.setAttribute("aria-label", `${s.title}${e ? ", " + e.name : ""}: ${s.alt}`);
+    });
+  }
+
+  // A card's still: its ending's key frame, or the cutscene's poster.
+  function still(s, slug) {
+    ClawdbarScenes.still($(`#${s.id} .shot canvas`), s.id, { ending: slug || null, t: slug ? s.endings?.[slug]?.t : null, fill: true });
+  }
+  // Under the chips: the twist of the ending picked (or pointed at).
+  function showTwist(s, slug) {
+    const el = $(`#${s.id} .twist`), x = slug ? s.endings?.[slug] : null;
+    el.textContent = x?.twist || s.twist || "";
+  }
+
+  // ---- fill in each card from its JSON
+  REEL.forEach(s => {
+    const el = document.getElementById(s.id), slot = $("[data-badges]", el), row = $(".chips", el);
+    const fill = m => { const c = m?.credit || s.credit; if (!c) return;
+      // A tag that says where the cutscene came from: built in, or the community's.
+      const community = c.github.toLowerCase() !== "thedeviser" || !!m?.idea;
+      slot.insertAdjacentHTML("afterbegin", `<span class="kind${community ? " community" : ""}">${community ? "Community" : "Original"}</span>`
+        + badge(c) + (m?.idea ? badge(m.idea, true) : ""));
+      $$("img", slot).forEach(img => img.addEventListener("error", () => img.replaceWith(document.createTextNode(img.dataset.i)))); };
+    // The whole card plays it; on the card that's on, it pauses and resumes.
+    el.addEventListener("click", e => {
+      if (e.target.closest("a, .chip, .more")) return;
+      if (current.id === s.id && player) toggle(); else select(s.id, s.start || null);
+    });
+    // Read more, only where the story runs past four lines.
+    const more = $(".more", el), story = $(".story", el);
+    const clamp = () => { if (!el.classList.contains("open")) more.hidden = story.scrollHeight <= story.clientHeight + 2; };
+    more.addEventListener("click", () => { const open = el.classList.toggle("open"); more.textContent = open ? "Show less" : "Read more"; more.setAttribute("aria-expanded", String(open)); });
+    clamp(); addEventListener("resize", clamp); document.fonts?.ready.then(clamp);
+    showTwist(s, s.start || null);
+    const chip = (slug, name, x) => `<button type="button" class="chip" aria-pressed="false" data-slug="${esc(slug || "")}" data-track="scene_play" data-prop-scene="${esc(s.id)}" data-prop-ending="${esc(slug || "")}" data-prop-where="ending">`
+      + `<span class="ic" aria-hidden="true">▶</span>${esc(name)}${x?.flag ? `<span class="flag">${esc(x.flag)}</span>` : ""}</button>`;
+    const wire = () => $$(".chip", row).forEach(b => {
+      const slug = b.dataset.slug || null;
+      b.addEventListener("click", () => select(s.id, slug));
+      // A look at an ending's moment, and its twist, before you pick it.
+      const peek = () => { if (slug) still(s, slug); showTwist(s, slug); };
+      const back = () => { const cur = current.id === s.id ? current.ending : s.start || null; if (!s.parade) still(s, cur); showTwist(s, cur); };
+      b.addEventListener("mouseenter", peek); b.addEventListener("focus", peek);
+      b.addEventListener("mouseleave", back); b.addEventListener("blur", back);
+      if (current.id === s.id) b.setAttribute("aria-pressed", String(slug === current.ending));
+    });
+    if (!window.ClawdbarScenes) return;
+    if (s.parade) { ClawdbarScenes.parade($(".shot canvas", el), { still: true, width: 115 }); fill(null); row.innerHTML = chip(null, "Play the parade"); wire(); return; }
+    still(s, s.start || null);
+    ClawdbarScenes.meta(s.id).then(m => {
+      fill(m);
+      const ends = Array.isArray(m?.endings) ? m.endings.filter(e => e && e.slug && e.name) : [];
+      row.innerHTML = ends.length < 2 ? chip(null, "Play the " + s.title.toLowerCase()) : ends.map(e => chip(e.slug, e.name, s.endings?.[e.slug])).join("");
+      wire();
+    });
+  });
+
+  // ---- what plays first: the cutscene in the link, or the duel
+  const hashed = REEL.find(s => s.id === location.hash.slice(1));
+  const first = hashed || REEL[0];
+  select(first.id, first.start || null);
+  if (hashed) requestAnimationFrame(() => document.getElementById(hashed.id).scrollIntoView());
+  addEventListener("hashchange", () => { const s = REEL.find(x => x.id === location.hash.slice(1)); if (s) select(s.id, s.start || null); });
+})();
+</script>

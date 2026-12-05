@@ -50,25 +50,40 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
     /// limit boss jumps the queue once per 5-hour window at 80% or more.
     enum Scene: CaseIterable { case parade, sleigh, duel, boss, heist }
     /// A scene asked for from the menu: runs until then, or until a touch.
-    private var askedScene: (scene: Scene, until: Date, rematch: Bool)?
+    private var askedScene: (scene: Scene, until: Date, rematch: Bool, ending: Int?)?
     private var sceneEndTimer: Timer?
     private var idleIndex = 0
     private var sceneShowing: Scene?
     private var sceneWasAsked = false
     private var sceneViews: [Scene: SceneView] = [:]
 
-    /// Start a scene now, for 30 seconds (a touch ends it sooner).
-    func startScene(_ scene: Scene, for seconds: TimeInterval = 30, rematch: Bool = false) {
+    /// Start a scene now and play it once through (a touch ends it sooner).
+    /// `ending` picks one of the scene's endings instead of rolling one.
+    func startScene(_ scene: Scene, ending: Int? = nil, rematch: Bool = false) {
         guard scene != .sleigh || config.season.isWinterNow else { return }
-        askedScene = (scene, Date().addingTimeInterval(seconds), rematch)
+        Sounds.stopScene()
+        askedScene = (scene, .distantFuture, rematch, ending)
         sceneShowing = nil   // restart even if this scene is already on
+        update()
+        // Its length is known once it has restarted (an ending can run longer).
+        let seconds = sceneViews[scene].map { TimeInterval($0.playLength) / 15 } ?? 30
+        askedScene?.until = Date().addingTimeInterval(seconds)
         sceneEndTimer?.invalidate()
         sceneEndTimer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in
             self?.askedScene = nil; self?.update()
         }
-        update()
     }
     func startParade() { startScene(.parade) }
+
+    /// Stop an asked-for scene now, sounds and all (Settings switching where
+    /// it plays, or closing).
+    func stopScene() {
+        guard askedScene != nil else { return }
+        sceneEndTimer?.invalidate()
+        askedScene = nil
+        Sounds.stopScene()
+        update()
+    }
 
     /// The scenes that take turns when idle.
     private var idleRotation: [Scene] {
@@ -323,6 +338,7 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
                 (ctx.blueWins, ctx.redWins) = duelScore
                 ctx.rematch = asked && askedScene?.rematch == true
                 v.context = ctx
+                v.forcedEnding = asked ? askedScene?.ending : nil
                 v.restart()
             }
             // An idle scene just ended: next time, the next one.
@@ -543,7 +559,7 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
             case .fiveHour where !permission && config.limitStyle != .bars, .sevenDay where !permission && config.limitStyle != .bars:
                 guard ringsView == nil else { break }   // one dial for both, where the first one sits
                 let v = LimitRingsView(five: widgets.contains(.fiveHour), week: widgets.contains(.sevenDay),
-                                       numbers: config.limitStyle == .ringsNumbers)
+                                       legend: config.limitStyle == .ringsNumbers ? config.ringLegend : nil)
                 ringsView = v
                 views.append(v)
             case .fiveHour where !permission, .sevenDay where !permission:

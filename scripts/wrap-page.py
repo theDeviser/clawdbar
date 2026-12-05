@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Wrap a website page source into a full HTML document.
+
+    python3 scripts/wrap-page.py docs/page.html > docs/index.html
+
+A page source starts with its head material (<title>, <meta>, <link>, <style>,
+JSON-LD) and its body begins at the first line starting with "<nav". The head
+part goes into <head>, where search engines read the title, description,
+canonical link and structured data; the rest goes into <body>. A page without
+a <nav> line goes into <body> whole.
+"""
+import sys
+
+HEAD = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#E7E8EB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121316" media="(prefers-color-scheme: dark)">
+"""
+
+
+def main():
+    lines = open(sys.argv[1], encoding="utf-8").read().splitlines(keepends=True)
+    cut = next((i for i, l in enumerate(lines) if l.startswith("<nav")), 0)
+    out = sys.stdout
+    out.write(HEAD)
+    out.write("".join(lines[:cut]))
+    out.write("</head>\n<body>\n")
+    out.write("".join(lines[cut:]))
+    out.write("\n</body>\n</html>\n")
+
+
+if __name__ == "__main__":
+    main()

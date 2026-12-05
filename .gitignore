@@ -21,8 +21,16 @@ __pycache__/
 /docs/index.html
 /docs/mascots.html
 /docs/scenes.html
+/docs/cutscenes.html
+/docs/contribute.html
 /docs/changelog.html
 /docs/sprites.js
 /docs/scenes/
 /docs/sounds/
 /docs/icon.png
+
+# Scene recordings (make scene-videos)
+/scene-videos/
+
+# Original audio the licensed clips were cut from (the bundled WAVs live in Resources/Sounds)
+/audios/

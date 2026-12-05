@@ -1,22 +1,22 @@
-name: Scene pitch
-description: Pitch an idle scene for the Touch Bar. If it ships, it's credited to you.
-title: "Scene: "
+name: Cutscene pitch
+description: Pitch a pixel-art cutscene for the Touch Bar. The maintainer can build it for the next release, credited to you.
+title: "Cutscene: "
 labels: ["scene", "community"]
 body:
   - type: markdown
     attributes:
       value: |
-        Scenes are 30-second pixel-art short films that play where the status sits when the bar is idle: a stage about 96 × 12 pixels, with comic speech bubbles, alternative endings and the bar itself as a prop (the limit bars, your mascot, the time of day). Any Claude update or a tap ends one at once. Watch the [scenes](https://thedeviser.github.io/clawdbar/) for the feel.
-        No Touch Bar needed to pitch or to build one: `/clawdbar-scene` in Claude Code builds it from this issue, and `make scene-preview` shows it as a GIF.
+        Cutscenes are 30-second pixel-art short films that play where the status sits while Claude is idle: a stage about 96 × 12 pixels, with comic speech bubbles, alternative endings and the bar itself as a prop (the limit bars, your mascot, the time of day). Any Claude update or a tap cuts straight back to work. Watch the [cutscenes](https://thedeviser.github.io/clawdbar/cutscenes.html) for the feel.
+        Just an idea? Pitch it and choose "The maintainer" below: it's assigned to the maintainer, built for the next release, and you get a GIF preview here first. Want to build it? No Touch Bar needed: `/clawdbar-scene` in Claude Code builds it from this issue, and `make scene-preview` shows it as a GIF.
   - type: input
     id: name
-    attributes: { label: Scene name, placeholder: Gone fishing }
+    attributes: { label: Cutscene name, placeholder: Gone fishing }
     validations: { required: true }
   - type: input
     id: logline
     attributes:
       label: Logline
-      description: The whole scene in one sentence.
+      description: The whole cutscene in one sentence.
       placeholder: Clawd fishes all afternoon and finally hooks something huge… it's a boot.
     validations: { required: true }
   - type: textarea
@@ -34,7 +34,7 @@ body:
     id: cast
     attributes:
       label: Characters and props
-      description: Clawd, existing mascots (Tempo, Sunny, …), or new characters. For a new character, attach reference images here (your own art or photos you have the rights to); it becomes a mascot first, then joins the scene.
+      description: Clawd, existing mascots (Tempo, Sunny, …), or new characters. For a new character, attach reference images here (your own art or photos you have the rights to); it becomes a mascot first, then joins the cutscene.
       placeholder: Clawd, plus a grumpy pixel fish (reference attached), a float and a rod.
   - type: textarea
     id: bar
@@ -56,17 +56,21 @@ body:
     id: still
     attributes:
       label: The still frame
-      description: Under Reduce motion the scene shows one frame. Which moment reads best on its own?
+      description: Under Reduce motion the cutscene shows one frame. Which moment reads best on its own?
   - type: input
     id: credit
     attributes: { label: Credit the idea to (name and GitHub username), placeholder: Ada Lovelace (@ada) }
     validations: { required: true }
-  - type: checkboxes
+  - type: dropdown
     id: build
     attributes:
-      label: Building it
+      label: Who builds it?
+      description: The maintainer is assigned automatically and builds accepted ideas for the next release.
       options:
-        - label: I'd like to build it myself with `/clawdbar-scene` and open the pull request.
+        - The maintainer, for the next release
+        - Me, with /clawdbar-scene (I'll open the pull request)
+      default: 0
+    validations: { required: true }
   - type: checkboxes
     id: terms
     attributes:

@@ -1,7 +1,8 @@
 import AppKit
 
-/// Clawdbar's own small sound cues (Resources/Sounds, synthesised by
-/// scripts/make-sounds.py), each timed to its interaction.
+/// Clawdbar's sound cues (Resources/Sounds: its own, synthesised by
+/// scripts/make-sounds.py, plus the CC0 and licensed clips listed in
+/// CREDITS.md), each timed to its interaction.
 ///   off      silent
 ///   away     only "needs you", "done" and "limit reached", and only while
 ///            you're in another app, so you hear Claude without watching it
@@ -10,7 +11,9 @@ enum Sounds {
     enum Cue: String {
         case talkStart = "talk-start", talkStop = "talk-stop", tap, attention, done, rest
         // Scene effects
-        case ignite, clash, whoosh, hit, ko, powerup, alarm, buzz, sparkle
+        case ignite, clash, whoosh, hit, ko, powerup, alarm, buzz, sparkle, charge, beam, blip, click, bells, heartbeat, gong, versus
+        // Clawd Max: Special edition, licensed voice clips (Resources/Sounds/CREDITS.md)
+        case omae, nani
         var isAlert: Bool { self == .attention || self == .done || self == .rest }
     }
 
@@ -59,9 +62,24 @@ enum Sounds {
         }
     }
 
+    /// Silence the scene effects (a scene was stopped or swapped).
+    static func stopScene() {
+        let scene: [Cue] = [.ignite, .clash, .whoosh, .hit, .ko, .powerup, .alarm, .buzz, .sparkle, .charge, .beam, .blip, .click, .bells, .heartbeat, .gong, .versus, .omae, .nani]
+        for c in scene { cache[c]?.stop() }
+    }
+
+    /// Your own sound for a cue, if you've put one in ~/.clawdbar/sounds/
+    /// named after it (gong.wav, beam.mp3, …). It stays on your Mac.
+    static func customURL(_ name: String) -> URL? {
+        let dir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".clawdbar/sounds")
+        return ["wav", "mp3", "m4a", "aiff"].lazy.map { dir.appendingPathComponent("\(name).\($0)") }
+            .first { FileManager.default.isReadableFile(atPath: $0.path) }
+    }
+
     private static func output(_ cue: Cue, volume: Float = 0.6) {
         if cache[cue] == nil,
-           let url = Bundle.main.url(forResource: cue.rawValue, withExtension: "wav", subdirectory: "Sounds") {
+           let url = customURL(cue.rawValue)
+            ?? Bundle.main.url(forResource: cue.rawValue, withExtension: "wav", subdirectory: "Sounds") {
             cache[cue] = NSSound(contentsOf: url, byReference: true)
         }
         guard let sound = cache[cue] else { return }

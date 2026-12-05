@@ -31,9 +31,12 @@ final class SettingsModel: ObservableObject {
     let studio = MascotStudio()
     /// The section on show (not saved).
     @Published var pane: SettingsView.Pane = .touchBar
-    /// Plays a scene in the preview, or on the real Touch Bar ("Try a scene").
-    var startScene: ((TouchBarController.Scene, Bool) -> Void)?
-    /// Where "Try a scene" plays (not saved).
+    /// Plays a scene in the preview, or on the real Touch Bar ("Try a cutscene").
+    /// Play a scene: which one, which ending (nil rolls one), on the Touch Bar?
+    var startScene: ((TouchBarController.Scene, Int?, Bool) -> Void)?
+    /// Stop whatever Settings started, on the preview and the bar.
+    var stopScenes: (() -> Void)?
+    /// Where "Try a cutscene" plays (not saved).
     @Published var tryOnBar = false
     @Published var sceneSounds: Bool { didSet { if sceneSounds != oldValue { commit() } } }
     @Published var paradeAfter: Int { didSet { if paradeAfter != oldValue { commit() } } }
@@ -52,6 +55,7 @@ final class SettingsModel: ObservableObject {
     @Published var showUsageAge: Bool { didSet { if showUsageAge != oldValue { commit() } } }
     @Published var limitLabel: LimitLabel { didSet { if limitLabel != oldValue { commit() } } }
     @Published var limitStyle: LimitStyle { didSet { if limitStyle != oldValue { commit() } } }
+    @Published var ringLegend: RingLegend { didSet { if ringLegend != oldValue { commit() } } }
     @Published var sounds: SoundMode {
         // Save first (that updates Sounds.mode), then let people hear it.
         didSet { if sounds != oldValue { commit(); Sounds.preview(.done) } }
@@ -73,6 +77,7 @@ final class SettingsModel: ObservableObject {
         sounds = config.sounds
         limitLabel = config.limitLabel
         limitStyle = config.limitStyle
+        ringLegend = config.ringLegend
         showUsageAge = config.showUsageAge
         paradeAfter = config.paradeAfter
         idleScene = config.idleScene
@@ -113,6 +118,7 @@ final class SettingsModel: ObservableObject {
         sounds = .away
         limitLabel = .countdown
         limitStyle = .bars
+        ringLegend = .nearest
         showUsageAge = false
         paradeAfter = 10
         idleScene = .turns
@@ -129,6 +135,7 @@ final class SettingsModel: ObservableObject {
         config.sounds = sounds
         config.limitLabel = limitLabel
         config.limitStyle = limitStyle
+        config.ringLegend = ringLegend
         config.showUsageAge = showUsageAge
         config.paradeAfter = paradeAfter
         config.idleScene = idleScene
@@ -152,7 +159,7 @@ struct SettingsView: View {
             switch self {
             case .touchBar: return "Touch Bar"
             case .mascot: return "Mascot"
-            case .scenes: return "Scenes & Seasons"
+            case .scenes: return "Cutscenes & Seasons"
             case .sounds: return "Sounds"
             case .advanced: return "Advanced"
             }
@@ -169,10 +176,12 @@ struct SettingsView: View {
     }
 
     private var pane: Pane { model.pane }
+    /// Wide enough for "Cutscenes & Seasons" on one line.
+    static let sidebarWidth: CGFloat = 212
 
     var body: some View {
         HStack(spacing: 0) {
-            sidebar.frame(width: 196)
+            sidebar.frame(width: Self.sidebarWidth)
             Divider()
             VStack(spacing: 0) {
                 previewHeader
@@ -212,7 +221,7 @@ struct SettingsView: View {
                         Button { model.pane = p } label: {
                             HStack(spacing: 8) {
                                 Image(systemName: p.symbol).frame(width: 20)
-                                Text(p.title)
+                                Text(p.title).lineLimit(1)
                             }
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.horizontal, 10).padding(.vertical, 6)
@@ -284,9 +293,14 @@ struct SettingsView: View {
                 .padding(.horizontal, -8)
             }
             card {
-                setting("Limits style", "Bars, or one dial: the inner ring is the 5-hour limit, the outer ring the week. Rings leave more room for the status and scenes. Tap the dial for both resets.") {
+                setting("Limits style", "Bars, or one dial: the outer ring is the 5-hour limit, the inner ring the week. Rings leave more room for the status and cutscenes. Tap the dial for both resets.") {
                     picker("Limits style", $model.limitStyle, LimitStyle.allCases, \.title)
                 }
+                Divider()
+                setting("Ring legend", "Beside the dial, top row for the 5-hour limit, bottom row for the week. Time left shows the nearest hour, and the reset day until that day comes.") {
+                    picker("Ring legend", $model.ringLegend, RingLegend.allCases, \.title)
+                }
+                .disabled(model.limitStyle != .ringsNumbers)
                 Divider()
                 setting("Limit labels", "What the 5-hour and weekly bars show beside them. Tap a bar for the exact time.") {
                     picker("Limit labels", $model.limitLabel, LimitLabel.allCases, \.title)
@@ -346,8 +360,8 @@ struct SettingsView: View {
     private var scenesPane: some View {
         VStack(alignment: .leading, spacing: 20) {
             card {
-                setting("Play scenes when idle", "When nothing has happened for a while, a scene plays where the status sits. Any touch or Claude event ends it.") {
-                    Picker("Play scenes when idle", selection: $model.paradeAfter) {
+                setting("Play cutscenes when idle", "When nothing has happened for a while, a short cutscene plays where the status sits. Any touch or Claude event cuts straight back to the status.") {
+                    Picker("Play cutscenes when idle", selection: $model.paradeAfter) {
                         Text("Off").tag(0)
                         Text("After 5 minutes").tag(5)
                         Text("After 10 minutes").tag(10)
@@ -359,8 +373,8 @@ struct SettingsView: View {
                     .labelsHidden().fixedSize()
                 }
                 Divider()
-                setting("Idle scene", "Take turns plays the parade, the duel and the heist in order (and the sleigh ride in winter). The limit boss turns up by itself once per 5-hour window when you pass 80%.") {
-                    picker("Idle scene", $model.idleScene, IdleScene.allCases.filter { $0 != .sleigh || model.config.season.isWinterNow || model.idleScene == .sleigh }, \.title)
+                setting("Idle cutscene", "Take turns plays the parade, the duel and the heist in order (and the sleigh ride in winter). The limit boss turns up by itself once per 5-hour window when you pass 80%.") {
+                    picker("Idle cutscene", $model.idleScene, IdleScene.allCases.filter { $0 != .sleigh || model.config.season.isWinterNow || model.idleScene == .sleigh }, \.title)
                 }
                 .disabled(model.paradeAfter == 0)
                 Divider()
@@ -368,7 +382,7 @@ struct SettingsView: View {
                     picker("Winter theme", $model.season, Season.allCases, \.title)
                 }
             }
-            card("Try a scene", footer: "Plays for 30 seconds. A tap on the bar ends it sooner.") {
+            card("Try a cutscene", footer: "Plays once through. Pick an ending from a cutscene's menu, or tap the bar to skip.") {
                 HStack(spacing: 10) {
                     Text("Play in").foregroundColor(.secondary)
                     Picker("Play in", selection: $model.tryOnBar) {
@@ -376,15 +390,18 @@ struct SettingsView: View {
                         Text("Touch Bar").tag(true)
                     }
                     .pickerStyle(.segmented).labelsHidden().fixedSize()
+                    // Switching where it plays stops the one already playing.
+                    .onChange(of: model.tryOnBar) { _ in model.stopScenes?() }
                     Spacer()
+                    Button("Stop") { model.stopScenes?() }
                 }
                 .padding(.top, 10)
                 HStack(spacing: 10) {
-                    Button("Parade") { model.startScene?(.parade, model.tryOnBar) }
-                    Button("Duel") { model.startScene?(.duel, model.tryOnBar) }
-                    Button("Limit Boss") { model.startScene?(.boss, model.tryOnBar) }
-                    Button("The Heist") { model.startScene?(.heist, model.tryOnBar) }
-                    Button("Sleigh Ride") { model.startScene?(.sleigh, model.tryOnBar) }
+                    Button("Parade") { model.startScene?(.parade, nil, model.tryOnBar) }
+                    sceneMenu("Duel", .duel, DuelView.self)
+                    sceneMenu("Limit Boss", .boss, LimitBossView.self)
+                    sceneMenu("The Heist", .heist, HeistView.self)
+                    Button("Sleigh Ride") { model.startScene?(.sleigh, nil, model.tryOnBar) }
                         .disabled(!model.config.season.isWinterNow)
                         .help(model.config.season.isWinterNow ? "" : "Turn the winter theme on to ride")
                     Spacer()
@@ -392,6 +409,17 @@ struct SettingsView: View {
                 .padding(.vertical, 10)
             }
         }
+    }
+
+    /// A scene button: click plays a random ending; its menu plays any one.
+    private func sceneMenu(_ title: String, _ scene: TouchBarController.Scene, _ type: SceneView.Type) -> some View {
+        Menu {
+            ForEach(Array(type.endings.enumerated()), id: \.offset) { i, name in
+                Button(name) { model.startScene?(scene, i, model.tryOnBar) }
+            }
+        } label: { Text(title) } primaryAction: { model.startScene?(scene, nil, model.tryOnBar) }
+        .menuStyle(.borderedButton).fixedSize()
+        .help("Click for a random ending, or open the menu for one: " + type.endings.joined(separator: ", "))
     }
 
     private var soundsPane: some View {
@@ -410,8 +438,8 @@ struct SettingsView: View {
                 }
             }
             Divider()
-            setting("Scene sounds", "Clashes, hits and the K.O. during scenes, played softly. With Sounds on “When I'm away”, only for scenes you start yourself.") {
-                Toggle("Scene sounds", isOn: $model.sceneSounds).labelsHidden().toggleStyle(.switch)
+            setting("Cutscene sounds", "Clashes, hits and the K.O. during cutscenes, played softly. With Sounds on “When I'm away”, only for cutscenes you start yourself.") {
+                Toggle("Cutscene sounds", isOn: $model.sceneSounds).labelsHidden().toggleStyle(.switch)
                     .disabled(model.sounds == .off)
             }
         }
@@ -523,12 +551,14 @@ private final class NoTouchBarWindow: NSWindow {
 final class SettingsWindowController: NSObject, NSWindowDelegate {
     private var window: NSWindow?
     var onVisibilityChange: ((Bool) -> Void)?
-    var onStartScene: ((TouchBarController.Scene, Bool) -> Void)?
+    var onStartScene: ((TouchBarController.Scene, Int?, Bool) -> Void)?
+    var onStopScenes: (() -> Void)?
 
     func show(config: Config, onChange: @escaping (Config) -> Void, makePreview: @escaping (Config, Bool) -> NSView) {
         if window == nil {
             let model = SettingsModel(config: config, onChange: onChange, makePreview: makePreview)
-            model.startScene = { [weak self] in self?.onStartScene?($0, $1) }
+            model.startScene = { [weak self] in self?.onStartScene?($0, $1, $2) }
+            model.stopScenes = { [weak self] in self?.onStopScenes?() }
             // Resizable, and sized to fit the screen it opens on.
             let visible = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame.size ?? NSSize(width: 1440, height: 900)
             let size = NSSize(width: min(980, visible.width - 40), height: min(700, visible.height - 40))
@@ -539,7 +569,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             w.isReleasedWhenClosed = false
             w.delegate = self
             w.contentView = NSHostingView(rootView: SettingsView(model: model))
-            w.contentMinSize = NSSize(width: 196 + 1 + Layout.width + 56, height: 460)
+            w.contentMinSize = NSSize(width: SettingsView.sidebarWidth + 1 + Layout.width + 56, height: 460)
             w.setContentSize(size)
             if !w.setFrameUsingName("ClawdbarSettings") { w.center() }   // last size and place, else centred
             w.setFrameAutosaveName("ClawdbarSettings")

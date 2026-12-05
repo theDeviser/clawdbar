@@ -1,0 +1,67 @@
+name: Repo stats
+
+# Once a day, record how people find and build on the repo, in the same
+# PostHog project as the website (event "repo_stats"), so the numbers keep a
+# history: GitHub itself only keeps clone and view counts for 14 days.
+#   stars, forks, watchers, open issues, contributors, merged scene PRs and
+#   community scene PRs: public, read with the workflow's own token
+#   clones, unique cloners, views, unique visitors (yesterday): GitHub shows
+#   these to repo admins only, so they need a repository secret TRAFFIC_TOKEN
+#   (a fine-grained token for this repo with "Administration: read"). Without
+#   it they're skipped and the rest is still sent.
+# The PostHog key below is the website's public project key (it can only send
+# events, never read them). Nothing here touches the app.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Collect and send
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRAFFIC_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+          REPO: ${{ github.repository }}
+          POSTHOG_KEY: phc_swMM53NRK6PfhssT3YgCRNGuiVUS4JxDiHkJ4FfYkVyb
+          POSTHOG_HOST: https://us.i.posthog.com
+        run: |
+          set -euo pipefail
+          api() { curl -fsSL -H "Authorization: Bearer $1" -H "Accept: application/vnd.github+json" "https://api.github.com/$2"; }
+          repo=$(api "$GH_TOKEN" "repos/$REPO")
+          contributors=$(api "$GH_TOKEN" "repos/$REPO/contributors?per_page=100&anon=0" | jq 'length')
+          scenes=$(gh pr list -R "$REPO" --label scene --state merged --limit 500 --json number | jq 'length')
+          community=$(gh pr list -R "$REPO" --label scene --label community --state merged --limit 500 --json number | jq 'length')
+          yesterday=$(date -u -d yesterday +%Y-%m-%d)
+          clones=null; cloners=null; views=null; visitors=null
+          if [ -n "${TRAFFIC_TOKEN:-}" ]; then
+            c=$(api "$TRAFFIC_TOKEN" "repos/$REPO/traffic/clones?per=day")
+            v=$(api "$TRAFFIC_TOKEN" "repos/$REPO/traffic/views?per=day")
+            clones=$(jq --arg d "$yesterday" '[.clones[] | select(.timestamp | startswith($d)) | .count] | add // 0' <<<"$c")
+            cloners=$(jq --arg d "$yesterday" '[.clones[] | select(.timestamp | startswith($d)) | .uniques] | add // 0' <<<"$c")
+            views=$(jq --arg d "$yesterday" '[.views[] | select(.timestamp | startswith($d)) | .count] | add // 0' <<<"$v")
+            visitors=$(jq --arg d "$yesterday" '[.views[] | select(.timestamp | startswith($d)) | .uniques] | add // 0' <<<"$v")
+          else
+            echo "::notice::No TRAFFIC_TOKEN secret: clones and views skipped."
+          fi
+          body=$(jq -n --arg key "$POSTHOG_KEY" --arg day "$yesterday" --argjson repo "$repo" \
+            --argjson contributors "$contributors" --argjson scenes "$scenes" --argjson community "$community" \
+            --argjson clones "$clones" --argjson cloners "$cloners" --argjson views "$views" --argjson visitors "$visitors" '{
+              api_key: $key, event: "repo_stats", distinct_id: "github-repo",
+              timestamp: ($day + "T23:59:00Z"),
+              properties: {
+                "$process_person_profile": false, day: $day,
+                stars: $repo.stargazers_count, forks: $repo.forks_count, watchers: $repo.subscribers_count,
+                open_issues: $repo.open_issues_count, contributors: $contributors,
+                scenes_merged: $scenes, community_scenes_merged: $community,
+                clones: $clones, unique_cloners: $cloners, repo_views: $views, repo_visitors: $visitors
+              }}')
+          echo "$body" | jq '.properties'
+          curl -fsS -X POST "$POSTHOG_HOST/i/v0/e/" -H "Content-Type: application/json" -d "$body" >/dev/null

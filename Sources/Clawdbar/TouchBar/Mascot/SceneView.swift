@@ -66,6 +66,19 @@ class SceneView: NSView {
     var rng = SplitMix(seed: 1)
 
     class var length: Int { 450 }          // 30 s at 15 fps
+    /// This showing's length: an ending can run longer than the default.
+    var playLength: Int { Self.length }
+    /// The scene's alternative endings, by name (Settings can play each one).
+    class var endings: [String] { [] }
+    /// Play this ending (an index into `endings`) instead of rolling one.
+    var forcedEnding: Int?
+    /// The ending for this showing: the forced one, or a roll by weight.
+    func pickEnding(weights: [Int]) -> Int {
+        if let f = forcedEnding, f >= 0, f < weights.count { return f }
+        var r = rng.int(weights.reduce(0, +))
+        for (i, w) in weights.enumerated() { if r < w { return i }; r -= w }
+        return 0
+    }
     class var caption: String { "" }
     class var posterTick: Int { 0 }
     /// The roll the website shows (pick one that lands the best ending).
@@ -81,11 +94,11 @@ class SceneView: NSView {
         allowedTouchTypes = [.direct]
         setAccessibilityElement(true)
         setAccessibilityRole(.image)
-        setAccessibilityLabel("\(Self.caption) scene. Tap to end.")
+        setAccessibilityLabel("\(Self.caption) cutscene. Tap to skip.")
         AnimationClock.shared.add(self) { [weak self] in
             guard let self = self, !self.isHidden else { return }
             self.tick += 1
-            let t = self.tick % Self.length
+            let t = self.tick % self.playLength
             if !Palette.reduceMotion, let b = self.beat(at: t) { self.onBeat?(b) }
             if !Palette.reduceMotion, let c = self.sound(at: t) { self.onSound?(c) }
             self.needsDisplay = true
@@ -124,12 +137,13 @@ class SceneView: NSView {
     override func draw(_ dirtyRect: NSRect) {
         NSBezierPath.clip(bounds)
         let still = Palette.reduceMotion
-        let t = still ? Self.posterTick : tick % Self.length
+        let t = still ? Self.posterTick : tick % playLength
         let cam = still ? (shake: 0, dim: CGFloat(0)) : camera(at: t)
         NSGraphicsContext.current?.saveGraphicsState()
         if cam.shake != 0 {
             let tr = NSAffineTransform(); tr.translateX(by: CGFloat(cam.shake) * u, yBy: 0); tr.concat()
         }
+        occupied = []
         drawScene(t: t, stageW: Int(bounds.width / u), still: still)
         NSGraphicsContext.current?.restoreGraphicsState()
         let impact = !still && showsCaption && card(at: t)?.kind == .impact
@@ -165,9 +179,8 @@ class SceneView: NSView {
         let padX = 1.6 * u, padY = 0.5 * u, gapX = 2 * u
         let w = ceil(size.width) + padX * 2, h = min(bounds.height - 1, ceil(size.height) + padY * 2)
         let onLeft = head.x < bounds.width / 2          // speaker on the left: bubble to its right
-        var bx = onLeft ? head.x + gapX : head.x - gapX - w
-        bx = max(1, min(bounds.width - w - 1, bx))
         let by = max(1, min(bounds.height - h - 1, head.y + 1 * u - h / 2 + 2 * u))
+        let bx = bubbleX(width: w, bottom: by, head: head.x, preferRight: onLeft, gap: gapX)
         // Whole points, and the outline drawn just inside the edge, so it is
         // equally thin all round (a stroke on a fractional edge blurs heavier
         // on one side).
@@ -191,6 +204,61 @@ class SceneView: NSView {
         NSColor.white.withAlphaComponent(alpha).setFill()
         tail.fill()   // covers the outline where the tail joins
         s.draw(with: rect.insetBy(dx: padX, dy: padY).offsetBy(dx: 0, dy: -0.2 * u), options: [.usesLineFragmentOrigin])
+    }
+
+    /// Where a bubble of width `w` goes: beside the speaker (the character
+    /// nearest the head), on the preferred side if it fits there without
+    /// covering anyone, else the other side, sliding past characters in the
+    /// way. If nothing is free, the old spot beside the head.
+    private func bubbleX(width w: CGFloat, bottom: CGFloat, head: CGFloat, preferRight: Bool, gap: CGFloat) -> CGFloat {
+        let lo: CGFloat = 1, hi = bounds.width - 1
+        let fallback = max(lo, min(hi - w, preferRight ? head + gap : head - gap - w))
+        // Characters as tall as the bubble's bottom, merged into blocks (a
+        // one-line bubble may float over someone lying down).
+        var spans: [ClosedRange<CGFloat>] = []
+        let tall = occupied.filter { $0.top > bottom + 0.5 }.map(\.x)
+        for r in tall.sorted(by: { $0.lowerBound < $1.lowerBound }) where r.upperBound > lo && r.lowerBound < hi {
+            if let last = spans.last, r.lowerBound <= last.upperBound + 0.5 { spans[spans.count - 1] = last.lowerBound...max(last.upperBound, r.upperBound) }
+            else { spans.append(r) }
+        }
+        guard !spans.isEmpty else { return fallback }
+        let speaker = spans.min { a, b in
+            func d(_ r: ClosedRange<CGFloat>) -> CGFloat { r.contains(head) ? 0 : min(abs(r.lowerBound - head), abs(r.upperBound - head)) }
+            return d(a) < d(b)
+        }!
+        func free(_ x: CGFloat) -> Bool {
+            x >= lo && x + w <= hi && spans.allSatisfy { $0.upperBound <= x || $0.lowerBound >= x + w }
+        }
+        func slide(right: Bool) -> CGFloat? {
+            var x = right ? max(speaker.upperBound, head) + gap : min(speaker.lowerBound, head) - gap - w
+            for _ in 0..<spans.count + 1 {
+                if free(x) { return x }
+                guard x >= lo, x + w <= hi,
+                      let block = spans.first(where: { $0.upperBound > x && $0.lowerBound < x + w }) else { return nil }
+                x = right ? block.upperBound + gap : block.lowerBound - gap - w
+            }
+            return nil
+        }
+        // Both sides free? The nearer one to the speaker's head (the preferred
+        // side wins unless the other is clearly closer).
+        func reach(_ x: CGFloat) -> CGFloat { x >= head ? x - head : head - (x + w) }
+        switch (slide(right: preferRight), slide(right: !preferRight)) {
+        case let (a?, b?): return reach(b) + 4 * u < reach(a) ? b : a
+        case let (a?, nil): return a
+        case let (nil, b?): return b
+        default: break
+        }
+        // No clear gap: the spot that covers the least of anyone (a short
+        // sprite, like someone lying down, counts less than a standing one),
+        // nearest the speaker on ties.
+        let tops = occupied.filter { $0.top > bottom + 0.5 }
+        var spots = [lo, hi - w, fallback]
+        for r in tops { spots += [r.x.lowerBound - gap - w, r.x.upperBound + gap, r.x.lowerBound - w, r.x.upperBound] }
+        func cost(_ x: CGFloat) -> CGFloat {
+            tops.reduce(0) { $0 + max(0, min(x + w, $1.x.upperBound) - max(x, $1.x.lowerBound)) * ($1.top - bottom) }
+                + abs(x + w / 2 - head) * 0.01
+        }
+        return spots.map { max(lo, min(hi - w, $0)) }.min { cost($0) < cost($1) } ?? fallback
     }
 
     /// A comic narration box, top-left: amber with dark text.
@@ -221,6 +289,14 @@ class SceneView: NSView {
         NSGraphicsContext.current?.restoreGraphicsState()
     }
 
+    /// Small text placed in sprite pixels (x, y = its left and baseline area),
+    /// for floating numbers, signs and readouts inside a scene.
+    func label(_ text: String, x: CGFloat, y: CGFloat, color: NSColor, size: CGFloat = 2.6, weight: NSFont.Weight = .heavy) {
+        let s = NSAttributedString(string: text, attributes: [
+            .font: NSFont.monospacedDigitSystemFont(ofSize: size * u, weight: weight), .foregroundColor: color])
+        s.draw(at: NSPoint(x: x * u, y: y * u))
+    }
+
     // MARK: Pixels (y counts up from the bottom row, 0…11)
 
     func px(_ x: Int, _ y: Int, _ color: NSColor) {
@@ -229,7 +305,22 @@ class SceneView: NSView {
     }
 
     /// Rows top to bottom, '.' empty; `y` is the bottom row's height.
+    /// Where characters stand this frame, as x ranges in points: speech
+    /// bubbles slide into the free space beside the speaker instead of
+    /// covering anyone. Every `blit` counts, unless drawn as scenery.
+    private(set) var occupied: [(x: ClosedRange<CGFloat>, top: CGFloat)] = []
+    /// Set false while drawing scenery (trees, props) that bubbles may cover.
+    var recordsActors = true
+    /// Mark sprite columns x0...x1, up to row `top`, as taken by a character
+    /// drawn without `blit`.
+    func occupy(_ x0: Int, _ x1: Int, top: Int = 12) {
+        guard recordsActors, x1 >= x0 else { return }
+        occupied.append((CGFloat(x0) * u...CGFloat(x1 + 1) * u, CGFloat(top) * u))
+    }
+
     func blit(_ rows: [String], x: Int, y: Int, _ colors: [Character: NSColor]) {
+        let cols = rows.flatMap { $0.enumerated().filter { $0.element != "." }.map(\.offset) }
+        if let lo = cols.min(), let hi = cols.max() { occupy(x + lo, x + hi, top: y + rows.count) }
         let top = y + rows.count - 1
         for (r, row) in rows.enumerated() {
             for (c, ch) in row.enumerated() where ch != "." {

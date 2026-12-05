@@ -130,7 +130,20 @@ enum LimitStyle: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .bars: return "Bars"
         case .rings: return "Rings"
-        case .ringsNumbers: return "Rings + numbers"
+        case .ringsNumbers: return "Rings + legend"
+        }
+    }
+}
+
+/// What the rings' legend says (outer ring's row first, then the inner one).
+enum RingLegend: String, CaseIterable, Codable, Identifiable {
+    case nearest, clock, percent
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .nearest: return "Time left (3h · Sat)"
+        case .clock: return "Reset time (14:05 · Sat 09:00)"
+        case .percent: return "Time left + percent (3h 42% · Sat 12%)"
         }
     }
 }
@@ -217,6 +230,7 @@ struct Config: Codable, Equatable {
     /// Sound effects in scenes (still follows Sounds: never when that's Off).
     var sceneSounds = true
     var limitStyle: LimitStyle = .bars
+    var ringLegend: RingLegend = .nearest
     /// Opt-in: token totals Claude Code records per project (numbers only).
     var tokenCounts: Bool
     /// Names you gave your mascots, keyed by mascot id ("clawd", "custom:tempo").
@@ -286,6 +300,7 @@ struct Config: Codable, Equatable {
         idleScene = (try? c.decodeIfPresent(IdleScene.self, forKey: .idleScene)) ?? .turns
         sceneSounds = (try? c.decodeIfPresent(Bool.self, forKey: .sceneSounds)) ?? true
         limitStyle = (try? c.decodeIfPresent(LimitStyle.self, forKey: .limitStyle)) ?? .bars
+        ringLegend = (try? c.decodeIfPresent(RingLegend.self, forKey: .ringLegend)) ?? .nearest
         tokenCounts = try c.decodeIfPresent(Bool.self, forKey: .tokenCounts) ?? false
         mascotNames = (try? c.decodeIfPresent([String: String].self, forKey: .mascotNames)) ?? [:]
     }

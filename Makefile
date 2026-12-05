@@ -6,7 +6,8 @@
 #   make lint       shellcheck the scripts (if installed)
 #   make privacy    build, then prove no network/transcript/credential access
 #   make icon       regenerate Resources/AppIcon.icns
-#   make scene-preview SCENE=duel [SEED=3]   render a scene to PNG + GIF, no Touch Bar needed
+#   make scene-preview SCENE=duel [SEED=3] [ENDING="Clawd Max"] [WIDTH=450] [TICKS=90,380]   render a scene to PNG + GIF, no Touch Bar needed
+#   make scene-videos [SCENE=duel] [ENDING="Clawd Max"] [SCALE=4]   every scene and ending (or one) as MP4 with sound in scene-videos/
 #   make scene-post ISSUE=42 SCENE=duel [SEED=3] [DRY_RUN=1]   post that preview into the pitch issue
 
 APP      := Clawdbar
@@ -25,7 +26,7 @@ TARGET   := macos12.0
 # macOS asks once, fresh, after each update.
 SIGN_IDENTITY ?= $(or $(shell security find-identity -v -p codesigning 2>/dev/null | grep -m1 -oE '"(Developer ID Application|Apple Development): [^"]+"' | tr -d '"'),-)
 
-.PHONY: all build bundle install uninstall release lint privacy icon mascots site scene-preview scene-post clean
+.PHONY: all build bundle install uninstall release lint privacy icon mascots site scene-preview scene-videos scene-post clean
 
 all: bundle
 
@@ -85,7 +86,8 @@ icon:
 	iconutil -c icns $(BUILD)/AppIcon.iconset -o Resources/AppIcon.icns
 
 # The website. Source: docs/page.html. Generated (git-ignored, built by the
-# Pages workflow): docs/index.html, docs/mascots.html, docs/scenes.html, docs/sprites.js (frames exported from the
+# Pages workflow): docs/index.html, docs/mascots.html, docs/cutscenes.html (and docs/scenes.html,
+# a redirect to it), docs/contribute.html, docs/changelog.html, docs/sprites.js (frames exported from the
 # app's own drawing code), docs/sounds/, docs/icon.png.
 site:
 	mkdir -p $(BUILD) docs/sounds
@@ -94,11 +96,14 @@ site:
 	cp Resources/Sounds/*.wav docs/sounds/
 	iconutil -c iconset Resources/AppIcon.icns -o $(BUILD)/site-icon.iconset
 	cp $(BUILD)/site-icon.iconset/icon_128x128@2x.png docs/icon.png
-	{ printf '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<link rel="icon" href="icon.png">\n</head>\n<body>\n'; cat docs/page.html; printf '\n</body>\n</html>\n'; } > docs/index.html
-	{ printf '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<link rel="icon" href="icon.png">\n</head>\n<body>\n'; cat docs/mascots-page.html; printf '\n</body>\n</html>\n'; } > docs/mascots.html
-	{ printf '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<link rel="icon" href="icon.png">\n</head>\n<body>\n'; cat docs/scenes-page.html; printf '\n</body>\n</html>\n'; } > docs/scenes.html
+	python3 scripts/wrap-page.py docs/page.html > docs/index.html
+	python3 scripts/wrap-page.py docs/mascots-page.html > docs/mascots.html
+	python3 scripts/wrap-page.py docs/cutscenes-page.html > docs/cutscenes.html
+	python3 scripts/wrap-page.py docs/contribute-page.html > docs/contribute.html
 	python3 scripts/make-changelog.py CHANGELOG.md docs/changelog-page.html > $(BUILD)/changelog-body.html
-	{ printf '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<link rel="icon" href="icon.png">\n</head>\n<body>\n'; cat $(BUILD)/changelog-body.html; printf '\n</body>\n</html>\n'; } > docs/changelog.html
+	python3 scripts/wrap-page.py $(BUILD)/changelog-body.html > docs/changelog.html
+	# The page's old address (before scenes were called cutscenes) forwards to the new one.
+	printf '%s\n' '<!doctype html>' '<html lang="en"><head><meta charset="utf-8"><title>Clawdbar Cutscenes</title>' '<meta name="robots" content="noindex">' '<link rel="canonical" href="https://thedeviser.github.io/clawdbar/cutscenes.html">' '<meta http-equiv="refresh" content="0; url=cutscenes.html">' '<script>location.replace("cutscenes.html" + location.hash)</script></head>' '<body><p>Scenes are now <a href="cutscenes.html">Cutscenes</a>.</p></body></html>' > docs/scenes.html
 	@echo "Site ready: open docs/index.html"
 
 # A scene without a Touch Bar: key frames (PNG) and the whole 30 s (GIF) in
@@ -107,8 +112,16 @@ scene-preview:
 	@test -n "$(SCENE)" || { echo "usage: make scene-preview SCENE=<id> [SEED=n]"; exit 2; }
 	mkdir -p $(BUILD)/scene-preview
 	swiftc -parse-as-library -swift-version 5 scripts/preview-scene.swift $(filter-out Sources/Clawdbar/App/main.swift,$(SOURCES)) -o $(BUILD)/preview-scene
-	$(BUILD)/preview-scene $(SCENE) $(BUILD)/scene-preview $(SEED)
+	ENDING="$(ENDING)" WIDTH="$(WIDTH)" TICKS="$(TICKS)" $(BUILD)/preview-scene $(SCENE) $(BUILD)/scene-preview $(SEED)
 	@[ -n "$$CI" ] || open $(BUILD)/scene-preview/$(SCENE).gif
+
+# Every scene in every ending (or just SCENE=<id>, and ENDING="<name>") as an MP4 with its sound
+# effects, stage only (440 x 30 pt at SCALE x, default 4): scene-videos/<id>-<ending>.mp4.
+SCALE ?= 4
+scene-videos:
+	mkdir -p $(BUILD) scene-videos
+	swiftc -parse-as-library -swift-version 5 scripts/record-scenes.swift $(filter-out Sources/Clawdbar/App/main.swift,$(SOURCES)) -o $(BUILD)/record-scenes
+	$(BUILD)/record-scenes scene-videos Resources/Sounds "$(SCENE)" $(SCALE) "$(ENDING)"
 
 # Renders a scene and posts the GIF into its pitch issue (via the
 # scene-previews branch; see the script). DRY_RUN=1 prints instead of posting.

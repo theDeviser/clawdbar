@@ -39,7 +39,7 @@ changing it.
 | TruffleHog | No secrets committed anywhere in history |
 | ShellCheck | The installer, uninstaller and relay scripts are sound |
 | Pinned actions + Dependabot | CI steps can't change under us. Updates arrive as reviewable PRs |
-| Build provenance (releases) | `gh attestation verify Clawdbar-0.2.1.zip --repo theDeviser/clawdbar` proves the zip was built by this repo's release workflow from the tagged commit |
+| Build provenance (releases) | `gh attestation verify Clawdbar-1.0.0.zip --repo theDeviser/clawdbar` proves the zip was built by this repo's release workflow from the tagged commit |
 
 ## Hardening checklist for contributors
 

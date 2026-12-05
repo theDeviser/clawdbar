@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://thedeviser.github.io/clawdbar/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://thedeviser.github.io/clawdbar/scenes.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://thedeviser.github.io/clawdbar/mascots.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://thedeviser.github.io/clawdbar/changelog.html</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://thedeviser.github.io/clawdbar/llms.txt</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url><loc>https://thedeviser.github.io/clawdbar/</loc><lastmod>2026-12-05</lastmod><changefreq>weekly</changefreq><priority>1.0</priority><image:image><image:loc>https://thedeviser.github.io/clawdbar/assets/og.png</image:loc></image:image></url>
+  <url><loc>https://thedeviser.github.io/clawdbar/cutscenes.html</loc><lastmod>2026-12-05</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://thedeviser.github.io/clawdbar/mascots.html</loc><lastmod>2026-12-05</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://thedeviser.github.io/clawdbar/contribute.html</loc><lastmod>2026-12-05</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://thedeviser.github.io/clawdbar/changelog.html</loc><lastmod>2026-12-05</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://thedeviser.github.io/clawdbar/llms.txt</loc><lastmod>2026-12-05</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
 </urlset>

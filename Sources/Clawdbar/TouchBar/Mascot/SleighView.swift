@@ -11,6 +11,8 @@ import AppKit
 ///   16–18 s  …and tosses it onto the path, where it stays, sparkling
 ///   18–24 s  off again, faster; the lead reindeer's nose glints now and then
 ///   24–30 s  the team lifts off in an arc over the tree, leaving sparkles
+/// Snowy pines fill whatever width the stage has, and a snowman by the path
+/// waves back when Clawd waves. Sleigh bells as they arrive and leave.
 /// Late at night Clawd looks drowsy. Reduce motion: the team stands
 /// mid-stage, Clawd facing you and waving, the present on the path.
 final class SleighView: SceneView {
@@ -33,7 +35,7 @@ final class SleighView: SceneView {
     private static let colors: [Character: NSColor] = [
         "B": deerBody, "A": antler, "T": antler, "N": nose, "K": Palette.ink,
         "R": Palette.santaRed, "G": Palette.amber, "W": .white, "C": clawd,
-        "P": Palette.green, "Y": Palette.amber, "S": Palette.amber, "E": pine, "U": trunk,
+        "P": Palette.green, "Y": Palette.amber, "S": Palette.amber, "E": pine, "U": trunk, "L": Palette.beanieBlue,
     ]
 
     /// Reindeer facing right, 10 × 7: body and head, then two rows of legs.
@@ -76,6 +78,22 @@ final class SleighView: SceneView {
 
     private static let present = ["PYP", "PYP"]
 
+    /// A small snowy pine for the background, 5 × 7.
+    private static let smallPine = ["..W..", ".WEW.", ".EEE.", "WEEEW", "EEEEE", ".EEE.", "..U.."]
+
+    /// Snowman, 7 × 8: blue hat, coal eyes, carrot nose, red scarf, twig arms.
+    /// Waving, his right arm goes up.
+    private static func snowman(wave: Bool) -> [String] {
+        [wave ? "..LLL.U" : "..LLL..",
+         wave ? ".LLLLLU" : ".LLLLL.",
+         ".WKWKW.",
+         ".WWYWW.",
+         ".RRRRR.",
+         wave ? "UWWKWW." : "UWWKWWU",
+         ".WWKWW.",
+         ".WWWWW."]
+    }
+
     /// Christmas tree, 7 × 11, star on top; "O" marks the baubles.
     private static let tree = [
         "...S...",
@@ -93,6 +111,14 @@ final class SleighView: SceneView {
 
     // MARK: Script
 
+    override func sound(at t: Int) -> Sounds.Cue? {
+        switch t {
+        case 40, 280: return .bells       // arriving, and off again
+        case 239: return .sparkle         // the present lands
+        default: return nil
+        }
+    }
+
     override func drawScene(t: Int, stageW: Int, still: Bool) {
         let teamW = 60
         let treeX = stageW - 8
@@ -106,6 +132,22 @@ final class SleighView: SceneView {
         for d in stride(from: 7, to: treeX - 3, by: 23) {
             for i in 0..<3 { px(d + i, 1, NSColor.white.withAlphaComponent(0.45)) }
         }
+
+        // Background pines wherever the team won't stop, and the snowman
+        // just left of where the present lands.
+        let snowX = max(1, centre - 16)
+        var pineColors = Self.colors
+        pineColors["E"] = Self.pine.withAlphaComponent(0.55)
+        pineColors["W"] = NSColor.white.withAlphaComponent(0.7)
+        let spots = stride(from: 2, to: treeX - 8, by: 14)
+            .filter { !($0 + 5 > snowX - 1 && $0 < snowX + 8) && !($0 + 5 > centre - 6 && $0 < centre + teamW + 2) }
+        // Leave the inner side of each group open (the one nearest the
+        // action), keeping at least one pine a side.
+        var left = spots.filter { $0 < centre }, right = spots.filter { $0 >= centre }
+        if left.count > 1 { left.removeLast() }
+        if right.count > 1 { right.removeFirst() }
+        for p in left + right { blit(Self.smallPine, x: p, y: 1, pineColors) }
+        blit(Self.snowman(wave: !still && t >= 170 && t < 210 && (t / 4) % 2 == 1), x: snowX, y: 1, Self.colors)
 
         // The tree, its baubles taking turns to light up.
         var ornament = 0

@@ -9,28 +9,42 @@ import AppKit
 ///   0–2 s     caption ("Duel", or "Rematch · Blue 3 – Red 2")
 ///   2–3.6 s   the referee, to an empty stage: "Clean fight. No force-push."
 ///   3.6–5.5 s they walk in and stop at either end of the stage
-///   5.5–7 s   close-up on the eyes: hood and narrowed eyes, visor and glint
+///   5.5–7 s   close-up on the eyes: hood and narrowed eyes, visor and glint,
+///             split by a lightning seam and a "VS" with its own sting
 ///   7–10 s    the taunt and the reply, each in its own bubble
 ///   10–11.7 s they close in, blades switching on as they walk
 ///   11.7–16.5 s two exchanges: lunge, clash with sparks, step back
 ///   16.5–19 s blades lock in the middle, fizzing; the camera shakes
-///   19–30 s   one of four endings, rolled per showing: a draw (blades off,
+///   19–30 s   one of five endings, rolled per showing: a draw (blades off,
 ///             a bow, a heart), a K.O. either way (a freeze-frame, "K.O.",
 ///             the winner's line, the loser gets up, a bow), or the rare
-///             Golden mode: blue is knocked down, rises glowing gold with
-///             spiky hair, "This is the power of the Clawd.", and wins.
-/// Sounds (when on): ignite, clashes, the hit, the K.O. bell, the power-up.
+///             Clawd Max (54 s in all): blue is knocked down, red walks
+///             off, blue shakes and can't get up, then the monologue; tokens
+///             start floating up around him, he slams a usage-reset button
+///             (the real 5-hour bar pulses), the counter hits a billion, he
+///             rises gold as CLAWD MAX, chants "CON… TEXT… CAN… NON!" and
+///             a beam throws red off the stage. Clawd Max: Special edition is
+///             the same fight with two licensed voice clips: red's "Nani?!"
+///             as the tokens start rising around blue, and "Omae wa mou
+///             shindeiru" over the charge, ending as the beam fires
+///             (Resources/Sounds/CREDITS.md).
+/// Sounds (when on): the VS sting, ignite, clashes, the hit, the K.O. bell, and for Clawd
+/// Max the counter blips, the button, the power-up, the charge and the beam.
 /// Reduce motion: the blades crossed mid-stage with a spark.
 final class DuelView: SceneView {
     override class var caption: String { "Duel" }
     override class var posterTick: Int { 262 }
     override class var showcaseSeed: UInt64 { 6 }
 
-    enum Ending { case draw, blueKO, redKO, golden }
+    enum Ending: Int { case draw, blueKO, redKO, golden, special }
+    override class var endings: [String] { ["Draw", "Blue K.O.", "Red K.O.", "Clawd Max", "Clawd Max: Special edition"] }
     private(set) var ending = Ending.draw
+    /// Clawd Max, in either cut (the special edition only changes the voices).
+    private var isMax: Bool { ending == .golden || ending == .special }
+    override var playLength: Int { isMax ? 850 : Self.length }
     /// Who won this showing (nil for a draw), for the running score.
     var winner: Int? {   // 0 blue, 1 red
-        switch ending { case .draw: return nil; case .blueKO, .golden: return 0; case .redKO: return 1 }
+        switch ending { case .draw: return nil; case .blueKO, .golden, .special: return 0; case .redKO: return 1 }
     }
 
     override var liveCaption: String {
@@ -71,15 +85,27 @@ final class DuelView: SceneView {
 
     /// Where everyone stands: the stand-off at either end, and home (blades' reach).
     private var stageW = 96
+    private var rising = false     // Clawd Max: blue halfway up, struggling
+    private var hop = 0            // Clawd Max: the victory dance's bounce
+    private var flipB = false      // …and its turn to face the other way
     private var standB: Int { 2 }
     private var standR: Int { stageW - 17 }
     private var homeB: Int { stageW / 2 - 21 }
     private var homeR: Int { stageW / 2 + 6 }
+    /// Where blue lands and powers up in Clawd Max (thrown back from home).
+    private var maxB: Int { max(2, homeB - 12) }
+
+    /// Clawd Max: the token numbers that float up around blue, as
+    /// (spawn tick, text). A slow start, then faster and bigger.
+    private static let tokenPops: [(Int, String)] = {
+        let early = ["+1M", "+3M", "+8M", "+21M", "+55M"].enumerated().map { (440 + $0.offset * 12, $0.element) }
+        let late = ["+233M", "+987M", "+4B", "+13B", "+34B", "+89B"].enumerated().map { (512 + $0.offset * 9, $0.element) }
+        return early + late
+    }()
 
     override func reset() {
         stageW = max(60, Int(bounds.width / u))
-        let r = rng.int(100)
-        ending = r < 30 ? .draw : (r < 55 ? .blueKO : (r < 80 ? .redKO : .golden))
+        ending = Ending(rawValue: pickEnding(weights: [30, 25, 25, 10, 10])) ?? .draw
         let ref = context.rematch && context.blueWins + context.redWins > 0
             ? "Rematch. It's \(context.blueWins)–\(context.redWins)."
             : Self.refLines[rng.int(Self.refLines.count)]
@@ -87,6 +113,7 @@ final class DuelView: SceneView {
         let blueHead = (x: standB + 12, y: 8), redHead = (x: standR + 2, y: 8)
         cards = [
             (30, 53, .say(ref, x: 0, y: 6)),                                       // the referee, off-stage left
+            (86, 106, .impact("VS", Self.gold)),                                   // the breaker between the eyes
             (108, 131, .say(pair.red, x: redHead.x, y: redHead.y, Self.redBlade)),
             (132, 155, .say(pair.blue, x: blueHead.x, y: blueHead.y, Self.blueBlade)),
         ]
@@ -99,10 +126,39 @@ final class DuelView: SceneView {
             cards.append((346, 375, blue
                 ? .say(Self.blueWins[rng.int(2)], x: homeB + 16, y: 8, Self.blueBlade)
                 : .say(Self.redWins[rng.int(2)], x: homeR - 2, y: 8, Self.redBlade)))
-        case .golden:
-            cards.append((316, 339, .say("Stay down.", x: homeR - 6, y: 8, Self.redBlade)))
-            cards.append((372, 397, .say("This is the power of the Clawd.", x: homeB + 4, y: 9, Self.gold)))
-            cards.append((416, 449, .impact("K.O.", at: 0.8)))
+        case .golden, .special:
+            let down = (x: maxB + 8, y: 4), up = (x: maxB + 12, y: 8), red = (x: standR + 2, y: 8)
+            cards += [
+                (316, 339, .say("Stay down.", x: homeR - 6, y: 8, Self.redBlade)),
+                (352, 378, .impact("NOT. DONE. YET.", Self.gold, at: 0.6)),   // red's back is turned
+            ]
+            cards += [
+                (384, 410, .say("My limits can't end like this.", x: down.x, y: down.y, Self.blueBlade)),
+                (414, 440, .say("Every dev waiting on a reset is counting on me.", x: down.x, y: down.y, Self.blueBlade)),
+                ending == .special
+                    ? (444, 470, .say("NANI?!", x: red.x, y: red.y, Self.redBlade))   // the tokens start rising
+                    : (446, 474, .say("What's happening? He should be out of tokens!", x: red.x, y: red.y, Self.redBlade)),
+            ]
+            cards += [
+                (530, 556, .say("His tokens… they're still rising!", x: red.x, y: red.y, Self.redBlade)),
+                (562, 586, .impact("100,000,000,000 TOKENS", Self.gold, at: 0.68)),
+                (588, 612, .say("A HUNDRED BILLION?!", x: red.x, y: red.y, Self.redBlade)),
+                (616, 646, .impact("CLAWD MAX", Self.gold, at: 0.62)),
+            ]
+            // The charge: the classic cut chants the beam's name; the special
+            // edition's voice clip (656–699) ends just as the beam fires.
+            cards += ending == .special ? [
+                (656, 700, .say("You're already out of context.", x: up.x, y: up.y + 2, Self.gold)),
+            ] : [
+                (652, 663, .say("CON…", x: up.x, y: up.y + 2, Self.gold)),
+                (664, 675, .say("TEXT…", x: up.x, y: up.y + 2, Self.gold)),
+                (676, 687, .say("CAN…", x: up.x, y: up.y + 2, Self.gold)),
+                (688, 700, .say("NON!", x: up.x, y: up.y + 2, Self.gold)),
+            ]
+            cards += [
+                (736, 762, .impact("DEPRECATED.", at: 0.75)),   // red's own threat, returned
+                (768, 800, .say("Context cleared.", x: maxB + 12, y: 8, Self.blueBlade)),
+            ]
         }
     }
 
@@ -115,25 +171,41 @@ final class DuelView: SceneView {
         case 300 where ending == .draw: return .impact                // the blade knocked up
         case 316 where ending == .blueKO || ending == .redKO: return .cheer
         case 345 where ending == .draw: return .cheer
-        case 340 where ending == .golden: return .gasp
-        case 404 where ending == .golden: return .impact
-        case 416 where ending == .golden: return .cheer
+        case 352 where isMax: return .gasp                          // not done yet
+        case 380 where isMax: return .gasp                          // he tries to rise
+        case 444 where ending == .special: return .gasp            // NANI?!
+        case 482 where isMax: return .pulseLimit                    // the reset: the real 5-hour bar lights up
+        case 562 where isMax: return .gasp                          // a billion
+        case 616 where isMax: return .impact                        // CLAWD MAX
+        case 700 where isMax: return .impact                        // the beam
+        case 736 where isMax: return .cheer
         default: return nil
         }
     }
 
     override func sound(at t: Int) -> Sounds.Cue? {
         switch t {
-        case 54, 82: return .whoosh
+        case 54: return .whoosh
+        case 82: return .versus                                   // the close-up and its VS
         case 156: return .ignite
         case 184, 220, 248: return .clash
         case 296 where ending != .draw: return .hit
         case 300 where ending == .draw: return .clash
         case 316 where ending == .blueKO || ending == .redKO: return .ko
-        case 340 where ending == .golden: return .powerup
-        case 398 where ending == .golden: return .whoosh
-        case 404 where ending == .golden: return .hit
-        case 416 where ending == .golden: return .ko
+        case 344 where isMax: return .heartbeat                     // a pulse while red walks away
+        case 352 where isMax: return .gong                          // NOT. DONE. YET.
+        case 444 where ending == .special: return .nani           // the tokens start rising
+        case 650 where ending == .special: return nil              // the voice is the charge
+        case 656 where ending == .special: return .omae           // 2.9 s: it ends as the beam fires
+        case 482 where isMax: return .click
+        case 500 where isMax, 616 where isMax: return .powerup
+        case 650 where isMax: return .charge
+        case 700 where isMax: return .beam
+        case 712 where isMax: return .hit
+        case 736 where isMax: return .ko
+        case 768 where isMax: return .sparkle
+        case 800 where isMax: return .bells                         // the victory dance
+        case _ where isMax && Self.tokenPops.contains { $0.0 == t }: return .blip
         case 345 where ending == .draw: return .sparkle
         default: return nil
         }
@@ -143,9 +215,14 @@ final class DuelView: SceneView {
         var shake = 0
         if (248..<284).contains(t), (t / 2) % 2 == 0 { shake = 1 }                       // the lock
         if ending != .draw, (296..<304).contains(t) { shake = (t / 2) % 2 == 0 ? 2 : -2 }  // the blow
-        if ending == .golden, (344..<372).contains(t), (t / 2) % 2 == 0 { shake = 1 }    // powering up
-        if ending == .golden, (404..<410).contains(t) { shake = (t / 2) % 2 == 0 ? 2 : -2 }
-        return (shake, 0)
+        var dim: CGFloat = 0
+        if isMax {
+            if (344..<380).contains(t) { dim = 0.35 }                                    // the world holds its breath
+            if (616..<646).contains(t), (t / 2) % 2 == 0 { shake = 1 }                    // the transformation
+            if (650..<700).contains(t), (t / 3) % 2 == 0 { shake = 1 }                    // charging
+            if (700..<726).contains(t) { shake = (t / 2) % 2 == 0 ? 2 : -2; dim = 0.2 }   // the beam
+        }
+        return (shake, dim)
     }
 
     // MARK: Art
@@ -247,6 +324,13 @@ final class DuelView: SceneView {
             for dx in 0..<(3 + push) { px(ex + dx, 5, flare ? .white : Self.glint) }
         }
         if flare { px(be[1] + 12, 9, .white) }   // a sparkle off the visor
+        // The breaker: a jagged lightning seam between the two halves (the
+        // "VS" card sits on it).
+        for y in 0..<12 {
+            let dx = [0, 1, 1, 0, -1, -1][y % 6]
+            px(mid - 1 + dx, y, .white)
+            px(mid + dx, y, Self.gold)
+        }
     }
 
     // MARK: Script
@@ -264,6 +348,7 @@ final class DuelView: SceneView {
         var faceR = -1                                   // the red side faces left until the end
         var shut = false, sparks = false, heart: Int? = nil
         var bDown = false, rDown = false, gold = false, aura = false
+        rising = false; hop = 0; flipB = false
 
         switch t {
         case ..<30:
@@ -297,7 +382,9 @@ final class DuelView: SceneView {
         default:
             switch ending {
             case .draw: drawEnding(t, &bx, &rx, &bPose, &rPose, &len, &walk, &bDy, &rDy, &faceR, &shut, &sparks, &heart)
-            case .blueKO, .redKO, .golden:
+            case .golden where t >= 340, .special where t >= 340:
+                maxEnding(t, stageW, still, &bx, &rx, &bPose, &rPose, &len, &walk, &shut, &bDown, &rDown, &gold, &aura)
+            case .blueKO, .redKO, .golden, .special:
                 koEnding(t, stageW, &bx, &rx, &bPose, &rPose, &len, &walk, &shut, &heart, &bDown, &rDown, &gold, &aura, &sparks)
             }
         }
@@ -313,8 +400,13 @@ final class DuelView: SceneView {
 
         // Bodies (the red side is mirrored to face left until they leave together).
         if bDown { blit(Self.lying(cloaked: true), x: bx, y: 1, Self.colors) }
+        else if rising { blit(Self.dressed(Self.body(walk: 0, eyesShut: true), cloaked: true), x: bx, y: -2, Self.colors) }
         else if gold { blit(Self.golden(walk: walk), x: bx, y: 1 + bDy, Self.colors) }
-        else { blit(Self.dressed(Self.body(walk: walk, eyesShut: shut), cloaked: true), x: bx, y: 1 + bDy, Self.colors) }
+        else {
+            var b = Self.dressed(Self.body(walk: walk, eyesShut: shut), cloaked: true)
+            if flipB { b = Self.mirrored(b) }
+            blit(b, x: bx, y: 1 + bDy + hop, Self.colors)
+        }
         if rDown {
             blit(Self.mirrored(Self.lying(cloaked: false)), x: rx + 2, y: 1, Self.colors)
         } else {
@@ -325,7 +417,7 @@ final class DuelView: SceneView {
 
         // Blades: blue in the right hand, red in its left (facing us, the front one).
         if (t >= 156 && len > 0) || t >= 176 || still {
-            if !bDown { blade(bPose, hx: bx + 14, dir: 1, length: len, color: gold ? Self.gold : Self.blueBlade) }
+            if !bDown && !rising { blade(bPose, hx: bx + 14, dir: 1, length: len, color: gold ? Self.gold : Self.blueBlade) }
             if !rDown { blade(rPose, hx: faceR < 0 ? rx : rx + 14, dir: faceR, length: len, color: Self.redBlade) }
         }
         if sparks {
@@ -333,6 +425,7 @@ final class DuelView: SceneView {
             let pts = still ? [(0, 9), (1, 10), (-1, 8)] : [(0, 8 + t % 3), (1 - t % 3, 9), (-1, 10 - t % 2)]
             for (dx, dy) in pts { px(cx + dx, dy, t % 2 == 0 ? .white : Palette.amber) }
         }
+        if isMax, t >= 340, !still { maxEffects(t, bx: bx, rx: rx, stageW: stageW) }
         if let h = heart, !still {
             let y = 9 + min(1, h / 18)
             for (dx, dy) in [(-1, 1), (1, 1), (-1, 0), (0, 0), (1, 0), (0, -1)] {
@@ -373,12 +466,12 @@ final class DuelView: SceneView {
             if blueStrikes { bx -= (f - 284) / 4 } else { rx += (f - 284) / 4 }
             if blueStrikes { bPose = .diagonal } else { rPose = .diagonal }
             return
-        } else if ending != .golden || f < 340 {
+        } else if !isMax || f < 340 {
             let fly = min(8, (f - 296))                      // the loser is thrown back…
             if blueStrikes { bx += 4; bPose = .forward; rx += fly; rDown = f >= 300 }
             else { rx -= 4; rPose = .forward; bx -= fly; bDown = f >= 300 }
             sparks = f < 300
-            if ending != .golden, f >= 390 {                 // …gets up, and they make peace
+            if !isMax, f >= 390 {                 // …gets up, and they make peace
                 if blueStrikes { rDown = false } else { bDown = false }
                 len = max(0, 5 - (f - 390) / 2)
                 if len == 0 { bPose = .off; rPose = .off }
@@ -386,15 +479,91 @@ final class DuelView: SceneView {
             }
             return
         }
-        // Golden mode: blue rises at 344 and powers up, then one dash.
-        rx -= 4; bx -= 8; rPose = .up
-        aura = true
-        gold = t >= 350
-        bDown = t < 344
-        if t >= 398 {
-            let dash = min(rx - bx - 15, (t - 398) * 4)
-            bx += dash; bPose = .forward
-            if t >= 404 { rDown = true; rx += min(stageW, (t - 404) * 3) }   // thrown clean off the stage
-        } else { bPose = .up }
+    }
+
+    /// Clawd Max, from 340: red walks off, blue struggles, the monologue,
+    /// the reset, the billion, the transformation, the chant and the beam.
+    private func maxEnding(_ t: Int, _ stageW: Int, _ still: Bool, _ bx: inout Int, _ rx: inout Int,
+                           _ bPose: inout Blade, _ rPose: inout Blade, _ len: inout Int, _ walk: inout Int,
+                           _ shut: inout Bool, _ bDown: inout Bool, _ rDown: inout Bool, _ gold: inout Bool, _ aura: inout Bool) {
+        bx = maxB; rPose = .off; bPose = .up
+        // Red strolls back to its end, blade off, still facing him.
+        let from = homeR - 4
+        if t < 380 { rx = from + (standR - from) * (t - 340) / 40; walk = (t / 3) % 2 } else { rx = standR }
+        if t >= 562 && t < 612 { rx = standR + ((t / 3) % 2) }            // a billion: red flinches
+        if t < 500 {
+            // Down, trembling; one failed try to get up (380–400), then the words.
+            bDown = true
+            if !still, t % 4 < 2, t >= 360 { bx += 1 }
+            if (380..<400).contains(t) { bDown = false; rising = true; if t % 6 < 3 { bx += 1 } }
+            len = 0
+            return
+        }
+        // 500: up again. 616: CLAWD MAX (gold, spiky hair, aura).
+        aura = t >= 500
+        gold = t >= 616 && t < 760
+        shut = t >= 760 && t < 770
+        bPose = t >= 650 && t < 726 ? .off : .up                           // hands free for the charge
+        len = t < 760 ? 5 : max(0, 5 - (t - 760) / 2)
+        if len == 0 { bPose = .off }
+        if t >= 712 { rDown = true; rx = standR + min(stageW, (t - 712) * 3) }   // thrown clean off the stage
+        // 800: back to normal, a short victory dance: hop, shuffle, turn.
+        if t >= 800, !still {
+            let k = t - 800
+            hop = (k / 4) % 2; walk = (k / 2) % 2; flipB = (k / 12) % 2 == 1
+            bx += [0, 1, 2, 1][(k / 6) % 4]
+            aura = false
+        }
+    }
+
+    /// A small amber badge with dark text, centred on `centerX` (sprite pixels).
+    private func badge(_ text: String, centerX: CGFloat, y: CGFloat) {
+        let font = NSFont.systemFont(ofSize: 2.3 * u, weight: .heavy)
+        let s = NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: Palette.ink])
+        let size = s.size()
+        let r = NSRect(x: (centerX * u - size.width / 2 - 0.6 * u).rounded(), y: (y * u).rounded(),
+                       width: (size.width + 1.2 * u).rounded(), height: (size.height + 0.2 * u).rounded())
+        Palette.amber.setFill()
+        NSBezierPath(roundedRect: r, xRadius: 0.8 * u, yRadius: 0.8 * u).fill()
+        s.draw(at: NSPoint(x: r.midX - size.width / 2, y: r.minY + 0.1 * u))
+    }
+
+    /// Clawd Max effects drawn over the stage: floating token counts, the
+    /// reset button, the charge between his hands and the beam.
+    private func maxEffects(_ t: Int, bx: Int, rx: Int, stageW: Int) {
+        // Token numbers drift up beside him and fade (each lives 22 ticks),
+        // taking turns left and right so two never sit on top of each other;
+        // the right side steps past the reset button while it's out.
+        for (i, (start, text)) in Self.tokenPops.enumerated() where (start..<start + 22).contains(t) {
+            let k = t - start
+            let right = bx + ((468..<530).contains(t) ? 30 : 18)
+            let x = CGFloat(i % 2 == 0 ? bx - 15 : right), y = CGFloat(1 + k / 4)
+            label(text, x: x, y: y, color: Self.gold.withAlphaComponent(k > 15 ? 0.5 : 1), size: i >= 5 ? 3.0 : 2.6)
+        }
+        // The usage-reset button, beside him: a grey base, a red dome and an
+        // amber "LIMIT RESET" badge over it; a green ↻ once pressed.
+        if (468..<530).contains(t) {
+            let x = bx + 17, pressed = t >= 482 && t < 492
+            for dx in 0..<5 { px(x + dx, 1, Palette.secondary) }
+            for dx in 1..<4 { px(x + dx, 2, Palette.red); if !pressed { px(x + dx, 3, Palette.red) } }
+            badge("LIMIT RESET", centerX: CGFloat(x) + 2.5, y: 5)
+            if t >= 482 && t < 500 { label("↻", x: CGFloat(x) + 1.2, y: 8.6, color: Palette.green, size: 3.2) }
+        }
+        // The dance: a note bobbing over his head.
+        if t >= 800, (t / 6) % 2 == 0 { label("♪", x: CGFloat(bx + 6 + ((t / 12) % 2) * 3), y: 9.5, color: Self.blueBlade, size: 3.4) }
+        // The charge: a ball of light growing in his hands, breathing slowly.
+        if (650..<700).contains(t) {
+            let r = 1 + (t - 650) / 18, cx = bx + 16, cy = 5
+            for dx in -r...r { for dy in -r...r where dx * dx + dy * dy <= r * r {
+                px(cx + dx, cy + dy, dx == 0 && dy == 0 ? .white : Self.gold.withAlphaComponent((t / 5) % 2 == 0 ? 0.95 : 0.75))
+            } }
+        }
+        // The beam: thick gold with a white core, from his hands to the edge.
+        if (700..<730).contains(t) {
+            let grow = min(stageW, (t - 700) * 12), x0 = bx + 15
+            for x in x0..<min(stageW, x0 + grow) {
+                for y in 3...7 { px(x, y, y == 5 ? .white : Self.gold.withAlphaComponent(y == 3 || y == 7 ? 0.6 : 1)) }
+            }
+        }
     }
 }

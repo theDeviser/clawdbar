@@ -1,0 +1,230 @@
+<title>Contribute a cutscene or mascot to Clawdbar, the Claude Code Touch Bar app</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Add a cutscene or a mascot to Clawdbar, the open-source app that puts Claude Code on the MacBook Pro Touch Bar. No Touch Bar needed: pitch an idea in plain words and the maintainer builds it for the next release, or build it yourself with the /clawdbar-scene skill.">
+<link rel="canonical" href="https://thedeviser.github.io/clawdbar/contribute.html">
+<meta property="og:title" content="Contribute to Clawdbar: put your idea on the Touch Bar">
+<meta property="og:description" content="Pitch a cutscene in plain words or build it with your own Claude. No Touch Bar needed. It ships with your name on it.">
+<meta property="og:url" content="https://thedeviser.github.io/clawdbar/contribute.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Clawdbar">
+<meta property="og:image" content="https://thedeviser.github.io/clawdbar/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Clawdbar on a MacBook Pro Touch Bar: the Clawd mascot, Claude Code's live status and plan limits">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://thedeviser.github.io/clawdbar/assets/og.png">
+<meta name="twitter:title" content="Contribute to Clawdbar: put your idea on the Touch Bar">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Silkscreen&display=swap">
+<style>
+/* Layout: a short header over a playing scene, then the two ways in as rows of
+   four numbered steps (pitch it, build it), then a nudge towards mascots. */
+:root {
+  --bg: #E7E8EB; --surface: #F3F4F6; --fg: #16171A; --muted: #565A63; --line: #C6C9CF;
+  --key: #18191C; --key-fg: #D9DADE; --bar: #000000; --coral: #D77757; --coral-ink: #9E4526;
+  --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --pixel: "Silkscreen", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #121316; --surface: #1B1C20; --fg: #ECEDF0; --muted: #A0A4AD; --line: #2E3036; --key: #0B0B0D; --key-fg: #C9CACF; --coral-ink: #E99878; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #121316; --surface: #1B1C20; --fg: #ECEDF0; --muted: #A0A4AD; --line: #2E3036; --key: #0B0B0D; --key-fg: #C9CACF; --coral-ink: #E99878; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 400 16px/1.6 var(--body); -webkit-font-smoothing: antialiased; margin: 0; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.05; margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+p { margin: 0; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; border-radius: 6px; }
+.eyebrow, .role, .tag { font: 400 11px/1.2 var(--pixel); letter-spacing: .12em; text-transform: uppercase; color: var(--coral-ink); }
+canvas.px { image-rendering: pixelated; display: block; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+nav.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+nav.top .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 800 19px var(--display); text-decoration: none; }
+.brand img { width: 30px; height: 30px; }
+nav.top .links { display: flex; gap: 20px; margin-left: auto; font-size: 14px; color: var(--muted); }
+nav.top .links a { text-decoration: none; } nav.top .links a:hover, nav.top .links a[aria-current] { color: var(--fg); }
+.gh { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 9px; background: var(--key); color: var(--key-fg); text-decoration: none; font: 500 14px var(--body); }
+.gh svg { width: 17px; height: 17px; fill: currentColor; }
+.gh .stars { white-space: nowrap; padding: 1px 8px; border-radius: 99px; background: rgba(255,255,255,.16); font: 600 12px/1.5 var(--body); }
+.privacy { font-size: 12.5px; color: var(--muted); }
+.nudge { font-size: 14px; }
+.nudge a { color: var(--coral-ink, var(--coral)); font-weight: 600; }
+@media (max-width: 720px) { nav.top .wrap { gap: 14px; } nav.top .links { gap: 14px; } nav.top .links a[href$="#bar"], nav.top .links a[href$="#install"] { display: none; } }
+@media (max-width: 480px) { nav.top .wrap { gap: 10px; } nav.top .links { gap: 12px; font-size: 13.5px; } nav.top .gh .lbl, nav.top .gh .stars { display: none; } nav.top .gh { padding: 8px 9px; } .brand { font-size: 16px; gap: 7px; } .brand img { width: 26px; height: 26px; } }
+@media (max-width: 374px) { nav.top .wrap { gap: 8px; } nav.top .links { gap: 10px; font-size: 13px; } .brand { font-size: 15px; } }
+/* "Cutscenes" makes the links wider: under 430 px the brand keeps its icon only */
+@media (max-width: 430px) { nav.top .brand { font-size: 0; gap: 0; } }
+
+
+header { padding-block: clamp(40px, 6vw, 72px) 0; }
+header h1 { font-size: clamp(40px, 6vw, 72px); font-weight: 800; margin-top: 14px; }
+header p.lede { color: var(--muted); font-size: 18px; max-width: 52ch; margin-top: 14px; }
+.glass { position: relative; margin-top: 28px; background: var(--bar); border-radius: 12px; aspect-ratio: 10 / 1; min-height: 64px; overflow: hidden; box-shadow: 0 0 0 1px #000; }
+.glass canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.crowd { margin-top: 12px; font-size: 14px; color: var(--muted); }
+.ways { display: grid; gap: 22px; padding-block: 40px 24px; }
+.way { border: 1px solid var(--line); background: var(--surface); border-radius: 22px; padding: clamp(16px, 3vw, 28px); display: grid; gap: 18px; }
+.way > * { min-width: 0; }
+.way-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.way h2 { font-size: clamp(28px, 3.4vw, 38px); font-weight: 800; }
+.pill { font: 600 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .04em; padding: 3px 10px; border-radius: 99px; background: var(--line); color: var(--fg); }
+.pill.coral { background: var(--coral); color: #111; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.step { position: relative; background: var(--key); color: var(--key-fg); border-radius: 16px; padding: 16px 16px 18px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.step .n { position: absolute; top: 14px; right: 14px; font: 400 11px/1 var(--pixel); color: #8B8E95; }
+.step svg { width: 28px; height: 28px; fill: none; stroke: var(--coral); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.step h3 { color: #fff; font-size: 18px; font-weight: 800; margin-top: 4px; }
+.step p { color: #A3A6AD; font-size: 14px; line-height: 1.5; }
+.step code { font: 12.5px var(--mono); color: #fff; overflow-wrap: anywhere; }
+.step:not(:last-child)::after { content: ""; position: absolute; top: 50%; right: -11px; width: 7px; height: 7px; border-top: 2px solid var(--muted); border-right: 2px solid var(--muted); transform: translateY(-50%) rotate(45deg); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.actions .note { font-size: 14px; color: var(--muted); }
+.btn { display: inline-flex; padding: 12px 18px; border-radius: 10px; font: 600 15px var(--body); text-decoration: none; }
+.btn.coral { background: var(--coral); color: #1A0C06; }
+.btn.ghost { border: 1px solid var(--line); color: var(--fg); }
+.btn.ghost:hover { border-color: var(--coral); }
+.cmd { display: flex; background: #000; color: #D9DADE; border-radius: 12px; overflow: hidden; max-width: 560px; }
+.cmd code { flex: 1; min-width: 0; padding: 12px 14px; font: 13px var(--mono); white-space: nowrap; overflow-x: auto; }
+.cmd code b { color: var(--coral); font-weight: 500; }
+.cmd button { border: 0; border-left: 1px solid #2A2B2F; background: transparent; color: #D9DADE; font: 500 13px var(--body); padding: 0 16px; cursor: pointer; }
+.cmd button:hover { color: #fff; }
+.ship { font-size: 14px; color: var(--muted); margin-bottom: 22px; }
+.ship code { font: 13px var(--mono); color: var(--fg); }
+.mascot { margin-block: 2px 22px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px 22px; align-items: center; padding: 18px 22px; border: 1px dashed var(--line); border-radius: 22px; }
+.mascot > * { min-width: 0; }
+.mascot canvas { width: 66px; height: 36px; box-sizing: content-box; image-rendering: pixelated; background: var(--bar); border-radius: 10px; padding: 4px 8px; }
+.mascot h2 { font-size: 22px; font-weight: 800; }
+.mascot p { color: var(--muted); font-size: 15px; margin-top: 4px; }
+.mascot p code { font: 13.5px var(--mono); color: var(--fg); }
+.mascot .actions { justify-content: flex-end; }
+.support { margin-bottom: 80px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 22px; padding: 18px 22px; border: 1px solid var(--line); background: var(--surface); border-radius: 22px; }
+.support[hidden] { display: none; }
+.support h2 { font-size: 22px; font-weight: 800; }
+.support p { color: var(--muted); font-size: 15px; margin-top: 4px; }
+.mascot:has(+ .support[hidden]) { margin-bottom: 80px; }
+@media (max-width: 960px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .step:nth-child(2)::after { display: none; } }
+@media (max-width: 560px) { .steps { grid-template-columns: minmax(0, 1fr); } .step::after { display: none; } .glass { aspect-ratio: 5 / 1; } }
+@media (max-width: 760px) { .mascot { grid-template-columns: minmax(0, 1fr); } .mascot .actions { justify-content: flex-start; } }
+footer { border-top: 1px solid var(--line); padding-block: 32px 48px; }
+footer p { font-size: 13px; color: var(--muted); }
+footer .wrap { display: grid; gap: 12px; }
+footer .flinks { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; }
+footer .flinks a { color: var(--fg); text-decoration: none; }
+footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink); text-decoration: underline; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); background: var(--key); color: var(--key-fg); padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; transition: .25s; pointer-events: none; z-index: 20; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<nav class="top" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="icon.png" alt="" width="30" height="30">Clawdbar</a>
+    <div class="links"><a href="index.html#bar">Try it</a><a href="cutscenes.html">Cutscenes</a><a href="mascots.html">Mascots</a><a href="contribute.html" aria-current="page">Contribute</a><a href="index.html#install">Install</a></div>
+    <a class="gh" href="https://github.com/theDeviser/clawdbar" target="_blank" rel="noopener" data-track="star_click" data-prop-where="nav" aria-label="Star Clawdbar on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span class="lbl">Star</span><span class="stars" data-stars hidden></span></a>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Contribute</p>
+    <h1>Put your idea on the bar.</h1>
+    <p class="lede">Two ways in. Neither needs a Touch Bar, and both ship with your name on it.</p>
+    <div class="glass"><canvas id="teaser" role="img" aria-label="The heist, a cutscene playing on the Touch Bar"></canvas></div>
+    <p class="crowd">Made for the MacBook Pro Touch Bar crowd, open to everyone.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="ways">
+    <section class="way" aria-labelledby="pitchTitle">
+      <div class="way-head"><h2 id="pitchTitle">Pitch it</h2><span class="pill coral">No code · no Touch Bar</span></div>
+      <ol class="steps">
+        <li class="step"><span class="n" aria-hidden="true">1</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg><h3>Describe it</h3><p>Open a cutscene pitch, tell the story in plain words and pick “The maintainer” to build it.</p></li>
+        <li class="step"><span class="n" aria-hidden="true">2</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m7.5 12.5 3 3 6-7"/></svg><h3>Get an LGTM</h3><p>It's assigned to the maintainer automatically, who approves it, usually within a few hours.</p></li>
+        <li class="step"><span class="n" aria-hidden="true">3</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M3 15h18M7 5v4M12 5v4M17 5v4M7 15v4M12 15v4M17 15v4"/></svg><h3>Claude builds it</h3><p>The maintainer's Claude makes it and posts a GIF preview in your issue.</p></li>
+        <li class="step"><span class="n" aria-hidden="true">4</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1-4.5-4.2 6.1-.8z"/></svg><h3>It ships</h3><p>Queued for the next release, with your name on it.</p></li>
+      </ol>
+      <div class="actions">
+        <a class="btn coral" href="https://github.com/theDeviser/clawdbar/issues/new?template=scene.yml" target="_blank" rel="noopener" data-track="scene_pitch" data-prop-where="contribute">Pitch a cutscene</a>
+        <span class="note">A few sentences is plenty.</span>
+      </div>
+    </section>
+
+    <section class="way" aria-labelledby="buildTitle">
+      <div class="way-head"><h2 id="buildTitle">Build it</h2><span class="pill">With your own Claude</span></div>
+      <ol class="steps">
+        <li class="step"><span class="n" aria-hidden="true">1</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7M12 12v5"/></svg><h3>Fork</h3><p>Fork the repo and open it in Claude Code.</p></li>
+        <li class="step"><span class="n" aria-hidden="true">2</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg><h3>Run the skill</h3><p><code>/clawdbar-scene</code> and tell it your story.</p></li>
+        <li class="step"><span class="n" aria-hidden="true">3</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><h3>Preview</h3><p><code>make scene-preview SCENE=&lt;id&gt;</code> makes a GIF. No Touch Bar needed.</p></li>
+        <li class="step"><span class="n" aria-hidden="true">4</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v10M18 17V9a3 3 0 0 0-3-3h-4M13 3.5 10.5 6 13 8.5"/></svg><h3>Open a PR</h3><p>It gets the <code>scene</code> and <code>community</code> labels and a preview, automatically.</p></li>
+      </ol>
+      <div class="cmd"><code id="cmdScene"><b>/clawdbar-scene</b> a duel at sunset between two rival mascots</code><button type="button" data-copy="cmdScene">Copy</button></div>
+      <div class="actions">
+        <a class="btn coral" href="https://github.com/theDeviser/clawdbar/fork" target="_blank" rel="noopener" data-track="contribute_click" data-prop-way="build">Fork on GitHub</a>
+        <a class="btn ghost" href="https://github.com/theDeviser/clawdbar/blob/main/CONTRIBUTING.md#cutscenes-pitch-one-or-build-one-no-touch-bar-needed" target="_blank" rel="noopener" data-track="contribute_click" data-prop-way="guide">Read CONTRIBUTING.md</a>
+      </div>
+    </section>
+  </div>
+  <p class="ship">Merged cutscenes ship in the next release. Update with <code>brew upgrade clawdbar</code>; the app itself never goes online.</p>
+
+  <section class="mascot" aria-labelledby="mascotTitle">
+    <canvas id="clawd" width="22" height="12" aria-hidden="true"></canvas>
+    <div>
+      <h2 id="mascotTitle">Rather draw a mascot?</h2>
+      <p>Add a picture in Settings, or run <code>/clawdbar-mascot</code>. It acts out every mood.</p>
+    </div>
+    <div class="actions">
+      <a class="btn ghost" href="mascots.html#join" data-track="contribute_click" data-prop-way="mascot">Make a mascot</a>
+    </div>
+  </section>
+
+  <section class="support" aria-labelledby="supportTitle" data-support hidden>
+    <div>
+      <h2 id="supportTitle">Not a builder? Support the project.</h2>
+      <p>A coffee keeps the cutscenes coming.</p>
+    </div>
+    <a class="btn coral" href="#" data-support-link data-track="support_click" data-prop-place="contribute">Sponsor Clawdbar</a>
+  </section>
+</main>
+
+<footer><div class="wrap"><p class="flinks"><a href="https://github.com/theDeviser/clawdbar" target="_blank" rel="noopener">GitHub</a><a href="cutscenes.html">Cutscenes</a><a href="contribute.html" aria-current="page">Contribute</a><a href="changelog.html">Changelog</a></p><p>Clawd is the mascot of Claude Code, drawn here as fan art. Clawdbar is an independent project, not affiliated with or endorsed by Anthropic. Community mascots and cutscenes belong to their creators and are shared under the MIT License.</p><p class="nudge">Like it? <a href="https://github.com/theDeviser/clawdbar" target="_blank" rel="noopener" data-track="star_click" data-prop-where="footer">Star it on GitHub</a>, or <a href="contribute.html">add a mascot or a cutscene</a>.</p><p class="privacy">This site counts visits with PostHog, without cookies. The app itself never goes online.</p></div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="site.js"></script>
+<script src="sprites.js"></script>
+<script src="scenes.js"></script>
+<script>
+(() => {
+  "use strict";
+  const $ = (s, r = document) => r.querySelector(s);
+  if (window.ClawdbarScenes) ClawdbarScenes.play($("#teaser"), "heist", { fromPoster: true });
+  // Clawd cheering on the mascot card (from sprites.js; still under Reduce motion)
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sp = (window.CLAWDBAR_SPRITES || []).find(s => s.name === "Clawd"), cv = $("#clawd");
+  if (sp) {
+    const g = cv.getContext("2d"), runs = sp.moods.Done || sp.moods.Idle;
+    const tot = runs.reduce((a, r) => a + r.ticks, 0);
+    const paint = t => {
+      let k = t % tot, rows = runs[0].rows;
+      for (const r of runs) { if (k < r.ticks) { rows = r.rows; break; } k -= r.ticks; }
+      g.clearRect(0, 0, 22, 12); const ox = Math.round((22 - sp.width) / 2);
+      rows.forEach((row, y) => [...row].forEach((ch, x) => { const c = sp.palette[ch]; if (c) { g.fillStyle = c; g.fillRect(x + ox, y, 1, 1); } }));
+    };
+    let tick = 0; paint(0);
+    if (!reduce) setInterval(() => paint(++tick), 1000 / 15);
+  }
+  const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1800); };
+  document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => {
+    const el = document.getElementById(b.dataset.copy);
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("Selected. Press ⌘C to copy"); };
+    if (!navigator.clipboard) return fallback();
+    navigator.clipboard.writeText(el.textContent).then(() => toast("Copied to clipboard"), fallback);
+  }));
+})();
+</script>

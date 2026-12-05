@@ -19,6 +19,7 @@ final class LimitBossView: SceneView {
     override class var caption: String { "Limit boss" }
     override class var posterTick: Int { 165 }
     override class var showcaseSeed: UInt64 { 6 }
+    override class var endings: [String] { ["Reset clock", "Last word"] }
     override var liveCaption: String { "Boss: 5-hour · \(percent)%" }
 
     private static let clawd = NSColor(srgbRed: 215 / 255, green: 119 / 255, blue: 87 / 255, alpha: 1)
@@ -32,7 +33,7 @@ final class LimitBossView: SceneView {
     private let hits = [330, 345, 360]
 
     override func reset() {
-        lastWord = rng.chance(1.0 / 8)
+        lastWord = pickEnding(weights: [7, 1]) == 1
         let reset = context.fiveResetsAt.map { "Back at " + LimitBarView.resetTime($0) } ?? "Back in 2h 14m"
         let w = max(60, Int(bounds.width / u)), home = w - 15
         let bossH = max(5, min(10, 8 + (percent - 80) * 3 / 20))

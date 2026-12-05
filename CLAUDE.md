@@ -8,6 +8,8 @@ MacBook Pro Touch Bar:
 - permission buttons
 - a Talk (dictation) button
 - a winter theme
+- pixel-art cutscenes while Claude is idle (user-facing name; the code says
+  scenes: `SceneView`, `make scene-preview`, config keys)
 
 It's written in Swift (AppKit plus SwiftUI) with no dependencies, and the code is
 about 1,700 lines. Private working notes live in `.internal/`, which is
@@ -56,7 +58,7 @@ Never claim a UI change works without looking at it.
 1. **One fixed-width bar** (`Layout.width = 624`). The Touch Bar silently drops overflowing items. Only the status title may shrink.
 2. **Contrast:** text needs at least 4.5:1 and bars at least 3:1 on black. Never signal with colour alone. Honour Reduce motion: `Frame.still` must still read.
 3. **Privacy:** no network access, no transcripts, no prompt text, no credentials. From `~/.claude.json` read only `cachedUsageUtilization`, plus the numeric `lastTotal*Tokens` and `lastStartTime` when the user turns on token counts.
-4. **Original work:** don't reference, copy from or link to other Touch Bar or Claude-bar projects in code or docs.
+4. **Original work:** don't reference, copy from or link to other Touch Bar or Claude-bar projects in code or docs. No franchise names, quotes or characters. The one exception, approved by the owner: the duel's "Clawd Max: Special edition" plays two voice clips licensed from Toei Animation (`omae.wav`, `nani.wav`), credited in `Resources/Sounds/CREDITS.md` and on the website. Don't add more.
 5. **Keep it lean:** delete dead code and add no dependencies. Every widget has a fixed width documented in `TouchBarController.swift`.
 6. **Changelog:** add every user-visible change under `## [Unreleased]` in `CHANGELOG.md`. Never commit `.internal/`.
 7. **Clawd geometry** lives in `ClawdSprite.swift` *and* `scripts/make-demo.py`. Change them together.

@@ -3,8 +3,8 @@
 
     python3 scripts/make-changelog.py CHANGELOG.md docs/changelog-page.html
 
-Prints the template with <!-- RELEASES --> replaced by one <article> per
-release. Handles the small Markdown subset CHANGELOG.md uses: "## [x] - date"
+Prints the template with <!-- RELEASES --> replaced by a timeline (oldest to
+newest, each release's summary line) and one <article> per release. Handles the small Markdown subset CHANGELOG.md uses: "## [x] - date"
 release headings, "### Group" headings, "- " bullets (and "  - " sub-bullets), paragraphs, **bold**,
 `code` and [links](url). Everything else is escaped as text.
 """
@@ -94,12 +94,26 @@ def render(releases):
     return "\n".join(out)
 
 
+def timeline(releases):
+    """Oldest to newest: one stop per release, its date and summary line."""
+    stops = [r for r in reversed(releases) if r["version"].lower() != "unreleased" and r["intro"]]
+    if not stops:
+        return ""
+    items = "".join(
+        ('<li class="now">' if n == len(stops) - 1 else "<li>") + f'<a href="#v{html.escape(r["version"])}">'
+        f'<span class="v">{html.escape(r["version"])}</span><span class="d">{html.escape(nice_date(r["date"]))}</span>'
+        f'<span class="s">{inline(r["intro"][0])}</span></a></li>'
+        for n, r in enumerate(stops))
+    return f'<nav class="timeline" aria-label="Releases from {html.escape(stops[0]["version"])} to {html.escape(stops[-1]["version"])}"><ol>{items}</ol></nav>'
+
+
 def main():
     md = open(sys.argv[1], encoding="utf-8").read()
     template = open(sys.argv[2], encoding="utf-8").read()
     marker = "<!-- RELEASES -->"
     assert template.count(marker) == 1, "template needs exactly one " + marker
-    sys.stdout.write(template.replace(marker, render(parse(md))))
+    releases = parse(md)
+    sys.stdout.write(template.replace(marker, timeline(releases) + "\n" + render(releases)))
 
 
 if __name__ == "__main__":

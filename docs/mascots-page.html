@@ -1,6 +1,18 @@
-<title>Clawdbar Mascots</title>
+<title>Clawdbar mascots: pixel pets for Claude Code on the Touch Bar</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Meet the Clawdbar mascots and scenes: who they are, how they act out Claude's moods, and how to make your own.">
+<meta name="description" content="Meet the Clawdbar mascots: Clawd, Sparky, Tempo, Sunny and friends, pixel characters that act out what Claude Code is doing on your MacBook Pro Touch Bar. See every mood, and make your own from a picture.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Clawdbar">
+<meta property="og:title" content="Clawdbar mascots: meet the cast of your Touch Bar">
+<meta property="og:description" content="Pixel mascots that act out Claude Code's moods on the MacBook Pro Touch Bar. Make your own from a picture.">
+<meta property="og:url" content="https://thedeviser.github.io/clawdbar/mascots.html">
+<meta property="og:image" content="https://thedeviser.github.io/clawdbar/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Clawdbar on a MacBook Pro Touch Bar: the Clawd mascot, Claude Code's live status and plan limits">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://thedeviser.github.io/clawdbar/assets/og.png">
+<meta name="twitter:title" content="Clawdbar mascots: meet the cast of your Touch Bar">
 <link rel="canonical" href="https://thedeviser.github.io/clawdbar/mascots.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,7 +57,10 @@ nav.top .links a { text-decoration: none; } nav.top .links a:hover, nav.top .lin
 .nudge { font-size: 14px; }
 .nudge a { color: var(--coral-ink, var(--coral)); font-weight: 600; }
 @media (max-width: 720px) { nav.top .wrap { gap: 14px; } nav.top .links { gap: 14px; } nav.top .links a[href$="#bar"], nav.top .links a[href$="#install"] { display: none; } }
-@media (max-width: 430px) { nav.top .gh .lbl { display: none; } nav.top .gh { padding: 8px 10px; } .brand { font-size: 17px; } }
+@media (max-width: 480px) { nav.top .wrap { gap: 10px; } nav.top .links { gap: 12px; font-size: 13.5px; } nav.top .gh .lbl, nav.top .gh .stars { display: none; } nav.top .gh { padding: 8px 9px; } .brand { font-size: 16px; gap: 7px; } .brand img { width: 26px; height: 26px; } }
+@media (max-width: 374px) { nav.top .wrap { gap: 8px; } nav.top .links { gap: 10px; font-size: 13px; } .brand { font-size: 15px; } }
+/* "Cutscenes" makes the links wider: under 430 px the brand keeps its icon only */
+@media (max-width: 430px) { nav.top .brand { font-size: 0; gap: 0; } }
 
 header { padding-block: clamp(40px, 6vw, 72px) 0; }
 header h1 { font-size: clamp(40px, 6vw, 72px); font-weight: 800; margin-top: 14px; }
@@ -138,7 +153,7 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
 <nav class="top" aria-label="Main">
   <div class="wrap">
     <a class="brand" href="index.html"><img src="icon.png" alt="" width="30" height="30">Clawdbar</a>
-    <div class="links"><a href="index.html#bar">Try it</a><a href="scenes.html">Scenes</a><a href="mascots.html" aria-current="page">Mascots</a><a href="index.html#install">Install</a></div>
+    <div class="links"><a href="index.html#bar">Try it</a><a href="cutscenes.html">Cutscenes</a><a href="mascots.html" aria-current="page">Mascots</a><a href="contribute.html">Contribute</a><a href="index.html#install">Install</a></div>
     <a class="gh" href="https://github.com/theDeviser/clawdbar" target="_blank" rel="noopener" data-track="star_click" data-prop-where="nav" aria-label="Star Clawdbar on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span class="lbl">Star</span><span class="stars" data-stars hidden></span></a>
   </div>
 </nav>
@@ -147,7 +162,7 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
   <div class="wrap">
     <p class="eyebrow">Mascot gallery</p>
     <h1>Meet the cast.</h1>
-    <p class="lede">Every mascot acts out what Claude is doing: thinking, working, needing you, done, listening and napping when a limit runs out. Pick one in Settings, give it a name, or make your own.</p>
+    <p class="lede">Every mascot acts out what Claude is doing. Pick one in Settings, name it, or make your own.</p>
     <div class="parade" aria-label="The idle parade, led by Tempo"><canvas id="parade"></canvas></div>
   </div>
 </header>
@@ -163,25 +178,25 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
   <section class="spot" id="spot" aria-live="polite"></section>
 </main>
 
-<section class="scenes-link wrap" aria-label="Scenes">
-  <p>The cast also stars in <b>scenes</b>: duels, a limit boss, a midnight heist. <a href="scenes.html" data-track="scenes_click" data-prop-where="mascots">Watch them on the Scenes page →</a></p>
+<section class="scenes-link wrap" aria-label="Cutscenes">
+  <p>The cast also stars in <b>cutscenes</b>. <a href="cutscenes.html" data-track="scenes_click" data-prop-where="mascots">Watch them →</a></p>
 </section>
 
 <section class="join" id="join">
   <div class="wrap">
     <div>
       <h2>Draw the next one.</h2>
-      <p>Add a picture in Settings → New Mascot and Clawdbar turns it into pixel art on your Mac, ready for every mood. Want hand-drawn frames? Paste this into any Claude Code chat. Send it in, and it can ship with your name and story in the next release.</p>
+      <p>Add a picture in Settings → New Mascot and it becomes pixel art, ready for every mood. For hand-drawn frames, paste this into Claude Code. Send it in and it ships with your name on it.</p>
       <div class="cmd"><code id="cmdMascot"><b>/clawdbar-mascot</b> your-mascot</code><button type="button" data-copy="cmdMascot">Copy</button></div>
     </div>
     <div class="actions">
       <a class="btn coral" href="https://github.com/theDeviser/clawdbar/issues/new?template=mascot.yml" target="_blank" rel="noopener">Donate a mascot</a>
-      <a class="btn ghost" href="index.html">Back to Clawdbar</a>
+      <a class="btn ghost" href="contribute.html" data-track="contribute_click" data-prop-where="mascots">All the ways to help</a>
     </div>
   </div>
 </section>
 
-<footer><div class="wrap"><p class="flinks"><a href="https://github.com/theDeviser/clawdbar" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/theDeviser/clawdbar/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute</a><a href="changelog.html">Changelog</a></p><p>Clawd is the mascot of Claude Code, drawn here as fan art. Clawdbar is an independent project, not affiliated with or endorsed by Anthropic. Community mascots and scenes belong to their creators and are shared under the MIT License.</p><p class="nudge">Like it? <a href="https://github.com/theDeviser/clawdbar" target="_blank" rel="noopener" data-track="star_click" data-prop-where="footer">Star it on GitHub</a>, or <a href="https://github.com/theDeviser/clawdbar/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">add a mascot or a scene</a>.</p><p class="privacy">This site counts visits with PostHog, without cookies. The app itself never goes online.</p></div></footer>
+<footer><div class="wrap"><p class="flinks"><a href="https://github.com/theDeviser/clawdbar" target="_blank" rel="noopener">GitHub</a><a href="cutscenes.html">Cutscenes</a><a href="contribute.html">Contribute</a><a href="changelog.html">Changelog</a></p><p>Clawd is the mascot of Claude Code, drawn here as fan art. Clawdbar is an independent project, not affiliated with or endorsed by Anthropic. Community mascots and cutscenes belong to their creators and are shared under the MIT License.</p><p class="nudge">Like it? <a href="https://github.com/theDeviser/clawdbar" target="_blank" rel="noopener" data-track="star_click" data-prop-where="footer">Star it on GitHub</a>, or <a href="contribute.html">add a mascot or a cutscene</a>.</p><p class="privacy">This site counts visits with PostHog, without cookies. The app itself never goes online.</p></div></footer>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="site.js"></script>

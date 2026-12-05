@@ -107,36 +107,46 @@ Ground rules:
 - **Kind and work-safe.**
 - Contributions are MIT-licensed, like the rest of the project.
 
-## Scenes: pitch one, or build one (no Touch Bar needed)
+## Cutscenes: pitch one, or build one (no Touch Bar needed)
 
-Scenes are the 30-second pixel-art short films the bar plays when it's idle:
-a stage about 96 × 12 pixels, comic speech bubbles, alternative endings, and
-the bar itself as a prop (the 5-hour bar lights up, your mascot watches and
-reacts). Any Claude update or a tap ends one at once.
+Cutscenes are the short pixel-art films the bar plays while Claude is idle
+(the code calls them scenes: `SceneView`, `make scene-preview`): a stage
+about 12 pixels tall that stretches to the room on the bar, comic speech
+bubbles, several endings, and the bar itself as a prop (the 5-hour bar
+lights up, your mascot watches and reacts). A tap or any Claude update cuts
+straight back to work. Made for the MacBook Pro Touch Bar crowd, open to everyone.
+There are two ways in ([the website explains both](https://thedeviser.github.io/clawdbar/contribute.html)):
 
-1. **Pitch it.** Open a [Scene pitch](../../issues/new?template=scene.yml):
-   a logline, the beats second by second, the bubbles, the endings, and any
-   characters (attach reference images for new ones). It's labelled `scene`.
-2. **The maintainer says LGTM.** A comment of just `LGTM` from the maintainer
-   accepts the pitch: the Scenes workflow labels it `scene: accepted` and
-   `next release` and thanks you.
-3. **The maintainer's Claude builds it.** They run `/clawdbar-scene #42`
-   (your issue number). It writes the scene (one Swift file plus one line in
-   `SceneCatalog.swift`) and posts a GIF preview in your issue, so you can
-   watch it and reply with notes before anything merges. Then it opens the
-   pull request. Want to build it yourself? Tick the box in the pitch and run
-   the same command in a clone; the skill (`skills/clawdbar-scene/SKILL.md`)
-   is the full brief, so you can also follow it by hand.
-4. **Merged and credited.** The pull request says `Idea: @you (#42)`. On merge
-   the Scenes workflow closes the pitch with a thank-you, the CHANGELOG line
-   says "(by @builder, idea by @you)" so the release notes carry it, and the
-   website's scene card shows both badges (from the scene's `credit`).
+**1. Pitch it, in plain words.** No code, no Touch Bar.
+1. Open a [Cutscene pitch](../../issues/new?template=scene.yml): what happens,
+   the twist, the lines, the endings. Rough is fine. Under **Who builds it?**
+   choose "The maintainer", and the issue is assigned to the maintainer
+   automatically.
+2. The maintainer replies **LGTM**, usually within a few hours. The Scenes
+   workflow labels it `scene: accepted` and `next release`.
+3. The maintainer's Claude builds it (`/clawdbar-scene #42`, your issue
+   number) and posts a GIF preview in your issue, so you can send notes
+   before anything merges.
+4. It ships with your name: the pull request says `Idea: @you (#42)`, the
+   CHANGELOG line says "idea by @you", and the cutscene's card on the website
+   shows your badge.
+
+**2. Build it, with your own Claude.**
+1. Fork and clone, then run `/clawdbar-scene` in Claude Code. The skill
+   (`skills/clawdbar-scene/SKILL.md`) is the full brief, so you can also
+   follow it by hand: one Swift file plus one line in `SceneCatalog.swift`.
+2. Watch it with `make scene-preview SCENE=<id>` (no Touch Bar needed).
+3. Open the pull request. It's labelled `scene` and `community` and gets a
+   preview automatically.
 
 More detail:
 - **Preview without a Touch Bar.** `make scene-preview SCENE=duel` writes
   `build/scene-preview/duel.png` (key frames and the Reduce motion still)
   and `duel.gif` (the whole scene), drawn by the app's own code. `SEED=n`
-  picks another ending. Every pull request that touches a scene gets the
+  picks another roll, `ENDING="Clawd Max"` (or its number) a named ending,
+  `WIDTH=450` the stage width (about 300 with bars, 450 with rings), and
+  `TICKS=90,380` renders just those frames.
+  `make scene-videos` records every ending to MP4 with sound (`SCENE=` and `ENDING=` for just one). Every pull request that touches a scene gets the
   same PNG and GIF as a **scene-previews** artifact from the Scenes workflow,
   and `make scene-post ISSUE=42 SCENE=<id>` posts the GIF into the pitch
   (`DRY_RUN=1` shows the comment without posting).
@@ -144,16 +154,16 @@ More detail:
   Mascot, or `/clawdbar-mascot`), add it as `mascots/<id>/sprite.json`, then
   cast it in the scene with `cast("<id>", mood:, x:, tick:)`. Small props are
   drawn right in the scene file.
-- **Labels.** Pitches and scene pull requests are labelled `scene`
+- **Labels.** Pitches and cutscene pull requests are labelled `scene`
   automatically, and pull requests from anyone but the maintainer also get
   `community`. So `is:pr label:scene is:merged` lists every shipped scene,
   and `is:pr label:scene label:community is:merged` the contributed ones.
   `scene: accepted` and `next release` mark accepted pitches; `shipped` marks
   the ones that merged.
 
-Rules for scenes: original only (no characters, names, quotes, music or logos
-from films, games or shows, not even paraphrased), bubbles of at most 28
-characters, nothing flashing faster than three times a second, text 4.5:1 and
+Rules for cutscenes: original only (no characters, names, quotes, music or logos
+from films, games or shows, not even paraphrased), bubbles of at most two
+short lines (about 28 characters each), nothing flashing faster than three times a second, text 4.5:1 and
 shapes 3:1 on black, a still frame that reads under Reduce motion, and no
 network or file access.
 

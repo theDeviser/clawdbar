@@ -114,9 +114,26 @@ enum ExportSprites {
         let dir = dest.deletingLastPathComponent().appendingPathComponent("scenes")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         for entry in SceneCatalog.all {
+            // Each ending gets its own sheet and cards; the plain <id>.png is
+            // the showcase roll. Both at the stage width of the bar with limit
+            // bars; the showcase roll also at the wider stages the rings leave.
+            var endings: [Ending] = []
+            for (i, name) in entry.type.endings.enumerated() {
+                let v = entry.type.init(frame: .zero)
+                let slug = Self.slug(name)
+                try exportScene(v, ending: i, width: stageWidth, to: dir.appendingPathComponent("\(entry.id)-\(slug).png"))
+                endings.append(Ending(name: name, slug: slug, length: v.playLength, cards: cards(v), sounds: sounds(v), frames: "\(entry.id)-\(slug).png"))
+            }
+            var wider: [Cut] = []
+            for w in widerStages {
+                let v = entry.type.init(frame: .zero)
+                let file = "\(entry.id)-w\(w).png"
+                try exportScene(v, ending: nil, width: w, to: dir.appendingPathComponent(file))
+                wider.append(Cut(width: w, length: v.playLength, cards: cards(v), frames: file))
+            }
             let view = entry.type.init(frame: .zero)
-            try exportScene(view, to: dir.appendingPathComponent(entry.id + ".png"))
-            try exportCards(view, title: entry.title, to: dir.appendingPathComponent(entry.id + ".json"))
+            try exportScene(view, ending: nil, width: stageWidth, to: dir.appendingPathComponent(entry.id + ".png"))
+            try exportCards(view, title: entry.title, endings: endings, wider: wider, to: dir.appendingPathComponent(entry.id + ".json"))
         }
     }
 
@@ -124,13 +141,32 @@ enum ExportSprites {
     /// ranges, its poster frame and credits, so the page can lay the text over
     /// the frames like the bar does. Uses the same roll as the sheet
     /// (exportScene ran restart() already). Speech x, y are sprite pixels on
-    /// the 96 × 12 export stage.
-    static func exportCards(_ view: SceneView, title: String, to url: URL) throws {
-        struct Card: Encodable { let from: Int, to: Int, text: String, kind: String, x: Int?, y: Int?, color: String }
-        struct Person: Encodable { let name: String, github: String }
-        struct File: Encodable { let title: String, caption: String, poster: Int, length: Int, credit: Person, idea: Person?, cards: [Card] }
-        let kind = type(of: view)
-        let cards = view.cards.map { c -> Card in
+    /// the sheet's stage (`width` × 12).
+    /// Stage widths in sprite pixels (2.5 pt each, 12 to the 30 pt bar): the
+    /// status area of the 624 pt bar with two limit bars (115), with the rings
+    /// dial (175) and with the dial and its legend (163).
+    static let stageWidth = 115
+    static let widerStages = [163, 175]
+    /// The showcase roll at another stage width, for a bar with rings.
+    struct Cut: Encodable { let width: Int, length: Int, cards: [Card], frames: String }
+    struct Card: Encodable { let from: Int, to: Int, text: String, kind: String, x: Int?, y: Int?, color: String }
+    /// One ending: its name, file-name slug, length in ticks, cards, sounds and sheet.
+    struct Ending: Encodable { let name: String, slug: String, length: Int, cards: [Card], sounds: [Sound], frames: String }
+    /// A sound cue at a tick; the page plays docs/sounds/<cue>.wav.
+    struct Sound: Encodable { let t: Int, cue: String }
+
+    static func sounds(_ view: SceneView) -> [Sound] {
+        (0..<view.playLength).compactMap { t in view.sound(at: t).map { Sound(t: t, cue: $0.rawValue) } }
+    }
+
+    /// "Blue K.O." → "blue-k-o", "Clawd Max" → "clawd-max".
+    static func slug(_ name: String) -> String {
+        name.lowercased().map { $0.isLetter || $0.isNumber ? String($0) : "-" }.joined()
+            .split(separator: "-").joined(separator: "-")
+    }
+
+    static func cards(_ view: SceneView) -> [Card] {
+        view.cards.map { c -> Card in
             let rgb = c.card.color.usingColorSpace(.sRGB) ?? .white
             let hex = String(format: "#%02X%02X%02X", Int(rgb.redComponent * 255), Int(rgb.greenComponent * 255), Int(rgb.blueComponent * 255))
             switch c.card.kind {
@@ -139,30 +175,39 @@ enum ExportSprites {
             case .impact: return Card(from: c.from, to: c.to, text: c.card.text, kind: "impact", x: nil, y: nil, color: hex)
             }
         }
+    }
+
+    static func exportCards(_ view: SceneView, title: String, endings: [Ending], wider: [Cut], to url: URL) throws {
+        struct Person: Encodable { let name: String, github: String }
+        struct File: Encodable { let title: String, caption: String, width: Int, poster: Int, length: Int, credit: Person, idea: Person?, cards: [Card], sounds: [Sound], endings: [Ending], wider: [Cut] }
+        let kind = type(of: view)
+        let cards = Self.cards(view)
         let cr = kind.credit
         let idea = cr.ideaGithub.map { Person(name: cr.ideaName ?? $0, github: $0) }
-        let file = File(title: title, caption: view.liveCaption, poster: kind.posterTick, length: kind.length,
-                        credit: Person(name: cr.name, github: cr.github), idea: idea, cards: cards)
+        let file = File(title: title, caption: view.liveCaption, width: stageWidth, poster: kind.posterTick, length: view.playLength,
+                        credit: Person(name: cr.name, github: cr.github), idea: idea, cards: cards, sounds: Self.sounds(view), endings: endings, wider: wider)
         let enc = JSONEncoder(); enc.outputFormatting = [.sortedKeys]
         try enc.encode(file).write(to: url)
         print("wrote \(url.path) (\(cards.count) cards)")
     }
 
     /// Scenes as frame sheets for the website: every tick
-    /// of the 30 s script on a 96 × 12 stage, one sprite pixel per image
+    /// of the 30 s script on a `width` × 12 stage, one sprite pixel per image
     /// pixel, transparent, 15 frames to a row. The page draws them over its
     /// own black glass (and snow), so the bar and the site share one script.
-    static func exportScene(_ view: SceneView, to url: URL) throws {
-        let w = 96, h = 12, cols = 15, n = type(of: view).length
-        let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: w * cols, pixelsHigh: h * ((n + cols - 1) / cols),
-                                   bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-                                   colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+    static func exportScene(_ view: SceneView, ending: Int?, width w: Int, to url: URL) throws {
+        let h = 12, cols = 15
         view.u = 1; view.showsCaption = false
         view.frame = NSRect(x: 0, y: 0, width: w, height: h)
         // The website's fixed cut: the showcase roll, and a sample 5-hour bar.
         view.seed = type(of: view).showcaseSeed
         view.context = SceneContext(fivePercent: 86, fiveResetsAt: nil)
+        view.forcedEnding = ending
         view.restart()
+        let n = view.playLength
+        let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: w * cols, pixelsHigh: h * ((n + cols - 1) / cols),
+                                   bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                   colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
         NSGraphicsContext.current?.shouldAntialias = false

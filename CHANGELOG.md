@@ -11,7 +11,34 @@ section.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-05
+
+Clawdbar 1.0: idle scenes become cutscenes, the duel gets its biggest ending yet (in two cuts), and the limit rings get a legend you choose.
+
+### Added
+- **Cutscenes:** the new name for the short pixel-art films the bar plays while Claude is idle, in the menu, in Settings and on the website. Your settings carry over.
+- **Clawd Max**, the duel's rare ending (it replaces Golden mode). Red wins and walks away, the bar dims, a gong strikes: "NOT. DONE. YET." Blue hits a **LIMIT RESET** button, his tokens climb to "100,000,000,000 TOKENS", he powers up gold and fires a charged "CONTEXT CANNON" beam. Red is **DEPRECATED.**, and blue does a short victory dance. About 57 seconds, with its own sounds.
+- **Clawd Max: Special edition**, the same ending with two voice clips licensed from Toei Animation: red's "Nani?!" as the tokens start rising around blue, and "Omae wa mou shindeiru" over the charge, ending just as the beam fires. The clips are © Toei Animation, used with their permission (see `Resources/Sounds/CREDITS.md`). The original Clawd Max keeps its own sounds.
+- **VS breaker:** in the duel's close-up, a lightning seam splits the two fighters' eyes and a gold "VS" lands on it with its own sting.
+- **Every ending, on demand:** Settings → Try a cutscene plays a random ending, or pick one from a cutscene's menu (Duel: Draw, Blue K.O., Red K.O., Clawd Max, Clawd Max: Special edition; Heist: Getaway, Caught, Fortune; Limit boss: Reset clock, Last word). A Stop button ends it.
+- **Ring legend options** (Settings → Touch Bar → Ring legend): time left (`3h` for the 5-hour limit and `Sat` for the week, switching to hours on the reset day), reset times (`4:30` · `Mon 23:27`), or time left with the percentage used (`3h 42%` · `Sat 12%`).
+- **Your own sounds:** put a file named after a cue in `~/.clawdbar/sounds/` (for example `gong.wav` or `beam.mp3`) and your Mac plays it instead of the built-in one. Nothing leaves your Mac.
+- **Pitch just the idea:** the cutscene pitch form asks who builds it. Choose the maintainer and the issue is assigned automatically, built for the next release and credited to you.
+- **Website:** a Cutscenes page where every ending plays in a live preview bar (with sound, play and pause, and every limits style), a Contribute page, a FAQ, and a demo bar on the home page that cycles the limits styles and the mascots.
+- For contributors: `make scene-videos` records every cutscene and ending to MP4 with sound (`SCENE=` and `ENDING=` for just one), and `make scene-preview` takes `ENDING=`, `WIDTH=` and `TICKS=`.
+
+### Changed
+- **Rings:** the outer ring is now the 5-hour limit and the inner ring the week. "Rings + numbers" is now **Rings + legend**.
+- **Sleigh ride:** snowy pines line the stage at any width, leaving the middle open, a snowman by the path waves back at Clawd, and sleigh bells ring as the team arrives and leaves.
+- **Speech bubbles keep clear of the characters:** each one sits in free space beside its speaker, on whichever side is closer, and floats over someone lying down rather than hiding anyone.
+- **Cutscenes use the room on the bar:** each plays once through (longer endings get their full length), on a stage that stretches to whatever the limit bars or rings leave free.
+
+### Fixed
+- Switching **Play in** (Preview ↔ Touch Bar) in Settings, or starting a cutscene in the other place, now stops the one that was playing and its sounds. Closing Settings stops the preview's cutscene.
+
 ## [0.2.1] - 2026-12-04
+
+Two new scenes, the duel filmed like a showdown, limit rings, and scenes anyone can pitch without a Touch Bar.
 
 ### Added
 - **Two new scenes:**
@@ -46,6 +73,8 @@ section.
 
 ## [0.2.0] - 2026-12-04
 
+Idle scenes arrive, the bar follows parallel agents, any picture becomes a mascot, and Settings is redesigned.
+
 ### Added
 - **Scenes:** when nothing's happening the bar now takes turns between three shows over the status area, and the menu can start each one. Any Claude update, a tap, a permission prompt or dictation ends a scene at once.
   - **Sleigh ride** (1 Dec – 6 Jan): four reindeer pull Clawd's sledge along a snowy path while the bar's snow keeps falling. They stop, Clawd turns to wave at you, tosses a present onto the path, and the team takes off over a twinkling Christmas tree. Late at night Clawd looks drowsy.
@@ -73,7 +102,7 @@ section.
 
 ## [0.1.0] - 2026-12-01
 
-First public release.
+First public release: Claude Code's live status, plan limits, one-tap permissions, Talk and Clawd on the Touch Bar.
 
 ### On the Touch Bar
 - **Live status** from Claude Code hooks: rotating thinking words, the tool in plain words ("Editing LimitBarView.swift"), a turn timer, and a summary when done ("Done · 3 files edited"). After a minute it settles back to Ready.

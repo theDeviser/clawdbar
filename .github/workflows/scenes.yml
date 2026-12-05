@@ -1,6 +1,8 @@
 name: Scenes
 
-# Community scenes, from pitch to credit:
+# Community cutscenes (called scenes in the code), from pitch to credit:
+#   assign    a new pitch (an issue labelled "scene") that leaves the build to
+#             the maintainer is assigned to the repo owner
 #   accepted  the repo owner comments "LGTM" on a scene pitch (an issue
 #             labelled "scene"), or labels it "scene: accepted" by hand:
 #             label it "scene: accepted" + "next release" and thank the pitcher
@@ -16,7 +18,7 @@ on:
   issue_comment:
     types: [created]
   issues:
-    types: [labeled]
+    types: [opened, labeled]
   pull_request:
     paths:
       - "Sources/Clawdbar/TouchBar/Mascot/*View.swift"
@@ -29,6 +31,29 @@ permissions:
   contents: read
 
 jobs:
+  assign:
+    name: Assign idea-only pitches
+    if: github.event_name == 'issues' && github.event.action == 'opened' && contains(github.event.issue.labels.*.name, 'scene')
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Assign the maintainer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+          OWNER: ${{ github.repository_owner }}
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          # The form's "Who builds it?" answer is the first non-empty line after its heading.
+          who=$(printf '%s\n' "$BODY" | tr -d '\r' | awk '/^### Who builds it\?/{f=1; next} f && NF {print; exit}')
+          echo "Who builds it: ${who:-(not answered)}"
+          case "$who" in
+            Me,*) echo "The pitcher builds it; not assigning." ;;
+            *) gh issue edit "$NUMBER" --repo "$REPO" --add-assignee "$OWNER" ;;
+          esac
+
   accepted:
     name: Pitch accepted
     # LGTM counts only from the repo owner, on an issue (not a pull request)
@@ -40,7 +65,7 @@ jobs:
         && github.event.comment.user.login == github.repository_owner
         && contains(github.event.issue.labels.*.name, 'scene')
         && !contains(github.event.issue.labels.*.name, 'scene: accepted'))
-      || (github.event_name == 'issues' && github.event.label.name == 'scene: accepted')
+      || (github.event_name == 'issues' && github.event.action == 'labeled' && github.event.label.name == 'scene: accepted')
     runs-on: ubuntu-latest
     permissions:
       issues: write

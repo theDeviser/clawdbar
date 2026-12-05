@@ -1,0 +1,5 @@
+# Shows a "Sponsor" button on the repo once a line below is filled in.
+# Add your handle, remove the "#", and push; the website's button reads its
+# link from SUPPORT in docs/site.js.
+# github: [your-github-handle]   # GitHub Sponsors: no fees on personal accounts
+# ko_fi: your-ko-fi-handle       # one-off tips: no platform fee

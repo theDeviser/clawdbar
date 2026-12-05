@@ -10,7 +10,9 @@ import UniformTypeIdentifiers
 
 @main
 struct PreviewScene {
-    static let stage = NSSize(width: 240, height: 30)
+    /// The stage on the bar: about 290 pt with limit bars, 450 pt with rings
+    /// (WIDTH=… to try others).
+    static let stage = NSSize(width: Double(ProcessInfo.processInfo.environment["WIDTH"] ?? "") ?? 300, height: 30)
     static let scale: CGFloat = 2
 
     static func main() throws {
@@ -31,23 +33,32 @@ struct PreviewScene {
         ctx.fiveResetsAt = Date().addingTimeInterval(2 * 3600 + 14 * 60)
         v.context = ctx
         v.seed = seed
+        // ENDING=2 or ENDING="Clawd Max" plays that ending instead of the roll.
+        if let e = ProcessInfo.processInfo.environment["ENDING"], !e.isEmpty {
+            v.forcedEnding = Int(e) ?? type.endings.firstIndex { $0.lowercased() == e.lowercased() }
+        }
         v.restart()
+        let length = v.playLength
 
         // Key frames: every ~2 s, plus the middle of each speech bubble or caption.
-        var ticks = Array(stride(from: 10, to: type.length, by: 28))
+        var ticks = Array(stride(from: 10, to: length, by: 28))
         ticks += v.cards.map { ($0.from + $0.to) / 2 }
         ticks = Array(Set(ticks)).sorted()
+        // TICKS=96,389 renders just those frames.
+        if let list = ProcessInfo.processInfo.environment["TICKS"], !list.isEmpty {
+            ticks = list.split(separator: ",").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }
+        }
         try sheet(v, ticks: ticks, poster: type.posterTick).write(to: out.appendingPathComponent("\(entry.id).png"))
-        try gif(v, length: type.length, to: out.appendingPathComponent("\(entry.id).gif"))
+        try gif(v, length: length, to: out.appendingPathComponent("\(entry.id).gif"))
         let cards = v.cards.map { "  \($0.from)–\($0.to)  \($0.card.text)" }.joined(separator: "\n")
         // The GIF is silent: list the beats (what the bar does) and sounds by tick.
-        let cues = (0..<type.length).compactMap { t -> String? in
+        let cues = (0..<length).compactMap { t -> String? in
             let b = v.beat(at: t).map { "beat \($0)" }, s = v.sound(at: t).map { "sound \($0.rawValue)" }
             let parts = [b, s].compactMap { $0 }
             return parts.isEmpty ? nil : "  \(t)  " + parts.joined(separator: ", ")
         }.joined(separator: "\n")
         print("""
-        \(entry.title) (seed \(seed), poster tick \(type.posterTick), \(type.length) ticks)
+        \(entry.title) (seed \(seed), poster tick \(type.posterTick), \(length) ticks\(type.endings.isEmpty ? "" : ", endings: " + type.endings.joined(separator: " · ")))
         Bubbles and captions:
         \(cards.isEmpty ? "  none" : cards)
         Beats and sounds:

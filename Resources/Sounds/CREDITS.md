@@ -1,6 +1,6 @@
 # Sound credits
 
-The scene effects come from freely shared game-audio packs. Every source is
+The cutscene effects come from freely shared game-audio packs. Every source is
 released under **CC0 1.0** (public domain dedication,
 <https://creativecommons.org/publicdomain/zero/1.0/>). CC0 asks for no credit.
 We credit the authors anyway, with thanks.
@@ -19,10 +19,32 @@ and saved as 16-bit mono 44.1 kHz WAV.
 | `alarm.wav` | Interface Sounds → `maximize_006.ogg`, played twice | Kenney | [Interface Sounds](https://opengameart.org/content/interface-sounds) | CC0 |
 | `buzz.wav` | Interface Sounds → `error_006.ogg` | Kenney | [Interface Sounds](https://opengameart.org/content/interface-sounds) | CC0 |
 | `sparkle.wav` | Interface Sounds → `confirmation_003.ogg` | Kenney | [Interface Sounds](https://opengameart.org/content/interface-sounds) | CC0 |
+| `charge.wav` | Sci-Fi Sounds → `spaceEngineSmall_000.ogg`, layered with Sci-Fi Sounds → `engineCircular_002.ogg`, both pitched up over time with a rising volume ramp | Kenney | [Sci-Fi Sounds](https://opengameart.org/content/sci-fi-sounds) | CC0 |
+| `beam.wav` | Sci-Fi Sounds → `spaceEngineLarge_002.ogg` (softened), layered with Sci-Fi Sounds → `forceField_000.ogg` (twice) and `laserLarge_001.ogg` | Kenney | [Sci-Fi Sounds](https://opengameart.org/content/sci-fi-sounds) | CC0 |
+| `blip.wav` | Interface Sounds → `select_007.ogg` | Kenney | [Interface Sounds](https://opengameart.org/content/interface-sounds) | CC0 |
+| `click.wav` | Interface Sounds → `toggle_001.ogg`, layered with Interface Sounds → `drop_002.ogg` | Kenney | [Interface Sounds](https://opengameart.org/content/interface-sounds) | CC0 |
+| `bells.wav` | Wikimedia Commons → `Sleigh bells.wav` (a 1.4 s excerpt) | The Midnite Wolf | [Sleigh bells.wav](https://commons.wikimedia.org/wiki/File:Sleigh_bells.wav) | CC0 |
 
-Each linked OpenGameArt page lists the licence as CC0. The Sci-Fi Sounds and
-Interface Sounds packs also ship a `License.txt` that says "Creative Commons
-Zero, CC0". Kenney's packs are also on <https://kenney.nl>.
+## Licensed clips (not CC0, not under the MIT licence)
+
+`omae.wav` ("Omae wa mou shindeiru") and `nani.wav` ("Nani?!") play only in
+the duel's **Clawd Max: Special edition** ending. Both are © Toei Animation
+and are used with their permission. They are not covered by Clawdbar's MIT
+licence or by CC0: don't reuse them outside Clawdbar without Toei Animation's
+own permission. Each was converted to 16-bit mono 44.1 kHz WAV and lowered in
+volume to sit with the other cues. A special mention, and a personal
+favourite of the maintainer: thank you, Toei Animation.
+
+| File | Line | Rights holder | Licence |
+|---|---|---|---|
+| `omae.wav` | "Omae wa mou shindeiru" | Toei Animation | Used with permission |
+| `nani.wav` | "Nani?!" | Toei Animation | Used with permission |
+
+## Notes
+
+Each linked OpenGameArt and Wikimedia Commons page lists the licence as CC0.
+The Sci-Fi Sounds and Interface Sounds packs also ship a `License.txt` that
+says "Creative Commons Zero, CC0". Kenney's packs are also on <https://kenney.nl>.
 
 The other cues (`attention`, `done`, `rest`, `tap`, `talk-start`,
-`talk-stop`) are Clawdbar's own. `scripts/make-sounds.py` synthesises them.
+`talk-stop`, `heartbeat`, `gong`, `versus`) are Clawdbar's own. `scripts/make-sounds.py` synthesises them.

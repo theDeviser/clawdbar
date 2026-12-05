@@ -7,7 +7,7 @@
   <a href="https://github.com/theDeviser/clawdbar/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/theDeviser/clawdbar?color=black"></a>
   <a href="https://github.com/theDeviser/clawdbar/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/theDeviser/clawdbar/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/theDeviser/clawdbar/graphs/contributors"><img alt="Contributors" src="https://img.shields.io/github/contributors/theDeviser/clawdbar?color=D77757"></a>
-  <a href="https://github.com/theDeviser/clawdbar/pulls?q=is%3Apr+label%3Ascene+is%3Amerged"><img alt="Community scenes" src="https://img.shields.io/github/issues-pr-closed/theDeviser/clawdbar/scene?label=scenes%20merged&color=black"></a>
+  <a href="https://github.com/theDeviser/clawdbar/pulls?q=is%3Apr+label%3Ascene+is%3Amerged"><img alt="Community cutscenes" src="https://img.shields.io/github/issues-pr-closed/theDeviser/clawdbar/scene?label=cutscenes%20merged&color=black"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/github/license/theDeviser/clawdbar?color=blue"></a>
   <img alt="macOS 12+" src="https://img.shields.io/badge/macOS-12%2B-black">
   <img alt="Touch Bar MacBook Pro 2016–2022" src="https://img.shields.io/badge/Touch%20Bar-2016%E2%80%932022-black">
@@ -17,6 +17,11 @@
 is doing, how much of your plan is left, and answer permission prompts with one
 tap, without leaving the keyboard.
 
+It's a free, open-source (MIT) macOS menu-bar app for Touch Bar MacBook Pros
+(2016–2022). It shows Claude Code's live status, your 5-hour and weekly usage
+limits, Allow/Reject buttons and a dictation mic on the Touch Bar, for Claude Code
+in the terminal, Cursor, VS Code and Windsurf. It never goes online.
+
 <p align="center">
   <img src="docs/assets/demo.svg" alt="Animated demo: live status, permission buttons, plan limits, Talk and the Clawd mascot" width="100%">
 </p>
@@ -24,12 +29,12 @@ tap, without leaving the keyboard.
 ## What you get
 
 - **Live status:** `Reading AppDelegate.swift`, `Pondering…`, then `Done · 3 files edited`, with a timer. After a minute the bar settles back to Ready. Running several sessions? The one that needs you comes first, and tapping the status shows which project it is and brings its window forward.
-- **Plan limits:** how full your 5-hour and weekly limits are, and how long until each resets (`3h`, `2d`). Tap a bar for the exact time. Short on room? Switch to **Rings**: one small dial, 5-hour inside, week outside (Settings → Touch Bar → Limits style).
+- **Plan limits:** how full your 5-hour and weekly limits are, and how long until each resets (`3h`, `2d`). Tap a bar for the exact time. Short on room? Switch to **Rings**: one small dial, 5-hour outside, week inside, with an optional legend of when each resets (`3h` · `Sat`) (Settings → Touch Bar → Limits style).
 - **One-tap permissions:** **Allow Once · Always Allow · Reject**.
 - **Talk:** tap or hold the mic to dictate to Claude in Cursor, VS Code or the terminal. While you speak, the bar shows **Listening…**, then **Transcribing…**, with **Send** and **Clear** buttons right there.
 - **Clawd:** a mascot who acts out what Claude is doing: he carries files while Claude reads and hammers while it edits. Tap him for a trick; swipe him sideways to switch mascot. He has coffee in the morning and gets drowsy late at night. Choose an outfit, or [make your own mascot](#make-your-own-mascot).
 - **Limit breaks:** when a limit runs out, Clawd naps, the bar counts down to the reset, and suggests something to do away from the screen.
-- **Idle scenes:** leave the bar alone and it puts on a show, with speech bubbles, K.O.s and alternative endings, while your mascot turns to watch. [Five so far](#scenes). Any touch or Claude update ends it.
+- **Cutscenes:** leave the bar alone and it plays a pixel-art cutscene, with speech bubbles, K.O.s and alternative endings, while your mascot turns to watch. [Five so far](#cutscenes). Any touch or Claude update cuts straight back to work.
 - **Model and tokens:** an optional Model widget shows your default model and the session's mode, and opt-in token counts show your last session and today's total.
 - **Private by design:** no network access, no prompt text, no credentials. [More](#privacy).
 
@@ -72,11 +77,11 @@ Then:
 <details>
 <summary>Prefer a download?</summary>
 
-Get `Clawdbar-0.2.1.zip` from the [latest release](../../releases/latest),
+Get `Clawdbar-1.0.0.zip` from the [latest release](../../releases/latest),
 unzip it and run `./scripts/install.sh`. Until releases are notarized by Apple, macOS asks once:
 choose **System Settings → Privacy & Security → Open Anyway**. You can check
 that a download was built by this repo's CI with
-`gh attestation verify Clawdbar-0.2.1.zip --repo theDeviser/clawdbar`.
+`gh attestation verify Clawdbar-1.0.0.zip --repo theDeviser/clawdbar`.
 </details>
 
 ## Make it yours
@@ -88,7 +93,7 @@ Touch Bar. A full-size preview shows your bar as you change it:
 - Choose limit labels: time left (`3h`), reset time (`4:30`) or the window (`5h`).
 - Pick a mascot and outfit, and preview every mood.
 - Sounds: small chirps when Claude finishes or needs you while you're in another app (default), always, or off.
-- **Scenes & Seasons:** which idle scene plays and after how long, the winter theme, and a button to play any scene now.
+- **Cutscenes & Seasons:** which cutscene plays when idle and after how long, the winter theme, and a button to play any cutscene now.
 - **Advanced:** token counts, how old the usage numbers are, and diagnostics.
 
 ### Make your own mascot
@@ -111,25 +116,27 @@ can ship in the next release with your name on it.
 
 <p align="center"><img src="docs/assets/mascot-moods.png" alt="Clawd's moods, in plain, winter and propeller outfits, and Sparky" width="100%"></p>
 
-## Scenes
+## Cutscenes
 
-When the bar is idle, a 30-second comic-strip scene plays where the status
-sits. Watch them on the [Scenes page](https://thedeviser.github.io/clawdbar/scenes.html), or
-start one from the menu bar → **Scenes**.
+While Claude is idle, a short pixel-art cutscene plays where the status sits,
+using all the room the limits leave. Most have several endings: watch every one on the
+[Cutscenes page](https://thedeviser.github.io/clawdbar/cutscenes.html), or play any of them from
+Settings → Cutscenes & Seasons → Try a cutscene.
 
-| Scene | When | What happens | Made by |
+| Cutscene | When | What happens | Made by |
 |---|---|---|---|
 | **Parade** | Any time | Tempo drums the cast across the bar over falling confetti. | [@theDeviser](https://github.com/theDeviser) |
-| **Duel** | Any time; a **rematch** when two sessions finish within a minute | Ref's call, a close-up on the eyes, taunts, three clashes, then a bow or a K.O. Rarely, a golden comeback: *"This is the power of the Clawd."* The score is kept. | [@theDeviser](https://github.com/theDeviser) |
+| **Duel** | Any time; a **rematch** when two sessions finish within a minute | Ref's call, a VS close-up on the eyes, taunts, three clashes, then a bow or a K.O. Rarely, **Clawd Max**: the fallen fighter hits a usage reset, his tokens climb into the billions and a beam settles it. **Clawd Max: Special edition** is the same ending with voice clips licensed from Toei Animation. The score is kept. | [@theDeviser](https://github.com/theDeviser) |
 | **Limit boss** | Your 5-hour limit passes 80% | The limit climbs out of its bar as a monster as big as your usage, hits back with a 429, and shrinks into a clock showing your real reset time. | [@theDeviser](https://github.com/theDeviser) |
-| **The heist** | Late at night | One cookie, a laser grid and a guard's torch. Three endings. | [@theDeviser](https://github.com/theDeviser) |
-| **Sleigh ride** | 1 Dec – 6 Jan | Reindeer, a present tossed onto the path, and a take-off over the tree. | [@theDeviser](https://github.com/theDeviser) |
+| **The heist** | Late at night | One cookie, a laser grid and a guard's torch. Three endings: getaway, caught, fortune. | [@theDeviser](https://github.com/theDeviser) |
+| **Sleigh ride** | 1 Dec – 6 Jan | Reindeer and sleigh bells, a snowman waving by the pines, a present tossed onto the path, and a take-off over the tree. | [@theDeviser](https://github.com/theDeviser) |
 
-**Got a scene in you? No Touch Bar needed.**
+**Got a cutscene in you? No Touch Bar needed.** Two ways, on the [Contribute page](https://thedeviser.github.io/clawdbar/contribute.html):
 [Pitch it](https://github.com/theDeviser/clawdbar/issues/new?template=scene.yml) (the beats, the twist,
-how it plays with the bar) and you're credited for the idea when it ships. Or build it: run
+how it plays with the bar). Just an idea? Choose "The maintainer" and it's assigned to the
+maintainer and built for the next release, credited to you. Or build it: run
 `/clawdbar-scene` in Claude Code, preview with `make scene-preview SCENE=<id>` in your browser,
-and Claude opens the pull request. [How it works](https://thedeviser.github.io/clawdbar/scenes.html#make).
+and Claude opens the pull request.
 
 ## Sounds
 
@@ -148,10 +155,12 @@ app, so you don't have to keep watching the bar. Settings → Sounds offers Off
 and Always too, and the ▶︎ button plays a sample. In Settings, choosing a mood
 on the mascot stage plays its sound.
 
-Scenes have their own effects (clashes, hits, the K.O. bell), played softly,
+Cutscenes have their own effects (clashes, hits, the K.O. bell), played softly,
 from free CC0 packs by Kenney, qubodup and artisticdude
-([credits](Resources/Sounds/CREDITS.md)). Settings → Sounds → Scene sounds
-turns just those off.
+([credits](Resources/Sounds/CREDITS.md)). The duel's **Clawd Max: Special
+edition** adds two voice clips, © Toei Animation and used with their
+permission; they aren't covered by the MIT licence. Settings → Sounds → Cutscene
+sounds turns just those off.
 
 ## Privacy
 
@@ -207,16 +216,42 @@ number, and tagging `vX.Y.Z` makes CI build the universal app, attach a signed
 build record, and publish a GitHub Release with those notes. Homebrew users get
 it with `brew upgrade clawdbar && clawdbar-setup`.
 
-## For the Touch Bar crowd
+## For the love of open source and the Touch Bar community
 
 The Touch Bar shipped on MacBook Pros from 2016 to 2020, and on the 13-inch M1
 and M2 models, then quietly left. If you still have one, you're in a small,
 loyal crowd, and Clawdbar is a love letter to that strip of glass: it finally
 has something worth glancing at.
 
+It's free, MIT-licensed and built in the open. Every mascot and cutscene idea
+that ships is credited to the person who made or pitched it, on the website and
+in the release notes. Pitch one, draw one, fix a typo: it all counts.
+
+## FAQ
+
+**How do I see Claude Code on my MacBook Pro's Touch Bar?**
+Install Clawdbar (`brew install clawdbar && clawdbar-setup`, see [Install](#install)).
+It connects to Claude Code's hooks, so the bar shows what Claude is doing as soon as a session starts.
+
+**Which Claude Code setups work?** Claude Code in the terminal, Cursor, VS Code,
+Windsurf and VSCodium. Talk (dictation) works in Cursor, VS Code and the terminal.
+
+**Can I see my Claude usage limits on the Touch Bar?** Yes: the 5-hour and weekly
+limits, as bars or rings, with time to reset. They come from the usage cache Claude
+Code keeps on your Mac.
+
+**Does Clawdbar send my data anywhere?** No. The app has no network code, never reads
+your prompts or conversations, and CI fails any change that adds network access.
+
+**Is it free?** Yes, free and open source under the MIT License.
+
+**I don't have a Touch Bar. Can I still try it?** The [website](https://thedeviser.github.io/clawdbar/)
+runs a live copy of the bar in your browser, and you can pitch or build cutscenes without one.
+The app itself needs a Touch Bar MacBook Pro (2016–2022) on macOS 12 or later.
+
 ## Contributing
 
-Code, docs, mascots and scenes are all welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Code, docs, mascots and cutscenes are all welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 If Clawdbar made you smile, **[star the repo](https://github.com/theDeviser/clawdbar)**:
 it's how other Touch Bar owners find it.
 

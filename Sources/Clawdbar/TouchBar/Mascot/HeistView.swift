@@ -23,6 +23,7 @@ final class HeistView: SceneView {
     override var liveCaption: String { context.night ? "Midnight heist" : Self.caption }
     override class var posterTick: Int { 180 }
     override class var showcaseSeed: UInt64 { 3 }
+    override class var endings: [String] { ["Getaway", "Caught", "Fortune"] }
 
     enum Ending { case getaway, caught, fortune }
     private(set) var ending = Ending.getaway
@@ -30,8 +31,7 @@ final class HeistView: SceneView {
     private var stageW = 96
 
     override func reset() {
-        let r = rng.int(100)
-        ending = r < 55 ? .getaway : (r < 90 ? .caught : .fortune)
+        ending = [Ending.getaway, .caught, .fortune][pickEnding(weights: [55, 35, 10])]
         let coral = Self.clawd
         let off = max(0, (max(60, Int(bounds.width / u)) - 96) / 2)
         cards = [
