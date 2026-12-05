@@ -19,7 +19,7 @@ jobs:
       - name: Build (universal)
         run: make bundle ARCHS="arm64 x86_64"
       - name: Verify architectures
-        run: lipo -archs build/Clawdbar | grep -q "x86_64 arm64"
+        run: grep -q "x86_64 arm64" <<< "$(lipo -archs build/Clawdbar)"
       - name: Privacy guard (no network, transcripts, credentials, entitlements)
         run: ./scripts/privacy-check.sh
       - name: Check community mascots

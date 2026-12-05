@@ -79,7 +79,7 @@ jobs:
           if [ "$EVENT" = "issues" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           # The whole trimmed comment, or its first line, is "LGTM" (any case).
           first=$(printf '%s\n' "$COMMENT" | tr -d '\r' | sed -e '/^[[:space:]]*$/d' | head -1 | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')
-          if printf '%s' "$first" | grep -qixE 'lgtm'; then
+          if grep -qixE 'lgtm' <<< "$first"; then
             echo "go=true" >> "$GITHUB_OUTPUT"
           else
             echo "Not an LGTM comment; nothing to do."

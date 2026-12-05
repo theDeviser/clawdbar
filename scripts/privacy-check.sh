@@ -3,7 +3,7 @@
 # read transcripts/credentials, or carry entitlements. Run by CI on every
 # push and PR; run it locally with `make privacy` after `make`.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 fail=0
 check() { # description, extended regex — must NOT match in Sources/
   local hits
@@ -28,7 +28,7 @@ if [ -x "$bin" ]; then
   linked=$(otool -L "$bin" | grep -E 'Network\.framework|WebKit|CFNetwork' || true)
   if [ -n "$linked" ]; then echo "✗ links network frameworks:"; echo "$linked"; fail=1; else echo "✓ no network frameworks linked"; fi
   ents=$(codesign -d --entitlements - --xml build/Clawdbar.app 2>/dev/null | tr -d '\0')
-  if echo "$ents" | grep -q '<key>'; then echo "✗ unexpected entitlements:"; echo "$ents"; fail=1; else echo "✓ no entitlements"; fi
+  if grep -q '<key>' <<< "$ents"; then echo "✗ unexpected entitlements:"; echo "$ents"; fail=1; else echo "✓ no entitlements"; fi
   sig=$(codesign -dv build/Clawdbar.app 2>&1)
   if [[ "$sig" == *flags=*runtime* ]]; then echo "✓ hardened runtime"; else echo "✗ hardened runtime off"; fail=1; fi
 else

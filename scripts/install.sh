@@ -111,7 +111,7 @@ fi
 # doesn't fix that, so clear it: the new build asks once, fresh.
 # (Not needed when the app is signed with a real certificate: its approval
 # carries over.)
-if codesign -dv "$APP_DEST" 2>&1 | grep -q 'Signature=adhoc'; then
+if grep -q 'Signature=adhoc' <<< "$(codesign -dv "$APP_DEST" 2>&1)"; then
   tccutil reset Accessibility dev.clawdbar.app >/dev/null 2>&1 || true
 fi
 
