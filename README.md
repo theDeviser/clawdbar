@@ -81,11 +81,11 @@ Then:
 <details>
 <summary>Prefer a download?</summary>
 
-Get `Clawdbar-1.1.0.zip` from the [latest release](../../releases/latest),
+Get `Clawdbar-1.1.1.zip` from the [latest release](../../releases/latest),
 unzip it and run `./scripts/install.sh`. Until releases are notarized by Apple, macOS asks once:
 choose **System Settings → Privacy & Security → Open Anyway**. You can check
 that a download was built by this repo's CI with
-`gh attestation verify Clawdbar-1.1.0.zip --repo theDeviser/clawdbar`.
+`gh attestation verify Clawdbar-1.1.1.zip --repo theDeviser/clawdbar`.
 </details>
 
 ## Make it yours

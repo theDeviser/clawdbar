@@ -11,9 +11,19 @@ section.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-06
+
+A fix for the side project's music, and a blog and a 404 page for the website.
+
+### Added
+
+- Website: a **Blog & posts** page (in the footer) for write-ups, launch posts and videos, starting with "Claude Code on the Touch Bar: how Clawdbar works".
+- Website: a 404 page where Clawd searches the bar for the missing page, then offers three Touch Bar buttons: Take me home, Watch a cutscene, Report link.
+
 ### Changed
 
 - Website: the footer now reads "Built with ♥ and Claude Code", with the pixel heart in place of the word.
+- README: current Touch Bar screenshots, with the limit rings and Clawd's town.
 
 ### Fixed
 
