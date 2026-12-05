@@ -34,9 +34,12 @@ def main():
         sys.exit(f"{sys.argv[1]}: no <footer> to replace")
     lines = page.splitlines(keepends=True)
     cut = next((i for i, l in enumerate(lines) if l.startswith("<nav")), 0)
+    # A <base> (the 404 page's) must come before every link in <head>.
+    base = [l for l in lines[:cut] if l.startswith("<base ")]
+    rest = [l for l in lines[:cut] if not l.startswith("<base ")]
     out = sys.stdout
-    out.write(HEAD)
-    out.write("".join(lines[:cut]))
+    out.write(HEAD.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n' + "".join(base), 1))
+    out.write("".join(rest))
     out.write("</head>\n<body>\n")
     out.write("".join(lines[cut:]))
     out.write("\n</body>\n</html>\n")

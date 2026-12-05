@@ -109,6 +109,9 @@ site:
 	python3 scripts/wrap-page.py docs/special-mentions-page.html > docs/special-mentions.html
 	python3 scripts/wrap-page.py docs/contact-page.html > docs/contact.html
 	python3 scripts/wrap-page.py docs/dmca-page.html > docs/dmca.html
+	python3 scripts/wrap-page.py docs/blog-page.html > docs/blog.html
+	python3 scripts/wrap-page.py docs/blog-claude-code-on-the-touch-bar-page.html > docs/blog-claude-code-on-the-touch-bar.html
+	python3 scripts/wrap-page.py docs/404-page.html > docs/404.html   # GitHub Pages serves it for any missing page
 	python3 scripts/make-changelog.py CHANGELOG.md docs/changelog-page.html > $(BUILD)/changelog-body.html
 	python3 scripts/wrap-page.py $(BUILD)/changelog-body.html > docs/changelog.html
 	# The page's old address (before scenes were called cutscenes) forwards to the new one.
