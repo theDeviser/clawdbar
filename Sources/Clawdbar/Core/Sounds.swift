@@ -61,11 +61,13 @@ enum Sounds {
         // The recorded "HUSS HUSS, HUSS!" carries its own bit of "Numbers":
         // it slots into the song, which steps aside for exactly the clip's
         // length and carries on from where it was, with no gap.
-        if cue == .huss, let m = musicPlayer, m.isPlaying {
-            m.pause()
+        if cue == .huss, musicRunning, let m = musicPlayer {
+            m.pause(); musicRunning = false
             let wait = cache[cue]?.duration ?? 1
+            musicStepsAsideUntil = Date().addingTimeInterval(wait)
             DispatchQueue.main.asyncAfter(deadline: .now() + wait) {
-                if musicWanted, musicPlayer === m, !m.isPlaying { m.resume() }
+                musicStepsAsideUntil = nil
+                if musicWanted { music(true) }
             }
         }
     }
@@ -99,16 +101,25 @@ enum Sounds {
     /// Settings → Sounds → Side project music volume; changes apply at once.
     static var musicVolume: Float = 0.2 { didSet { musicPlayer?.volume = musicVolume } }
     private static var musicWanted = false
+    /// Our own record of the song's state: NSSound.isPlaying stays true while
+    /// a sound is paused, so it can't tell "paused" from "playing".
+    private static var musicStarted = false, musicRunning = false
+    /// While the recorded "HUSS HUSS, HUSS!" plays, the song waits.
+    private static var musicStepsAsideUntil: Date?
     static func music(_ on: Bool) {
         musicWanted = on && mode != .off && musicURL != nil
-        guard on, mode != .off, let url = musicURL else { musicPlayer?.pause(); return }
+        guard on, mode != .off, let url = musicURL else {
+            if musicRunning { musicPlayer?.pause(); musicRunning = false }
+            return
+        }
         if musicPlayer == nil {
             musicPlayer = NSSound(contentsOf: url, byReference: true)
             musicPlayer?.loops = true
             musicPlayer?.volume = musicVolume
         }
-        guard let m = musicPlayer, !m.isPlaying else { return }
-        if !m.resume() { m.play() }
+        guard let m = musicPlayer, !musicRunning, (musicStepsAsideUntil ?? .distantPast) <= Date() else { return }
+        if musicStarted { m.resume() } else { m.play(); musicStarted = true }
+        musicRunning = true
     }
 
     /// Your own sound for a cue, if you've put one in ~/.clawdbar/sounds/

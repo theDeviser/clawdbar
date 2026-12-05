@@ -11,6 +11,10 @@ section.
 
 ## [Unreleased]
 
+### Fixed
+
+- The side project's music no longer goes quiet for good after the first "HUSS HUSS, HUSS!"; it now carries on right after the clip, as intended.
+
 ## [1.1.0] - 2026-12-06
 
 Clawdbar 1.1: while your agent works, Clawd keeps you company. He builds a little town on the bar, with music; mascots can now be requested with just a picture; and the limit rings are the default.
