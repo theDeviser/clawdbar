@@ -41,8 +41,9 @@ in the terminal, Cursor, VS Code and Windsurf. It never goes online.
 - **Model and tokens:** an optional Model widget shows your default model and the session's mode, and opt-in token counts show your last session and today's total.
 - **Private by design:** no network access, no prompt text, no credentials. [More](#privacy).
 
-![The real Touch Bar: Clawd, the mic, live status, and both limits](docs/assets/touchbar-status.png)
+![The real Touch Bar: Clawd, the mic, live status, and both limits as rings](docs/assets/touchbar-status.png)
 ![A permission prompt: Allow Once, Always Allow, Reject](docs/assets/touchbar-permission.png)
+![Clawd's side project: the town he builds while Claude works](docs/assets/touchbar-town.png)
 
 ## Install
 
