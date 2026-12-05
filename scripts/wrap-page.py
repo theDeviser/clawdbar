@@ -7,8 +7,11 @@ A page source starts with its head material (<title>, <meta>, <link>, <style>,
 JSON-LD) and its body begins at the first line starting with "<nav". The head
 part goes into <head>, where search engines read the title, description,
 canonical link and structured data; the rest goes into <body>. A page without
-a <nav> line goes into <body> whole.
+a <nav> line goes into <body> whole. The page's <footer>…</footer> is replaced
+by the shared site footer, docs/footer.html.
 """
+import os
+import re
 import sys
 
 HEAD = """<!doctype html>
@@ -24,7 +27,12 @@ HEAD = """<!doctype html>
 
 
 def main():
-    lines = open(sys.argv[1], encoding="utf-8").read().splitlines(keepends=True)
+    page = open(sys.argv[1], encoding="utf-8").read()
+    footer = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "footer.html"), encoding="utf-8").read()
+    page, n = re.subn(r"<footer\b.*?</footer>", lambda m: footer.strip(), page, count=1, flags=re.S)
+    if n != 1:
+        sys.exit(f"{sys.argv[1]}: no <footer> to replace")
+    lines = page.splitlines(keepends=True)
     cut = next((i for i, l in enumerate(lines) if l.startswith("<nav")), 0)
     out = sys.stdout
     out.write(HEAD)

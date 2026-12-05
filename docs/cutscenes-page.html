@@ -1,11 +1,11 @@
 <title>Cutscenes for Claude Code on the Touch Bar · Clawdbar</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Clawdbar's cutscenes: pixel-art short films that play on your MacBook Pro Touch Bar while Claude Code is idle. A duel with five endings, a limit boss made of your real 5-hour usage, a cookie heist, a parade and a sleigh ride. Watch every ending here.">
+<meta name="description" content="Clawdbar's cutscenes on the MacBook Pro Touch Bar: while your agent works, Clawd keeps you company, building a little town one block for every step Claude Code takes. When Claude goes quiet: a duel with five endings, a limit boss made of your real usage, a cookie heist, a parade and a sleigh ride.">
 <link rel="canonical" href="https://thedeviser.github.io/clawdbar/cutscenes.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Clawdbar">
 <meta property="og:title" content="Clawdbar Cutscenes: cinema on your Touch Bar">
-<meta property="og:description" content="Pixel-art cutscenes with speech bubbles, K.O.s and alternative endings, starring Claude Code's Clawd on the MacBook Pro Touch Bar. Pitch or build your own.">
+<meta property="og:description" content="While your agent works, Clawd keeps you company: pixel-art cutscenes on the MacBook Pro Touch Bar, with speech bubbles, K.O.s and alternative endings. Pitch or build your own.">
 <meta property="og:url" content="https://thedeviser.github.io/clawdbar/cutscenes.html">
 <meta property="og:image" content="https://thedeviser.github.io/clawdbar/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -13,9 +13,9 @@
 <meta property="og:image:alt" content="Clawdbar on a MacBook Pro Touch Bar: the Clawd mascot, Claude Code's live status and plan limits">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Clawdbar Cutscenes: cinema on your Touch Bar">
-<meta name="twitter:description" content="Pixel-art cutscenes that play on the MacBook Pro Touch Bar while Claude Code is idle.">
+<meta name="twitter:description" content="While your agent works, Clawd keeps you company: pixel-art cutscenes on the MacBook Pro Touch Bar.">
 <meta name="twitter:image" content="https://thedeviser.github.io/clawdbar/assets/og.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Clawdbar Cutscenes","url":"https://thedeviser.github.io/clawdbar/cutscenes.html","description":"Pixel-art cutscenes that play on the MacBook Pro Touch Bar while Claude Code is idle, with every ending.","isPartOf":{"@type":"WebSite","name":"Clawdbar","url":"https://thedeviser.github.io/clawdbar/"},"about":{"@type":"SoftwareApplication","name":"Clawdbar","applicationCategory":"DeveloperApplication","operatingSystem":"macOS"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Clawdbar","item":"https://thedeviser.github.io/clawdbar/"},{"@type":"ListItem","position":2,"name":"Cutscenes","item":"https://thedeviser.github.io/clawdbar/cutscenes.html"}]}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Clawdbar Cutscenes","url":"https://thedeviser.github.io/clawdbar/cutscenes.html","description":"Pixel-art cutscenes on the MacBook Pro Touch Bar: Clawd builds a town while Claude Code works, and short films play when it's idle, with every ending.","isPartOf":{"@type":"WebSite","name":"Clawdbar","url":"https://thedeviser.github.io/clawdbar/"},"about":{"@type":"SoftwareApplication","name":"Clawdbar","applicationCategory":"DeveloperApplication","operatingSystem":"macOS"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Clawdbar","item":"https://thedeviser.github.io/clawdbar/"},{"@type":"ListItem","position":2,"name":"Cutscenes","item":"https://thedeviser.github.io/clawdbar/cutscenes.html"}]}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Silkscreen&display=swap">
@@ -89,6 +89,12 @@ header p.lede { color: var(--muted); font-size: 18px; max-width: 60ch; margin-to
 .tb .mic { flex: none; width: calc(var(--pt) * 44); height: calc(var(--pt) * 30); border-radius: calc(var(--pt) * 6); background: #3B3B3B; display: grid; place-items: center; }
 .tb .mic svg { width: calc(var(--pt) * 12); height: calc(var(--pt) * 15); fill: #fff; }
 /* the status area: the cutscene plays over it, 6 pt short of the limits as in the app */
+.tb .wstat, .tb .wtime { display: none; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tb .wstat { width: calc(var(--pt) * 150); font: 600 calc(var(--pt) * 14) var(--body); color: #fff; }
+.tb .wstat.done { color: #30D158; }
+.tb .wtime { width: calc(var(--pt) * 44); font: 400 calc(var(--pt) * 12) var(--mono); color: #B8B8B8; }
+.tb.working .wstat, .tb.working .wtime { display: block; }
+.tb.working .stagebox { padding-right: 0; }
 .tb .stagebox { flex: 1 1 0; min-width: 0; height: calc(var(--pt) * 30); padding-right: calc(var(--pt) * 6); }
 .tb .stagebox canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 .tb .limit { flex: none; width: calc(var(--pt) * 88); height: calc(var(--pt) * 28); display: flex; align-items: center; padding: 0 calc(var(--pt) * 3); gap: calc(var(--pt) * 4); }
@@ -104,7 +110,8 @@ header p.lede { color: var(--muted); font-size: 18px; max-width: 60ch; margin-to
 .tb .rings .legend { display: none; font: 600 calc(var(--pt) * 11) / calc(var(--pt) * 13) var(--mono); color: #fff; white-space: nowrap; }
 .tb .rings .legend b { display: block; font-weight: 600; }
 .tb[data-limits="rings"] .rings, .tb[data-limits="legend"] .rings { display: flex; }
-.tb[data-limits="legend"] .rings { width: calc(var(--pt) * 64); }
+.tb[data-limits="legend"] .rings { width: calc(var(--pt) * 100); }
+.tb .rings .legend .t { color: #B8B8B8; font-weight: 500; }
 .tb[data-limits="legend"] .rings .legend { display: block; }
 .tb[data-limits="rings"] .limit, .tb[data-limits="legend"] .limit { display: none; }
 /* ▲ ▼ beside the limits: Bars → Rings → Rings + legend; 16 pt wide */
@@ -197,12 +204,6 @@ header p.lede { color: var(--muted); font-size: 18px; max-width: 60ch; margin-to
 .btn.ghost { border: 1px solid var(--line); color: var(--fg); }
 .btn.ghost:hover { border-color: var(--coral); }
 main.wrap { padding-bottom: 64px; }
-footer { border-top: 1px solid var(--line); padding-block: 32px 48px; }
-footer p { font-size: 13px; color: var(--muted); }
-footer .wrap { display: grid; gap: 12px; }
-footer .flinks { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; }
-footer .flinks a { color: var(--fg); text-decoration: none; }
-footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink); text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
@@ -218,22 +219,24 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
   <div class="wrap">
     <p class="eyebrow">Cutscenes</p>
     <h1>Cinema on your Touch Bar.</h1>
-    <p class="lede">When Claude Code goes quiet, your MacBook Pro Touch Bar plays a short pixel-art cutscene where the status sits. Any update or a tap cuts straight back to work. Pick one below and it plays on the bar, at the size of the real thing.</p>
+    <p class="lede">While your agent works, Clawd keeps you company: beside Claude Code's status and timer, he builds a little town, one block for every step Claude takes, then hands back with “Your turn!”. When Claude goes quiet, a short pixel-art film plays instead. Pick one below and it plays on the bar, at the size of the real thing.</p>
     <p class="crowd"><span class="px" aria-hidden="true"></span>Made for the Touch Bar crowd, open to everyone. No Touch Bar needed to add one. <a href="contribute.html" data-track="contribute_click" data-prop-where="cutscenes_header">Make a cutscene →</a></p>
   </div>
 </header>
 
 <section class="theater" id="theater" aria-label="Touch Bar preview">
   <div class="wrap">
-    <div class="tb" id="tb" data-limits="bars">
+    <div class="tb" id="tb" data-limits="legend">
       <div class="x" aria-hidden="true">✕</div>
       <div class="app">
         <canvas class="mascot" id="mascot" width="22" height="12" aria-hidden="true"></canvas>
         <div class="mic" aria-hidden="true"><svg viewBox="0 0 12 16"><rect x="3" y="0" width="6" height="10" rx="3"/><path d="M1 7a5 5 0 0 0 10 0" stroke="#fff" stroke-width="1.6" fill="none"/><rect x="5.2" y="12" width="1.6" height="3"/></svg></div>
+        <span class="wstat" id="wstat" aria-hidden="true"></span>
         <div class="stagebox" id="stagebox"><canvas id="stage" role="img" aria-label="Cutscene"></canvas></div>
+        <span class="wtime" id="wtime" aria-hidden="true"></span>
         <div class="limit" aria-hidden="true"><span class="lab">3h</span><span class="track"><span class="fill" style="width:42%"></span></span><span class="val">42%</span></div>
         <div class="limit" aria-hidden="true"><span class="lab">4d</span><span class="track"><span class="fill" style="width:27%"></span></span><span class="val">12%</span></div>
-        <div class="rings" aria-hidden="true"><svg viewBox="0 0 26 26"><circle class="trk" cx="13" cy="13" r="11.25"/><path class="arc" id="arcFive"/><circle class="trk" cx="13" cy="13" r="5.75"/><path class="arc" id="arcWeek"/></svg><span class="legend"><b>3h</b><b id="lgWeek">Sat</b></span></div>
+        <div class="rings" aria-hidden="true"><svg viewBox="0 0 26 26"><circle class="trk" cx="13" cy="13" r="11.25"/><path class="arc" id="arcFive"/><circle class="trk" cx="13" cy="13" r="5.75"/><path class="arc" id="arcWeek"/></svg><span class="legend"><b><span class="t">3h</span> 42%</b><b><span class="t" id="lgWeek">Sat</span> 12%</b></span></div>
         <div class="cycle" role="group" aria-label="Limits style">
           <button type="button" id="lookPrev" aria-label="Previous limits style" data-track="limits_style" data-prop-where="cutscenes"><svg viewBox="0 0 8 5" aria-hidden="true"><path d="M4 0 8 5H0z"/></svg></button>
           <button type="button" id="lookNext" aria-label="Next limits style" data-track="limits_style" data-prop-where="cutscenes"><svg viewBox="0 0 8 5" aria-hidden="true"><path d="M0 0h8L4 5z"/></svg></button>
@@ -258,7 +261,7 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
   <section class="reel" id="reel" aria-label="The cutscenes"></section>
 </main>
 
-<footer><div class="wrap"><p class="flinks"><a href="https://github.com/theDeviser/clawdbar" target="_blank" rel="noopener">GitHub</a><a href="cutscenes.html" aria-current="page">Cutscenes</a><a href="contribute.html">Contribute</a><a href="changelog.html">Changelog</a></p><p>Clawd is the mascot of Claude Code, drawn here as fan art. Clawdbar is an independent project, not affiliated with or endorsed by Anthropic. Community mascots and cutscenes belong to their creators and are shared under the MIT License.</p><p class="nudge">Like it? <a href="https://github.com/theDeviser/clawdbar" target="_blank" rel="noopener" data-track="star_click" data-prop-where="footer">Star it on GitHub</a>, or <a href="contribute.html">add a mascot or a cutscene</a>.</p><p class="privacy">This site counts visits with PostHog, without cookies. The app itself never goes online.</p></div></footer>
+<footer></footer>
 <script src="site.js"></script>
 <script src="sprites.js"></script>
 <script src="scenes.js"></script>
@@ -275,6 +278,10 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
   // scenes/<id>.json, exported from the app (the parade has no sheet). A
   // cutscene with one ending gives its line in `twist`.
   const REEL = [
+    { id: "side-project", tag: "While Claude works · as long as the task", title: "Clawd's side project", working: true,
+      story: "Claude works on yours; Clawd works on his. Beside the status and the timer he builds a little town, <b>one block for every step Claude takes</b>: hammer for edits, blueprint for reading, “…” while it thinks. In this town, everyone parties… and Clawd lays bricks. “HUSS HUSS” “HUSS!” When Claude finishes, the lights come on and he hands back: “Your turn!”",
+      twist: "The town is kept between tasks, so it grows as you work together. Music: “Numbers” by Temporex.",
+      alt: "Clawd's side project: a small Clawd builds stone cabins, trees and lamps beside Claude Code's status" },
     { id: "duel", tag: "All year · 5 endings · new cut in 1.0", title: "Duel", start: "blue-k-o",
       story: "The referee calls for a clean fight. A hooded blue Clawd and a visored red one lock eyes, a <b>VS</b> cracks the bar in two, and the trash talk begins. Blades ignite, sparks fly, and the lock in the middle shakes the whole strip. Then fate picks who walks away.",
       endings: {
@@ -311,7 +318,7 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
   ];
   // The release each cutscene first shipped in, or "next" once merged but not
   // yet released; and what's new in this release. Missing: no badge.
-  const RELEASES = { parade: "0.1", sleigh: "0.2", duel: "0.2", boss: "0.2.1", heist: "0.2.1" };
+  const RELEASES = { "side-project": "next", parade: "0.1", sleigh: "0.2", duel: "0.2", boss: "0.2.1", heist: "0.2.1" };
   const NEW = {};
   const release = id => { const r = RELEASES[id];
     return (r ? (r === "next" ? `<span class="rel next">Next release</span>` : `<span class="rel">Since ${esc(r)}</span>`) : "")
@@ -319,6 +326,7 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
   const badge = (p, idea) => `<a class="badge${idea ? " idea" : ""}" href="https://github.com/${esc(p.github)}" target="_blank" rel="noopener" title="${idea ? "Idea by " : "Made by "}${esc(p.name)}">`
     + (idea ? "💡 idea " : `<span class="av"><img src="https://github.com/${esc(p.github)}.png?size=40" alt="" loading="lazy" data-i="${esc((p.name || p.github)[0])}"></span>`)
     + `@${esc(p.github)}</a>`;
+  const MUSIC = `<p class="mention"><b>Music:</b> “Numbers” by Temporex. <a href="special-mentions.html">Credits</a></p>`;
   const MENTION = `<p class="mention"><b>Special mention:</b> Special edition voices © Toei Animation, used with permission, and the maintainer's favourite. Not MIT-licensed.</p>`;
 
   $("#reel").innerHTML = REEL.map(s => `<article class="card" id="${s.id}" aria-labelledby="t-${s.id}">
@@ -328,7 +336,7 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
         <p class="story">${s.story}</p>
         <button type="button" class="more" aria-expanded="false" hidden>Read more</button>
         <div class="ends"><div class="chips" role="group" aria-label="${esc(s.title)} endings"></div><p class="twist"></p></div>
-        <div class="foot"><div class="badges" data-badges>${release(s.id)}</div>${s.id === "duel" ? MENTION : ""}</div>
+        <div class="foot"><div class="badges" data-badges>${release(s.id)}</div>${s.id === "duel" ? MENTION : s.id === "side-project" ? MUSIC : ""}</div>
       </div></article>`).join("") + `<article class="card make" aria-labelledby="makeTitle">
       <div class="shot blank" aria-hidden="true"><span>Your cutscene here</span></div>
       <div class="body">
@@ -359,7 +367,8 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
 
   // ---- the limits look, cycled by ▲ ▼ as on the home page: Bars → Rings → Rings + legend
   const LOOKS = [["bars", "Bars"], ["rings", "Rings"], ["legend", "Rings + legend"]];
-  let look = 0;
+  let look = 2;   // Rings + legend, the app's default
+  tb.dataset.limits = LOOKS[look][0];
   const arc = (r, p) => { const a = Math.max(8, 3.6 * p) * Math.PI / 180, x = (13 + r * Math.sin(a)).toFixed(2), y = (13 - r * Math.cos(a)).toFixed(2); return `M13 ${13 - r}A${r} ${r} 0 ${a > Math.PI ? 1 : 0} 1 ${x} ${y}`; };
   $("#arcFive").setAttribute("d", arc(11.25, 42)); $("#arcWeek").setAttribute("d", arc(5.75, 12));
   const sat = new Date(); sat.setDate(sat.getDate() + (6 - sat.getDay() + 7) % 7 || 7);
@@ -444,6 +453,30 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
   }
   if (!reduce) setInterval(refresh, 250);
 
+  // ---- the side project's bar: a made-up task's status and timer, in step
+  // with the 30 s cut (as the app does: status cut to a fixed width, the town
+  // between it and the timer), and its background music with the sound on.
+  const wstat = $("#wstat"), wtime = $("#wtime");
+  const STEPS = [[0, "Reading Settings.swift"], [70, "Editing TouchBar.swift"], [110, "Running the tests"],
+                 [150, "Pondering…"], [200, "Editing Tests.swift"], [260, "Running the tests"], [300, "Editing README.md"]];
+  const clock = s => s < 60 ? s + "s" : Math.floor(s / 60) + "m " + String(s % 60).padStart(2, "0") + "s";
+  const music = new Audio("sounds/numbers.mp3"); music.loop = true; music.volume = 0.2; music.preload = "none";
+  let musicOk = true; music.addEventListener("error", () => { musicOk = false; });
+  function work() {
+    const on = tb.classList.contains("working") && player?.now;
+    const t = on ? (reduce ? 250 : player.now()) : 0;
+    if (on) {
+      const done = t >= 360;
+      wstat.textContent = done ? "Done · 3 files edited" : STEPS.filter(x => x[0] <= t).pop()[1];
+      wstat.classList.toggle("done", done);
+      wtime.textContent = clock(48 + Math.floor(Math.min(t, 360) / 15));
+    }
+    const play = on && musicOk && soundOn && !reduce && player.state() === "playing" && !document.hidden;
+    if (play && music.paused) music.play().catch(() => {});
+    if (!play && !music.paused) music.pause();
+  }
+  if (!reduce) setInterval(work, 100);
+
   // ---- what's playing
   const stage = $("#stage");
   let player = null, current = { id: null, ending: null };
@@ -454,6 +487,7 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
     ClawdbarScenes.sound.stop();
     const same = current.id === id && player?.ending;   // another ending of the cutscene that's on
     current = { id, ending: slug || null };
+    tb.classList.toggle("working", !!s.working); work();   // the side project keeps the status and timer
     if (same) player.ending(slug || null, s.endings?.[slug]?.t);
     else if (s.parade) { player?.stop(); player = ClawdbarScenes.parade(stage); }
     else {

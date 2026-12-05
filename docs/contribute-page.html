@@ -111,12 +111,6 @@ header p.lede { color: var(--muted); font-size: 18px; max-width: 52ch; margin-to
 @media (max-width: 960px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .step:nth-child(2)::after { display: none; } }
 @media (max-width: 560px) { .steps { grid-template-columns: minmax(0, 1fr); } .step::after { display: none; } .glass { aspect-ratio: 5 / 1; } }
 @media (max-width: 760px) { .mascot { grid-template-columns: minmax(0, 1fr); } .mascot .actions { justify-content: flex-start; } }
-footer { border-top: 1px solid var(--line); padding-block: 32px 48px; }
-footer p { font-size: 13px; color: var(--muted); }
-footer .wrap { display: grid; gap: 12px; }
-footer .flinks { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; }
-footer .flinks a { color: var(--fg); text-decoration: none; }
-footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink); text-decoration: underline; }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); background: var(--key); color: var(--key-fg); padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; transition: .25s; pointer-events: none; z-index: 20; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -176,11 +170,11 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
   <section class="mascot" aria-labelledby="mascotTitle">
     <canvas id="clawd" width="22" height="12" aria-hidden="true"></canvas>
     <div>
-      <h2 id="mascotTitle">Rather draw a mascot?</h2>
-      <p>Add a picture in Settings, or run <code>/clawdbar-mascot</code>. It acts out every mood.</p>
+      <h2 id="mascotTitle">Want your own mascot?</h2>
+      <p>Send a picture of your character. Claude draws it in every mood and posts the previews on the issue for you to pick. Or make one yourself in Settings, or with <code>/clawdbar-mascot</code>.</p>
     </div>
     <div class="actions">
-      <a class="btn ghost" href="mascots.html#join" data-track="contribute_click" data-prop-way="mascot">Make a mascot</a>
+      <a class="btn ghost" href="https://github.com/theDeviser/clawdbar/issues/new?template=mascot.yml" target="_blank" rel="noopener" data-track="contribute_click" data-prop-way="mascot-request">Send a picture</a>
     </div>
   </section>
 
@@ -193,7 +187,7 @@ footer .flinks a:hover, footer .flinks a[aria-current] { color: var(--coral-ink)
   </section>
 </main>
 
-<footer><div class="wrap"><p class="flinks"><a href="https://github.com/theDeviser/clawdbar" target="_blank" rel="noopener">GitHub</a><a href="cutscenes.html">Cutscenes</a><a href="contribute.html" aria-current="page">Contribute</a><a href="changelog.html">Changelog</a></p><p>Clawd is the mascot of Claude Code, drawn here as fan art. Clawdbar is an independent project, not affiliated with or endorsed by Anthropic. Community mascots and cutscenes belong to their creators and are shared under the MIT License.</p><p class="nudge">Like it? <a href="https://github.com/theDeviser/clawdbar" target="_blank" rel="noopener" data-track="star_click" data-prop-where="footer">Star it on GitHub</a>, or <a href="contribute.html">add a mascot or a cutscene</a>.</p><p class="privacy">This site counts visits with PostHog, without cookies. The app itself never goes online.</p></div></footer>
+<footer></footer>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="site.js"></script>

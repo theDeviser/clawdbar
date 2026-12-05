@@ -10,8 +10,7 @@
 //  * The Star button shows the repo's live star count (one request per visit).
 //  * Support links (nav, footer, [data-support] on a page): shown only once
 //    SUPPORT.url is set, clicks counted as support_click.
-//  * The footer's special mention: the duel's licensed voice clips, credited
-//    to Toei Animation on every page.
+//  * The shared footer (docs/footer.html): marks the current page's link.
 (() => {
   "use strict";
   // The one place to turn counting on: the project's public API key (starts
@@ -37,6 +36,7 @@
       autocapture: true,
       capture_pageview: true,
       capture_pageleave: true,
+      capture_performance: { web_vitals: true },   // page speed (LCP, INP, CLS, FCP); no personal data
       person_profiles: "never",
       ip: false,
     });
@@ -75,18 +75,17 @@ nav.top .sup + .gh { margin-left: -14px; }
     const link = (place, html, cls) => `<a${cls ? ` class="${cls}"` : ""} href="${SUPPORT.url.replace(/"/g, "&quot;")}" target="_blank" rel="noopener" data-track="support_click" data-prop-place="${place}">${html}</a>`;
     const star = document.querySelector("nav.top .gh");
     star?.insertAdjacentHTML("beforebegin", link("nav", `${heart}<span class="lbl">Support</span>`, "sup").replace("<a ", '<a aria-label="Support Clawdbar" '));
-    const nudge = document.querySelector("footer .nudge");
-    nudge?.insertAdjacentHTML("afterend", `<p class="nudge sup-line">Enjoying it? ${link("footer", SUPPORT.label.replace(/</g, "&lt;") + " Clawdbar")}</p>`);
+    const slot = document.querySelector("footer .sf-support");
+    if (slot) { slot.innerHTML = link("footer", SUPPORT.label.replace(/</g, "&lt;") + " Clawdbar"); slot.hidden = false; }
     document.querySelectorAll("[data-support]").forEach(el => {
       el.querySelectorAll("a[data-support-link]").forEach(a => { a.href = SUPPORT.url; a.target = "_blank"; a.rel = "noopener"; });
       el.hidden = false;
     });
   }
 
-  // Special mention, after the footer's privacy line on every page. The
-  // clips are © Toei Animation, used with permission, and not MIT licensed.
-  document.querySelector("footer .privacy")?.insertAdjacentHTML("beforebegin",
-    `<p class="special"><b>Special mention:</b> thank you, Toei Animation. The “Omae wa mou shindeiru” and “Nani?!” voice clips in the duel's <a href="cutscenes.html#duel">Clawd Max: Special edition</a> are © Toei Animation, used with their permission, and a personal favourite of the maintainer. They aren't covered by Clawdbar's MIT License.</p>`);
+  // The footer marks the page you're on.
+  const here = location.pathname.split("/").pop() || "index.html";
+  document.querySelectorAll("footer.sf a[href]").forEach(a => { if (a.getAttribute("href") === here) a.setAttribute("aria-current", "page"); });
 
   // Star count on [data-stars], shown as "★ 12" (cached for the visit; stays
   // plain "Star" if nothing answers). shields.io first: it caches GitHub's

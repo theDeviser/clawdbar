@@ -24,6 +24,9 @@ __pycache__/
 /docs/cutscenes.html
 /docs/contribute.html
 /docs/changelog.html
+/docs/special-mentions.html
+/docs/contact.html
+/docs/dmca.html
 /docs/sprites.js
 /docs/scenes/
 /docs/sounds/
@@ -34,3 +37,6 @@ __pycache__/
 
 # Original audio the licensed clips were cut from (the bundled WAVs live in Resources/Sounds)
 /audios/
+
+# Local scene archives
+/touchbar-scenes.zip

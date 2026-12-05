@@ -125,7 +125,9 @@ enum ExportSprites {
                 endings.append(Ending(name: name, slug: slug, length: v.playLength, cards: cards(v), sounds: sounds(v), frames: "\(entry.id)-\(slug).png"))
             }
             var wider: [Cut] = []
-            for w in widerStages {
+            // The side project plays in the gap between the status and the
+            // timer, so it gets the narrower stages that leaves too.
+            for w in widerStages + (entry.whileWorking ? workingStages : []) {
                 let v = entry.type.init(frame: .zero)
                 let file = "\(entry.id)-w\(w).png"
                 try exportScene(v, ending: nil, width: w, to: dir.appendingPathComponent(file))
@@ -147,6 +149,9 @@ enum ExportSprites {
     /// dial (175) and with the dial and its legend (163).
     static let stageWidth = 115
     static let widerStages = [163, 175]
+    /// The gap the side project gets on the website's bar (status 150 pt,
+    /// timer 44 pt): with limit bars, the rings, and the rings and legend.
+    static let workingStages = [44, 70, 96]
     /// The showcase roll at another stage width, for a bar with rings.
     struct Cut: Encodable { let width: Int, length: Int, cards: [Card], frames: String }
     struct Card: Encodable { let from: Int, to: Int, text: String, kind: String, x: Int?, y: Int?, color: String }

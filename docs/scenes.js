@@ -46,7 +46,21 @@ window.ClawdbarScenes = (() => {
   const FONT = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const cache = {};
-  const json = id => fetch("scenes/" + id + ".json").then(r => r.ok ? r.json() : null).catch(() => null);
+  // Scene data comes from scenes/<id>.json. Opened from disk (file://), the
+  // browser refuses fetch, so it falls back to scenes/meta.js (the same data
+  // as a script, written by make site); without it, sheets would be sliced
+  // at the wrong width.
+  let bundle = null;
+  const fallback = () => bundle || (bundle = new Promise(ok => {
+    if (window.CLAWDBAR_SCENE_META) return ok(window.CLAWDBAR_SCENE_META);
+    const s = document.createElement("script");
+    s.src = "scenes/meta.js";
+    s.onload = () => ok(window.CLAWDBAR_SCENE_META || {});
+    s.onerror = () => ok({});
+    document.head.appendChild(s);
+  }));
+  const json = id => (location.protocol === "file:" ? Promise.reject() : fetch("scenes/" + id + ".json").then(r => r.ok ? r.json() : Promise.reject()))
+    .catch(() => fallback().then(all => all[id] || null));
   const sheet = file => cache[file] || (cache[file] = new Promise((ok, fail) => {
     const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = "scenes/" + file;
   }));
@@ -66,8 +80,9 @@ window.ClawdbarScenes = (() => {
       ctx = new AC(); out = ctx.createGain(); out.gain.value = 0.45; out.connect(ctx.destination);
       return ctx;
     };
-    const buffer = name => buffers[name] || (buffers[name] = fetch("sounds/" + name + ".wav")
-      .then(r => r.ok ? r.arrayBuffer() : Promise.reject())
+    // A cue's file: .wav, or .mp3 for recorded ones.
+    const load = (name, ext) => fetch("sounds/" + name + ext).then(r => r.ok ? r.arrayBuffer() : Promise.reject());
+    const buffer = name => buffers[name] || (buffers[name] = load(name, ".wav").catch(() => load(name, ".mp3"))
       .then(b => new Promise((ok, fail) => init().decodeAudioData(b, ok, fail)))
       .catch(() => null));
     function cue(name) {
@@ -268,6 +283,7 @@ window.ClawdbarScenes = (() => {
       pause() { if (ended) return; paused = true; if (opts.sound) sound.stop(); },
       resume() { if (ended) this.restart(); else paused = false; },
       state: () => ended ? "ended" : paused ? "paused" : "playing",
+      now: () => tickAt(tick),
       stop,
       // Switch to one ending's cut (its own sheet); null goes back to the default.
       ending(slug, still) {
