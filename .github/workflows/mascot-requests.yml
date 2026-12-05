@@ -1,0 +1,187 @@
+name: Mascot requests
+
+# Community mascots from a picture, from request to credit. The drawing is
+# done by the maintainer, locally: make mascot-request ISSUE=n, the
+# mascot-request skill in Claude Code, then make mascot-post ISSUE=n posts
+# the drafts on the issue. Nothing here runs Claude or needs an API key.
+#   welcome   a new "New mascot" issue: assign it to the repo owner and tell
+#             the requester what happens next
+#   approve   the repo owner comments "LGTM v2" on it: take v2 from the
+#             owner's own drafts comment, add mascots/<id>/sprite.json with
+#             the issue's name, story and credit plus a CHANGELOG line, and
+#             open a pull request that closes the issue on merge
+#   credit    that pull request is merged: thank the requester on the issue
+# Untrusted text (issue bodies, comments, user names) only ever reaches the
+# scripts through environment variables, and only the repo owner's comments
+# can trigger anything.
+#
+# Optional secret MASCOT_PR_TOKEN (fine-grained: contents + pull requests
+# write on this repo only): pull requests opened with the default token don't
+# start CI, so without it close and reopen the PR to run the checks.
+on:
+  issues:
+    types: [opened, labeled]
+  issue_comment:
+    types: [created]
+  pull_request_target:
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  welcome:
+    name: Welcome the request
+    if: github.event_name == 'issues' && github.event.action == 'opened' && contains(github.event.issue.labels.*.name, 'mascot')
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Assign the maintainer and say what's next
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+          OWNER: ${{ github.repository_owner }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          gh label create "mascot: draw" --repo "$REPO" --color D77757 --description "Queued for drawing by the maintainer" 2>/dev/null || true
+          gh issue edit "$NUMBER" --repo "$REPO" --add-assignee "$OWNER"
+          if grep -qE 'https://(github\.com/user-attachments/assets/|(private-)?user-images\.githubusercontent\.com/)' <<< "$BODY"; then
+            msg="Thanks @$AUTHOR! The maintainer checks every picture first, then Claude draws three pixel versions of your character and posts every mood here, so you can pick one or ask for changes."
+          else
+            msg="Thanks @$AUTHOR! There's no image attached yet: edit the issue and drag your picture into **Reference image**, and the maintainer will start the drawing."
+          fi
+          gh issue comment "$NUMBER" --repo "$REPO" --body "$msg"
+
+  approve:
+    name: Open the pull request
+    if: >-
+      github.event_name == 'issue_comment'
+      && !github.event.issue.pull_request
+      && github.event.comment.user.login == github.repository_owner
+      && github.event.comment.author_association == 'OWNER'
+      && contains(github.event.issue.labels.*.name, 'mascot')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Is it an LGTM, and for which version?
+        id: lgtm
+        env:
+          COMMENT: ${{ github.event.comment.body }}
+        run: |
+          first=$(printf '%s\n' "$COMMENT" | tr -d '\r' | sed -e '/^[[:space:]]*$/d' | head -1 | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')
+          if [[ $first =~ ^[Ll][Gg][Tt][Mm][[:space:]]+[Vv]?([1-9])$ ]]; then
+            echo "variant=v${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          elif grep -qixE 'lgtm' <<< "$first"; then
+            echo "variant=ask" >> "$GITHUB_OUTPUT"
+          else
+            echo "Not an LGTM; nothing to do."
+          fi
+      - name: Which one?
+        if: steps.lgtm.outputs.variant == 'ask'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: gh issue comment "$NUMBER" --repo "$REPO" --body "Which version? Reply \`LGTM v1\`, \`LGTM v2\` or \`LGTM v3\`."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: startsWith(steps.lgtm.outputs.variant, 'v')
+        with:
+          token: ${{ secrets.MASCOT_PR_TOKEN || github.token }}
+      - name: Build the mascot file and open the pull request
+        if: startsWith(steps.lgtm.outputs.variant, 'v')
+        env:
+          GH_TOKEN: ${{ secrets.MASCOT_PR_TOKEN || github.token }}
+          REPO: ${{ github.repository }}
+          VARIANT: ${{ steps.lgtm.outputs.variant }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          d=build/mascot-request
+          mkdir -p build
+          # The newest drafts comment posted by the repo owner (make mascot-post)
+          # says where the drawings are. Anyone else's comments are ignored.
+          marker=$(gh api --paginate "repos/$REPO/issues/$ISSUE_NUMBER/comments" \
+            --jq ".[] | select(.user.login == \"$OWNER\" and .author_association == \"OWNER\") | .body" \
+            | grep -oE '<!-- clawdbar-mascot-drafts commit=[0-9a-f]{40} dir=[0-9]+/[0-9-]+ -->' | tail -1 || true)
+          if [ -z "$marker" ]; then
+            gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body "There are no drafts on this issue yet. Draw them first: \`make mascot-request ISSUE=$ISSUE_NUMBER\`, then \`make mascot-post ISSUE=$ISSUE_NUMBER\`."
+            exit 0
+          fi
+          commit=$(printf '%s' "$marker" | sed -E 's/.*commit=([0-9a-f]{40}).*/\1/')
+          dir=$(printf '%s' "$marker" | sed -E 's/.*dir=([0-9]+\/[0-9-]+).*/\1/')
+          [ "${dir%%/*}" = "$ISSUE_NUMBER" ] || { echo "::error::drafts belong to another issue"; exit 1; }
+          git fetch --quiet origin mascot-previews
+          # Only drafts that really are on the previews branch.
+          git merge-base --is-ancestor "$commit" FETCH_HEAD || { echo "::error::$commit isn't on mascot-previews"; exit 1; }
+          python3 scripts/mascot-request.py brief "$d" > "$d.out"
+          if ! git show "$commit:$dir/$VARIANT.json" > "$d/$VARIANT.json" 2>/dev/null; then
+            gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body "There's no \`$VARIANT\` in the latest drafts."
+            exit 0
+          fi
+          id=$(sed -n 's/^id=//p' "$d.out")
+          # Don't overwrite a mascot that already ships.
+          if [ -e "mascots/$id" ] && ! grep -q "#$ISSUE_NUMBER" <<< "$(git log --format=%s -1 -- "mascots/$id")"; then id="$id-$ISSUE_NUMBER"; fi
+          python3 scripts/mascot-request.py finalize "$d" "$d/$VARIANT.json" "mascots/$id/sprite.json"
+          python3 scripts/check-mascot.py "mascots/$id/sprite.json"
+          python3 scripts/mascot-request.py changelog "$d" CHANGELOG.md
+          name=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["name"])' "$d/meta.json")
+          branch="mascot/$ISSUE_NUMBER-$id"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add "mascots/$id/sprite.json" CHANGELOG.md
+          git commit -m "Mascot: $name (#$ISSUE_NUMBER)" -m "Drawn by Claude from @$ISSUE_AUTHOR's image ($VARIANT)."
+          git push --force origin "$branch"
+          raw="https://raw.githubusercontent.com/$REPO/$commit/$dir"
+          {
+            echo "Adds **$name** (\`mascots/$id/sprite.json\`), requested in #$ISSUE_NUMBER and drawn by Claude from the requester's image ($VARIANT), with the name, story and credit from the issue."
+            echo
+            echo "![$name, every mood]($raw/$VARIANT.gif)"
+            echo
+            echo "[Every mood, frame by frame]($raw/$VARIANT.png)"
+            echo
+            echo "Mascot: @$ISSUE_AUTHOR (#$ISSUE_NUMBER)"
+            echo
+            echo "Closes #$ISSUE_NUMBER"
+          } > "$d/pr.md"
+          gh label create "mascot: accepted" --repo "$REPO" --color 30D158 --description "Mascot approved; pull request open" 2>/dev/null || true
+          pr=$(gh pr list --repo "$REPO" --head "$branch" --state open --json url -q '.[0].url')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --repo "$REPO" --body-file "$d/pr.md"
+          else
+            pr=$(gh pr create --repo "$REPO" --head "$branch" --title "Mascot: $name" --body-file "$d/pr.md" --label mascot --label community)
+          fi
+          gh issue edit "$ISSUE_NUMBER" --repo "$REPO" --add-label "mascot: accepted" --remove-label "mascot: drafts" || true
+          gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body "Approved! $VARIANT is now a pull request: $pr. It ships with the next release, credited to @$ISSUE_AUTHOR on the mascot gallery and in the release notes."
+
+  credit:
+    name: Credit the requester
+    if: github.event_name == 'pull_request_target' && github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Thank them on the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          line=$(printf '%s\n' "$BODY" | grep -oE '^Mascot: @[A-Za-z0-9-]{1,39} \(#[0-9]+\)' | head -1 || true)
+          if [ -z "$line" ]; then echo "No 'Mascot: @handle (#issue)' line; nothing to credit."; exit 0; fi
+          handle=$(printf '%s' "$line" | sed -E 's/^Mascot: @([A-Za-z0-9-]+).*/\1/')
+          issue=$(printf '%s' "$line" | sed -E 's/.*\(#([0-9]+)\)$/\1/')
+          gh label create "shipped" --repo "$REPO" --color 30D158 --description "Built and merged" 2>/dev/null || true
+          gh issue comment "$issue" --repo "$REPO" --body "Merged in #$PR. Your mascot goes out with the next release, credited to @$handle in Settings → Character and on the mascot gallery. Thank you!"
+          gh issue edit "$issue" --repo "$REPO" --add-label "shipped" || true
+          gh issue close "$issue" --repo "$REPO" --reason completed || true

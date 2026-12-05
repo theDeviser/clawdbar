@@ -25,8 +25,8 @@ jobs:
         run: |
           changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
           echo "$changed"
-          bad=$(echo "$changed" | grep -vE '^mascots/[a-z0-9-]+/sprite\.json$' || true)
-          if [ -n "$bad" ]; then echo "::error::A mascot PR may only add or change mascots/<id>/sprite.json. Also changed: $bad"; exit 1; fi
+          bad=$(echo "$changed" | grep -vE '^(mascots/[a-z0-9-]+/sprite\.json|CHANGELOG\.md)$' || true)
+          if [ -n "$bad" ]; then echo "::error::A mascot PR may only add or change mascots/<id>/sprite.json (and CHANGELOG.md). Also changed: $bad"; exit 1; fi
       - name: Validate and preview
         run: python3 scripts/check-mascot.py --summary "$GITHUB_STEP_SUMMARY" mascots/*/sprite.json
 

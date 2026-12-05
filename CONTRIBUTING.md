@@ -78,7 +78,29 @@ opening a PR:
 ## Donate a mascot
 
 Community mascots ship inside the app, so everyone can pick them from
-Settings → Mascot. To add one:
+Settings → Mascot.
+
+**Easiest: send a picture.** Open a [New mascot](../../issues/new?template=mascot.yml)
+issue, drag in an image of your character and say a few words about it. No
+code and no pixel art needed:
+
+1. The issue is assigned to the maintainer, who looks at every picture first.
+   Anything not work-safe, or not yours to share, is closed without drawing.
+2. The maintainer draws it with Claude Code on their own Mac (no AI runs in
+   CI): `make mascot-request ISSUE=<n>`, the `mascot-request` skill in
+   `.claude/skills/`, then `make mascot-post ISSUE=<n>`, which posts three
+   versions with every mood on the issue.
+3. Pick one or ask for changes, and the maintainer redraws.
+4. The maintainer comments `LGTM v2` (or v1, v3). The **Mascot requests**
+   workflow opens a pull request that adds `mascots/<id>/sprite.json` with
+   your name, story and credit from the issue, and closes the issue when it
+   merges.
+
+One to three pictures of the same character work, e.g. a front and a side
+view. Run the same renderer locally with
+`make mascot-preview SPRITE=mascots/<id>/sprite.json`.
+
+**Or make it yourself:**
 
 1. **Make it.** Use Settings → **New Mascot…** and the `/clawdbar-mascot`
    command (Claude draws it from your picture), or write `sprite.json` by hand.
@@ -88,11 +110,10 @@ Settings → Mascot. To add one:
 2. **Try it.** Put it in `~/.clawdbar/mascots/<id>/`, click **Reload**, and
    watch every mood on the stage and on your Touch Bar.
 3. **Check it.** Run `make mascots`. CI runs the same check.
-4. **Send it in**, either way:
-   - **Issue:** open a [New mascot](../../issues/new?template=mascot.yml) issue and paste the file. A maintainer turns it into a PR.
-   - **Pull request:** add only `mascots/<id>/sprite.json`, with `"name"`, `"author"`, `"github"` (your username) and `"description"`, and for the gallery profile a `"role"`, a `"catchphrase"` and a short `"story"`.
+4. **Send it in** as a pull request that adds only `mascots/<id>/sprite.json`
+   (and, if you like, its CHANGELOG line), with `"name"`, `"author"`, `"github"` (your username) and `"description"`, and for the gallery profile a `"role"`, a `"catchphrase"` and a short `"story"`.
 
-   Either way, the **Mascot check** workflow validates the file, makes sure
+   Either way (request or pull request), the **Mascot check** workflow validates the file, makes sure
    nothing outside that folder changed, and prints a pixel preview in the
    check's summary. PRs are labelled `mascot` automatically. When the check
    is green and a maintainer approves, it's merged and ships in the next

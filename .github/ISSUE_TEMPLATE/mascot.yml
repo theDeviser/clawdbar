@@ -1,40 +1,100 @@
 name: New mascot
-description: Donate a mascot to ship with Clawdbar (it'll be credited to you)
+description: Send a picture of your character. Claude turns it into a Touch Bar mascot that ships with Clawdbar, credited to you.
 title: "Mascot: "
 labels: ["mascot", "community"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for drawing one! The easiest path: Clawdbar → Settings → **New Mascot…**, then `/clawdbar-mascot <name>` in Claude Code. Your file is in `~/.clawdbar/mascots/<name>/sprite.json`.
-        Prefer a pull request? Add `mascots/<name>/sprite.json`, and the **Mascot check** runs on it automatically.
+        Your mascot sits at the left of the Touch Bar, next to Claude Code's status, and acts out what Claude is doing: thinking, reading, building, asking for you, done, listening while you dictate, and asleep when a plan limit runs out. It's pixel art, at most **22 × 12 pixels** on a black strip, so simple shapes and bold colours work best. See the [mascot gallery](https://thedeviser.github.io/clawdbar/mascots.html) for the feel.
+
+        **No code needed. Just attach a picture.** What happens next:
+        1. The maintainer looks at every picture first. Anything not work-safe, or not yours to share, is closed without drawing.
+        2. Claude draws three pixel versions of your character and posts previews of every mood here.
+        3. Say which one you like, or what to change. When the maintainer approves one, it becomes a pull request, credited to you.
+
+        Already have a `sprite.json`? Open a pull request with `mascots/<id>/sprite.json` instead; see [CONTRIBUTING](https://github.com/theDeviser/clawdbar/blob/main/CONTRIBUTING.md#donate-a-mascot).
   - type: input
     id: name
-    attributes: { label: Mascot name, placeholder: Sunny }
+    attributes:
+      label: Mascot name
+      description: Up to 24 characters. It shows in Settings and in the gallery.
+      placeholder: Rex
+    validations: { required: true }
+  - type: textarea
+    id: image
+    attributes:
+      label: Reference image
+      description: |
+        Drag in one to three pictures of the same character (PNG, JPEG, GIF or WebP, under 10 MB each). A clear view on a plain background works best.
+        Two pictures? Great: Claude combines them, e.g. a front view for the face and a side view for the tail. A third can show it in a pose that helps with a mood, like asleep or celebrating.
+        Sketches, photos of a plush, or your own pixel art are all fine. Only your character, please: no people, no other characters, no logos.
+      placeholder: Drop your pictures here.
     validations: { required: true }
   - type: input
-    id: github
-    attributes: { label: Your GitHub username (for the credit and avatar), placeholder: octocat }
-    validations: { required: true }
-  - type: textarea
     id: description
-    attributes: { label: One line about it, placeholder: A cheerful pup in a propeller beanie. }
+    attributes:
+      label: One line about it
+      description: Shown under its name in the gallery.
+      placeholder: A tiny green dino who chews through bugs.
     validations: { required: true }
   - type: textarea
-    id: sprite
+    id: story
     attributes:
-      label: sprite.json
-      description: Paste the whole file. Check it first with `python3 scripts/check-mascot.py sprite.json`.
-      render: json
+      label: Its personality
+      description: Two or three sentences. Who is it, and how does it act while Claude works? This becomes its gallery story.
+      placeholder: Rex hatched inside a stack trace and has been eating bugs ever since. He stomps when tests pass and hides behind his tail when a limit runs out.
     validations: { required: true }
+  - type: textarea
+    id: moods
+    attributes:
+      label: How it acts (optional)
+      description: |
+        Ideas for any of its moods. Anything you skip, Claude makes up.
+        idle (waiting) · thinking · working (reading, searching) · building (editing, running commands) · alert (needs you) · happy (done) · listening (you're dictating) · resting (a limit ran out)
+      placeholder: |
+        building: chomps on a bug
+        resting: curls up with its tail over its nose
+  - type: input
+    id: keep
+    attributes:
+      label: Must-keep details (optional)
+      description: The things that make it yours, even at 22 pixels wide.
+      placeholder: Orange spikes on the back, one bigger tooth
+  - type: input
+    id: role
+    attributes:
+      label: Job title (optional)
+      description: For its gallery profile.
+      placeholder: Bug exterminator
+  - type: input
+    id: catchphrase
+    attributes:
+      label: Catchphrase (optional)
+      placeholder: Every bug is a snack.
+  - type: dropdown
+    id: cutscenes
+    attributes:
+      label: Can it appear in cutscenes too?
+      description: Community mascots can get a cameo in the pixel-art cutscenes, like Tempo leading the parade. You'd be credited there too.
+      options:
+        - Yes, it can join the cast
+        - Only as a mascot on the bar
+    validations: { required: true }
+  - type: input
+    id: credit
+    attributes:
+      label: Credit me as (optional)
+      description: The name shown with the credit. Your GitHub username is always linked; leave this empty to use just that.
+      placeholder: Alex Doe
   - type: checkboxes
     id: terms
     attributes:
       label: Ground rules
       options:
-        - label: It's my own design, not another company's character, logo or mascot, and not traced from someone else's art.
+        - label: It's my own character, or I have the rights to it. It isn't another company's character, logo or mascot, or someone else's art.
           required: true
-        - label: It's kind and work-safe, and readable on the black Touch Bar.
+        - label: It's kind and work-safe.
           required: true
-        - label: I'm happy for it to be MIT-licensed and credited to me.
+        - label: I'm happy for the pixel mascot to be MIT-licensed and credited to me. My original image stays mine.
           required: true
