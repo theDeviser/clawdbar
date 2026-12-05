@@ -11,8 +11,8 @@
 class Clawdbar < Formula
   desc "Claude Code's live status, plan limits and permission buttons on the Touch Bar"
   homepage "https://github.com/theDeviser/clawdbar"
-  url "https://github.com/theDeviser/clawdbar/archive/refs/tags/v0.2.1.tar.gz"
-  sha256 "364cccc4a6261b9fba71b0723a5bffe1aa7add69a04ad604c48728947e795ee4"
+  url "https://github.com/theDeviser/clawdbar/archive/refs/tags/v1.0.0.tar.gz"
+  sha256 "796b963ac0d24d430f2194fd435a4c24bdadb4552a0c593ee82217cc579b4516"
   license "MIT"
   head "https://github.com/theDeviser/clawdbar.git", branch: "main"
 
