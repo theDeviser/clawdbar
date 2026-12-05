@@ -11,6 +11,10 @@ section.
 
 ## [Unreleased]
 
+### Changed
+
+- Website: the footer now reads "Built with ♥ and Claude Code", with the pixel heart in place of the word.
+
 ### Fixed
 
 - The side project's music no longer goes quiet for good after the first "HUSS HUSS, HUSS!"; it now carries on right after the clip, as intended.
