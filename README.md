@@ -15,7 +15,9 @@
 
 **Clawdbar puts Claude Code on your MacBook Pro's Touch Bar.** [Try it in your browser →](https://thedeviser.github.io/clawdbar/) See what Claude
 is doing, how much of your plan is left, and answer permission prompts with one
-tap, without leaving the keyboard.
+tap, without leaving the keyboard. **While your agent works, Clawd keeps you
+company:** beside the status and the timer he builds a little town, one block for
+every step Claude takes, so there's something calm to watch instead of your phone.
 
 It's a free, open-source (MIT) macOS menu-bar app for Touch Bar MacBook Pros
 (2016–2022). It shows Claude Code's live status, your 5-hour and weekly usage
@@ -29,11 +31,12 @@ in the terminal, Cursor, VS Code and Windsurf. It never goes online.
 ## What you get
 
 - **Live status:** `Reading AppDelegate.swift`, `Pondering…`, then `Done · 3 files edited`, with a timer. After a minute the bar settles back to Ready. Running several sessions? The one that needs you comes first, and tapping the status shows which project it is and brings its window forward.
-- **Plan limits:** how full your 5-hour and weekly limits are, and how long until each resets (`3h`, `2d`). Tap a bar for the exact time. Short on room? Switch to **Rings**: one small dial, 5-hour outside, week inside, with an optional legend of when each resets (`3h` · `Sat`) (Settings → Touch Bar → Limits style).
+- **Plan limits:** one small dial, 5-hour ring outside, week inside, with a legend of time left and how much is used (`3h 42%` · `Sat 12%`). Tap it for the exact resets. Prefer bars, or the dial on its own? Settings → Touch Bar → Limits style and Ring legend.
 - **One-tap permissions:** **Allow Once · Always Allow · Reject**.
 - **Talk:** tap or hold the mic to dictate to Claude in Cursor, VS Code or the terminal. While you speak, the bar shows **Listening…**, then **Transcribing…**, with **Send** and **Clear** buttons right there.
 - **Clawd:** a mascot who acts out what Claude is doing: he carries files while Claude reads and hammers while it edits. Tap him for a trick; swipe him sideways to switch mascot. He has coffee in the morning and gets drowsy late at night. Choose an outfit, or [make your own mascot](#make-your-own-mascot).
 - **Limit breaks:** when a limit runs out, Clawd naps, the bar counts down to the reset, and suggests something to do away from the screen.
+- **Clawd's side project:** while Claude works (after 30 seconds), Clawd builds a little town between the status and the timer, a block for every step Claude takes, and hands back with "Your turn!" when it's done. A permission request or a question cuts straight to the bar. [More](#cutscenes).
 - **Cutscenes:** leave the bar alone and it plays a pixel-art cutscene, with speech bubbles, K.O.s and alternative endings, while your mascot turns to watch. [Five so far](#cutscenes). Any touch or Claude update cuts straight back to work.
 - **Model and tokens:** an optional Model widget shows your default model and the session's mode, and opt-in token counts show your last session and today's total.
 - **Private by design:** no network access, no prompt text, no credentials. [More](#privacy).
@@ -77,11 +80,11 @@ Then:
 <details>
 <summary>Prefer a download?</summary>
 
-Get `Clawdbar-1.0.0.zip` from the [latest release](../../releases/latest),
+Get `Clawdbar-1.1.0.zip` from the [latest release](../../releases/latest),
 unzip it and run `./scripts/install.sh`. Until releases are notarized by Apple, macOS asks once:
 choose **System Settings → Privacy & Security → Open Anyway**. You can check
 that a download was built by this repo's CI with
-`gh attestation verify Clawdbar-1.0.0.zip --repo theDeviser/clawdbar`.
+`gh attestation verify Clawdbar-1.1.0.zip --repo theDeviser/clawdbar`.
 </details>
 
 ## Make it yours
@@ -111,12 +114,37 @@ and give yours a name if you like. So far there's **Tempo**, the drum major who
 leads the parade, and **Sunny**, a pup in a propeller beanie with a swirl
 lollipop. Meet them, with their backstories, in the
 [mascot gallery](https://thedeviser.github.io/clawdbar/mascots.html).
-**Made one you love?** [Donate it](CONTRIBUTING.md#donate-a-mascot), and it
-can ship in the next release with your name on it.
+**Have a character of your own?** You don't need to draw pixels: attach a
+picture to a [New mascot](https://github.com/theDeviser/clawdbar/issues/new?template=mascot.yml)
+request. Claude draws three versions and posts every mood on the issue, and the
+one you pick ships in the next release with your name on it. Made one already?
+[Donate it](CONTRIBUTING.md#donate-a-mascot).
 
 <p align="center"><img src="docs/assets/mascot-moods.png" alt="Clawd's moods, in plain, winter and propeller outfits, and Sparky" width="100%"></p>
 
 ## Cutscenes
+
+### While your agent works: Clawd's side project
+
+Claude works on yours; Clawd works on his. Once a task has run for 30 seconds,
+the status text keeps a fixed width (longer lines are cut short), the timer
+stays on the right, and in the gap between them a small Clawd walks in from the
+right and builds a little town: **one block for every tool call**, stone walls,
+a door, a window, the roof row by row, a chimney, then a tree, a lamp, a fence
+and the next cabin. He mirrors what Claude is doing: a hammer while it edits or
+runs commands, a blueprint while it reads or searches, "…" while it thinks.
+Every so often the finished cabins throw a party, and Clawd keeps working:
+*"In this town, everyone parties… and I lay bricks." "HUSS HUSS" "HUSS!"*
+
+When Claude finishes, the windows light up and Clawd turns to wave: **"Your
+turn!"**, and the bar hands back to the status and the done chime. A permission
+request or a question cuts straight to the buttons; tap the town to peek at the
+status for 15 seconds. The town is kept between tasks (just a count on your
+Mac), so it grows as you work together. Background music: **"Numbers" by
+Temporex** (Settings → Sounds → Side project music, with its own volume). Settings → Cutscenes & Seasons → While Claude works sets when
+it starts, or turns it off.
+
+### When Claude is idle
 
 While Claude is idle, a short pixel-art cutscene plays where the status sits,
 using all the room the limits leave. Most have several endings: watch every one on the
@@ -125,6 +153,7 @@ Settings → Cutscenes & Seasons → Try a cutscene.
 
 | Cutscene | When | What happens | Made by |
 |---|---|---|---|
+| **Clawd's side project** | While Claude works | Clawd builds a town, a block per tool call, and hands back with "Your turn!". | [@theDeviser](https://github.com/theDeviser) |
 | **Parade** | Any time | Tempo drums the cast across the bar over falling confetti. | [@theDeviser](https://github.com/theDeviser) |
 | **Duel** | Any time; a **rematch** when two sessions finish within a minute | Ref's call, a VS close-up on the eyes, taunts, three clashes, then a bow or a K.O. Rarely, **Clawd Max**: the fallen fighter hits a usage reset, his tokens climb into the billions and a beam settles it. **Clawd Max: Special edition** is the same ending with voice clips licensed from Toei Animation. The score is kept. | [@theDeviser](https://github.com/theDeviser) |
 | **Limit boss** | Your 5-hour limit passes 80% | The limit climbs out of its bar as a monster as big as your usage, hits back with a 429, and shrinks into a clock showing your real reset time. | [@theDeviser](https://github.com/theDeviser) |
@@ -161,6 +190,12 @@ from free CC0 packs by Kenney, qubodup and artisticdude
 edition** adds two voice clips, © Toei Animation and used with their
 permission; they aren't covered by the MIT licence. Settings → Sounds → Cutscene
 sounds turns just those off.
+
+Clawd's side project plays **"Numbers" by Temporex** softly in the background.
+The song is Temporex's original work, used only as background music; all
+rights stay with Temporex and it isn't covered by the MIT licence. Settings →
+Sounds → Side project music turns it off, and Side project sounds turns off
+the "HUSS HUSS, HUSS!" clip.
 
 ## Privacy
 

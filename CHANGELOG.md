@@ -11,6 +11,24 @@ section.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-06
+
+Clawdbar 1.1: while your agent works, Clawd keeps you company. He builds a little town on the bar, with music; mascots can now be requested with just a picture; and the limit rings are the default.
+
+### Added
+- **Clawd's side project: while your agent works, Clawd keeps you company.** Once a task has run 30 seconds, the status keeps a fixed width, the timer stays, and between them Clawd walks in and builds a little town, one block for every tool call: a hammer while Claude edits or runs commands, a blueprint while it reads, "…" while it thinks. Now and then the town parties while Clawd works ("In this town, everyone parties… and I lay bricks." "HUSS HUSS" "HUSS!", with its own sound). When Claude finishes, the lights come on and he waves: "Your turn!", then the bar hands back. A permission request cuts straight to the buttons, and a tap shows the status for 15 seconds. The town is kept between tasks. Settings → Cutscenes & Seasons → While Claude works (after 15 s, 30 s or 1 min, or off); also in the menu and Try a cutscene.
+- **Background music** for the side project: "Numbers" by Temporex, the artist's original work (Settings → Sounds → Side project music; never when Sounds is Off). It plays softly by default, with its own volume slider, and a separate **Side project sounds** switch turns the "HUSS HUSS" "HUSS!" and the cheer on or off, even mid-build.
+- **Mascot requests:** attach a picture of your character to a New mascot issue, no code needed. Send one to three pictures of the same character. The maintainer checks every picture, then draws three pixel versions with Claude Code and posts every mood of each on the issue; the maintainer's `LGTM v2` turns the chosen one into a pull request with your name, story and credit. `make mascot-preview` renders any sprite file the same way.
+
+- **Website:** a new footer on every page, and Contact, Special mentions (credits for licensed audio) and DMCA pages.
+
+### Changed
+- New installs show the limits as **rings with a legend of time left and percent used** (`3h 42%` · `Sat 12%`), which leaves the most room for the status and the side project. Existing settings are kept.
+- **Safer contributions:** pull requests that touch workflows, scripts, hooks, the build or the app's core get a `security: review` label and a failing **Guard** check until the maintainer reviews them; `CODEOWNERS` asks for the maintainer's review on everything. The mascot check now rejects unknown keys, links and HTML in mascot text, and oversized files, and the privacy guard also checks that the hook relay talks only to Clawdbar's local socket.
+
+### Fixed
+- The website's demo bar played its cutscene garbled, over and over, when the site was opened from disk (`file://`).
+
 ## [1.0.0] - 2026-12-05
 
 Clawdbar 1.0: idle scenes become cutscenes, the duel gets its biggest ending yet (in two cuts), and the limit rings get a legend you choose.

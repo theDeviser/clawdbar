@@ -9,6 +9,9 @@
 #   make scene-preview SCENE=duel [SEED=3] [ENDING="Clawd Max"] [WIDTH=450] [TICKS=90,380]   render a scene to PNG + GIF, no Touch Bar needed
 #   make scene-videos [SCENE=duel] [ENDING="Clawd Max"] [SCALE=4]   every scene and ending (or one) as MP4 with sound in scene-videos/
 #   make scene-post ISSUE=42 SCENE=duel [SEED=3] [DRY_RUN=1]   post that preview into the pitch issue
+#   make mascot-preview SPRITE=mascots/sunny/sprite.json   render a mascot's moods to PNG + GIF
+#   make mascot-request ISSUE=42   fetch a picture request (brief + images) for the mascot-request skill
+#   make mascot-post ISSUE=42 [DRY_RUN=1]   check, render and post the drafts on the issue
 
 APP      := Clawdbar
 VERSION  := $(shell cat VERSION)
@@ -26,7 +29,7 @@ TARGET   := macos12.0
 # macOS asks once, fresh, after each update.
 SIGN_IDENTITY ?= $(or $(shell security find-identity -v -p codesigning 2>/dev/null | grep -m1 -oE '"(Developer ID Application|Apple Development): [^"]+"' | tr -d '"'),-)
 
-.PHONY: all build bundle install uninstall release lint privacy icon mascots site scene-preview scene-videos scene-post clean
+.PHONY: all build bundle install uninstall release lint privacy icon mascots mascot-preview mascot-request mascot-post site scene-preview scene-videos scene-post clean
 
 all: bundle
 
@@ -94,12 +97,18 @@ site:
 	swiftc -parse-as-library -swift-version 5 scripts/export-sprites.swift $(filter-out Sources/Clawdbar/App/main.swift,$(SOURCES)) -o $(BUILD)/export-sprites
 	$(BUILD)/export-sprites docs/sprites.js mascots/*/sprite.json
 	cp Resources/Sounds/*.wav docs/sounds/
+	cp Resources/Sounds/*.mp3 docs/sounds/ 2>/dev/null || true   # the music, and any recorded cue
+	# Scene data as a script too, for the site opened from disk (file://).
+	python3 -c 'import glob,json,os; d={os.path.basename(p)[:-5]: json.load(open(p)) for p in sorted(glob.glob("docs/scenes/*.json"))}; open("docs/scenes/meta.js","w").write("window.CLAWDBAR_SCENE_META = " + json.dumps(d, separators=(",", ":")) + ";\n")'
 	iconutil -c iconset Resources/AppIcon.icns -o $(BUILD)/site-icon.iconset
 	cp $(BUILD)/site-icon.iconset/icon_128x128@2x.png docs/icon.png
 	python3 scripts/wrap-page.py docs/page.html > docs/index.html
 	python3 scripts/wrap-page.py docs/mascots-page.html > docs/mascots.html
 	python3 scripts/wrap-page.py docs/cutscenes-page.html > docs/cutscenes.html
 	python3 scripts/wrap-page.py docs/contribute-page.html > docs/contribute.html
+	python3 scripts/wrap-page.py docs/special-mentions-page.html > docs/special-mentions.html
+	python3 scripts/wrap-page.py docs/contact-page.html > docs/contact.html
+	python3 scripts/wrap-page.py docs/dmca-page.html > docs/dmca.html
 	python3 scripts/make-changelog.py CHANGELOG.md docs/changelog-page.html > $(BUILD)/changelog-body.html
 	python3 scripts/wrap-page.py $(BUILD)/changelog-body.html > docs/changelog.html
 	# The page's old address (before scenes were called cutscenes) forwards to the new one.
@@ -132,6 +141,27 @@ scene-post:
 # Validates every community mascot in mascots/.
 mascots:
 	python3 scripts/check-mascot.py mascots/*/sprite.json
+
+# Every mood of one or more sprite files (SPRITE="a.json b.json") as PNG + GIF
+# in build/mascot-preview/, drawn by the app's own code. OUT=dir to change it.
+OUT ?= $(BUILD)/mascot-preview
+mascot-preview:
+	@test -n "$(SPRITE)" || { echo "usage: make mascot-preview SPRITE=mascots/<id>/sprite.json"; exit 2; }
+	mkdir -p $(BUILD)
+	swiftc -parse-as-library -swift-version 5 scripts/preview-mascot.swift $(filter-out Sources/Clawdbar/App/main.swift,$(SOURCES)) -o $(BUILD)/preview-mascot
+	$(BUILD)/preview-mascot "$(OUT)" $(SPRITE)
+
+# Picture requests (New mascot issues), drawn locally by the maintainer:
+# fetch the brief and reference images into build/mascot-request/<n>/, draw
+# with the mascot-request skill, then post the drafts on the issue.
+mascot-request:
+	@test -n "$(ISSUE)" || { echo "usage: make mascot-request ISSUE=<n>"; exit 2; }
+	python3 scripts/mascot-request.py fetch "$(ISSUE)" $(BUILD)/mascot-request/$(ISSUE)
+	mkdir -p $(BUILD)/mascot-request/$(ISSUE)/variants
+
+mascot-post:
+	@test -n "$(ISSUE)" || { echo "usage: make mascot-post ISSUE=<n> [DRY_RUN=1]"; exit 2; }
+	DRY_RUN="$(DRY_RUN)" ./scripts/post-mascot-preview.sh "$(ISSUE)"
 
 privacy: bundle
 	./scripts/privacy-check.sh
