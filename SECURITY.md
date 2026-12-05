@@ -30,6 +30,14 @@ changing it.
 - **Hook data minimisation:** the relay script filters every event with `jq` before it reaches the socket, keeping only the event name, session id, tool name, notification text, file name (no directory), project folder name (no path), the bundle id of the app Claude runs in, the permission mode and effort level, first word of a shell command, a short description or search pattern, and the web host (no path or query). Prompt text and file contents never leave the relay. If filtering fails, nothing is sent.
 - **Supply chain:** there are no third-party dependencies. Releases are built in CI from a tagged commit, with a published SHA-256. Releases should be Developer ID–signed and notarized (see CONTRIBUTING.md).
 
+## Contributions
+
+- **CODEOWNERS** asks for the maintainer's review on every change.
+- **Guard** (`.github/workflows/guard.yml`): a contributor pull request that touches workflows, scripts, hooks, the Makefile, `Info.plist`, `.claude/`, `skills/` or the app's `Core`/`App` code, or adds an unexpected file type, is labelled `security: review`. Its check fails until the maintainer adds `security: reviewed`, and new commits remove that label again. It never checks out pull-request code.
+- **Mascot pull requests** may change only `mascots/<id>/sprite.json` (and `CHANGELOG.md`). `check-mascot.py` allows only known keys, plain text without links or HTML, and files under 64 KB. The website escapes all mascot text as well.
+- **Mascot requests** are pictures, not code. The maintainer checks each picture before drawing it locally with Claude Code, so no model or API key runs in CI. Only the repo owner's comments can open the pull request, and only from drafts on the `mascot-previews` branch.
+- **Workflows** run with read-only tokens by default, pin every action to a commit, and pass untrusted text only through environment variables.
+
 ## Automated checks (every push and pull request)
 
 | Check | What it proves |

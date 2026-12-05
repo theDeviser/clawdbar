@@ -1,0 +1,14 @@
+# Every change needs the maintainer's review. With "Require review from Code
+# Owners" on in the main branch rules, a pull request can't merge without it.
+*                       @theDeviser
+
+# Security-sensitive: what runs on contributors' and users' Macs, and in CI.
+/.github/               @theDeviser
+/.claude/               @theDeviser
+/scripts/               @theDeviser
+/hooks/                 @theDeviser
+/Makefile               @theDeviser
+/Resources/Info.plist   @theDeviser
+/Sources/Clawdbar/Core/ @theDeviser
+/Sources/Clawdbar/App/  @theDeviser
+/skills/                @theDeviser

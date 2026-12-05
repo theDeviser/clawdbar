@@ -17,6 +17,11 @@ check "transcript access" '\.claude/projects|transcript_path|\.jsonl'
 check "credential access" 'SecItemCopyMatching|SecKeychain|\.credentials|oauth|accessToken'
 check "prompt text access" '\["prompt"\]'
 check "shell-out" 'Process\(\)|NSTask|posix_spawn|[=(;{][[:space:]]*system\('
+check "code loading or scripting" 'dlopen|NSAppleScript|NSUserAppleScriptTask|OSAKit|import JavaScriptCore'
+# The hook relay runs inside every Claude Code session: it may only talk to
+# Clawdbar's own Unix socket.
+hooknet=$(grep -HnE 'curl|wget|https?://|/dev/(tcp|udp)|ssh |scp |nc ([^-]|-[^U])' hooks/*.sh | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#' || true)
+if [ -n "$hooknet" ]; then echo "✗ hook relay reaches beyond the local socket:"; echo "$hooknet"; fail=1; else echo "✓ hook relay talks only to the local socket"; fi
 
 bin=build/Clawdbar.app/Contents/MacOS/Clawdbar
 if [ -x "$bin" ]; then

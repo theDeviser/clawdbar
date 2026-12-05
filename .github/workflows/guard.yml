@@ -1,0 +1,62 @@
+name: Guard
+
+# Flags contributor pull requests that touch the parts of the project that
+# run code on people's Macs or in CI (workflows, scripts, hooks, the build,
+# the app's core), so they get a careful security review before merging. It
+# reads the changed file list through the API and never checks out PR code.
+# The "Sensitive files" check fails until the maintainer adds the
+# "security: reviewed" label; make it required in the main branch rules.
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  sensitive:
+    name: Sensitive files
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Check the changed files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          OWNER: ${{ github.repository_owner }}
+          REVIEWED: "${{ contains(github.event.pull_request.labels.*.name, 'security: reviewed') }}"
+          ACTION: ${{ github.event.action }}
+        run: |
+          if [ "$AUTHOR" = "$OWNER" ]; then echo "Opened by the maintainer."; exit 0; fi
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')
+          hits=$(grep -E '^(\.github/|\.claude/|scripts/|hooks/|Makefile$|Resources/Info\.plist$|Sources/Clawdbar/(Core|App)/|skills/|VERSION$)' <<< "$files" || true)
+          # Binary or executable files anywhere other than the bundled sounds.
+          odd=$(grep -vE '\.(swift|json|md|html|css|js|svg|txt|yml|yaml|py|sh|wav)$|^Resources/Sounds/' <<< "$files" || true)
+          if [ -z "$hits$odd" ]; then echo "No sensitive files."; exit 0; fi
+          gh label create "security: review" --repo "$REPO" --color B60205 --description "Touches code that runs on users' Macs or in CI" 2>/dev/null || true
+          gh label create "security: reviewed" --repo "$REPO" --color 0E8A16 --description "Maintainer reviewed the sensitive changes" 2>/dev/null || true
+          # Only people with triage access can label pull requests. New commits
+          # after a review need a fresh one.
+          if [ "$REVIEWED" = "true" ] && [ "$ACTION" != "synchronize" ]; then
+            echo "Reviewed by the maintainer."; exit 0
+          fi
+          if [ "$REVIEWED" = "true" ]; then
+            gh pr edit "$PR" --repo "$REPO" --remove-label "security: reviewed" || true
+          fi
+          gh pr edit "$PR" --repo "$REPO" --add-label "security: review"
+          {
+            echo "This pull request changes files that run code on people's Macs or in CI, so the maintainer reviews them line by line before it can merge:"
+            echo '```'
+            printf '%s\n%s\n' "$hits" "$odd" | sed '/^$/d' | sort -u | head -50
+            echo '```'
+            echo "Thanks for your patience. Mascots (\`mascots/<id>/sprite.json\`) and cutscenes (\`Sources/Clawdbar/TouchBar/Mascot/*View.swift\`) don't need this."
+          } > guard.md
+          if ! grep -q "line by line before it can merge" <<< "$(gh api --paginate "repos/$REPO/issues/$PR/comments" --jq '.[].body')"; then
+            gh pr comment "$PR" --repo "$REPO" --body-file guard.md
+          fi
+          echo "::error::Sensitive files changed; needs the maintainer's 'security: reviewed' label."
+          exit 1
