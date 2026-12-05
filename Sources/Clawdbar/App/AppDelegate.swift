@@ -56,6 +56,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         VoiceController.diagnostics = config.diagnostics
         Sounds.mode = config.sounds
         Sounds.sceneSounds = config.sceneSounds
+        Sounds.sideProjectSounds = config.sideProjectSounds
+        Sounds.musicVolume = Float(config.sideProjectMusicVolume)
         Sounds.isAway = { [weak self] in !(self?.watchedAppFrontmost ?? false) }
 
         let server = HookServer(socketPath: Config.socketPath) { [weak self] data in
@@ -92,6 +94,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if name == "ClawdbarDuel" { touchBar.startScene(.duel, ending: ending); return }
         if name == "ClawdbarBoss" { touchBar.startScene(.boss, ending: ending); return }
         if name == "ClawdbarHeist" { touchBar.startScene(.heist, ending: ending); return }
+        if name == "ClawdbarSideProject" { touchBar.startScene(.work, ending: nil); return }
         if name == "ClawdbarRematch" { touchBar.startScene(.duel, rematch: true); return }
 
         // Diagnostics only: open Settings (to check the bar while it's in front).
@@ -363,7 +366,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         action("Show on Touch Bar", #selector(togglePaused)).state = paused ? .off : .on
         let scenes = NSMenu()
-        for (title, scene) in [("Parade", TouchBarController.Scene.parade), ("Duel", .duel), ("Limit Boss", .boss), ("The Heist", .heist)]
+        for (title, scene) in [("Side Project", TouchBarController.Scene.work), ("Parade", .parade), ("Duel", .duel), ("Limit Boss", .boss), ("The Heist", .heist)]
             + (config.season.isWinterNow ? [("Sleigh Ride", .sleigh)] : []) {
             let i = NSMenuItem(title: title, action: #selector(startScene(_:)), keyEquivalent: "")
             i.target = self
@@ -424,6 +427,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             VoiceController.diagnostics = newConfig.diagnostics
             Sounds.mode = newConfig.sounds
             Sounds.sceneSounds = newConfig.sceneSounds
+            Sounds.sideProjectSounds = newConfig.sideProjectSounds
+            Sounds.musicVolume = Float(newConfig.sideProjectMusicVolume)
             self.touchBar.apply(newConfig)
         } makePreview: { [weak self] config, permission in
             guard let self = self else { return NSView() }

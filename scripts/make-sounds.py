@@ -5,8 +5,8 @@ Original, tiny and soft: each cue is timed to its interaction (a tap is a
 tick, "done" is a rising chirp). These use no samples.
     python3 scripts/make-sounds.py
 
-Only the app's own chirps (and the duel's heartbeat, gong and VS sting) are
-made here. The scene effects (ignite, clash,
+Only the app's own chirps (and the duel's heartbeat, gong and VS sting, and
+…) are made here. The scene effects (ignite, clash,
 whoosh, hit, ko, powerup, alarm, buzz, sparkle) are CC0 recordings listed in
 Resources/Sounds/CREDITS.md, and omae/nani are licensed voice clips; this
 script never writes those files.

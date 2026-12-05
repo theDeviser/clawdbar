@@ -214,9 +214,12 @@ class SceneView: NSView {
         let lo: CGFloat = 1, hi = bounds.width - 1
         let fallback = max(lo, min(hi - w, preferRight ? head + gap : head - gap - w))
         // Characters as tall as the bubble's bottom, merged into blocks (a
-        // one-line bubble may float over someone lying down).
+        // one-line bubble may float over someone lying down, but never over
+        // the speaker: short lines and long ones sit in the same place).
         var spans: [ClosedRange<CGFloat>] = []
-        let tall = occupied.filter { $0.top > bottom + 0.5 }.map(\.x)
+        func distance(_ r: ClosedRange<CGFloat>) -> CGFloat { r.contains(head) ? 0 : min(abs(r.lowerBound - head), abs(r.upperBound - head)) }
+        let own = occupied.map(\.x).min { distance($0) < distance($1) }
+        let tall = occupied.filter { $0.top > bottom + 0.5 || $0.x == own }.map(\.x)
         for r in tall.sorted(by: { $0.lowerBound < $1.lowerBound }) where r.upperBound > lo && r.lowerBound < hi {
             if let last = spans.last, r.lowerBound <= last.upperBound + 0.5 { spans[spans.count - 1] = last.lowerBound...max(last.upperBound, r.upperBound) }
             else { spans.append(r) }

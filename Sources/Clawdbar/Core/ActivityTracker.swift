@@ -26,6 +26,9 @@ final class ActivityTracker {
     /// Claude ended its turn while agents were still running.
     private var turnEndedEarly = false
     private let verbs: [String] = SpinnerVerbs.load().shuffled()
+    /// Tool calls in every session since launch: each is a block in Clawd's
+    /// side project (a count only).
+    private(set) static var toolCalls = 0
 
     var onUpdate: (() -> Void)?
 
@@ -60,6 +63,7 @@ final class ActivityTracker {
 
     func tool(name: String, input: [String: Any]) {
         if turnStart == nil { turnStart = Date() }
+        Self.toolCalls += 1
         building = ["Edit", "MultiEdit", "Write", "NotebookEdit", "Bash"].contains(name)
         switch name {
         case "Edit", "MultiEdit", "Write", "NotebookEdit":
@@ -134,6 +138,14 @@ final class ActivityTracker {
         turnStart = nil
         stopTimer()
         notify()
+    }
+
+    /// Claude is busy on a turn (thinking or using a tool), and for how long.
+    var busyFor: TimeInterval? {
+        switch state {
+        case .thinking, .tool: return turnStart.map { Date().timeIntervalSince($0) }
+        default: return nil
+        }
     }
 
     // MARK: Display

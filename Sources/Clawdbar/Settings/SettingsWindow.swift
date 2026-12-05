@@ -40,6 +40,10 @@ final class SettingsModel: ObservableObject {
     @Published var tryOnBar = false
     @Published var sceneSounds: Bool { didSet { if sceneSounds != oldValue { commit() } } }
     @Published var paradeAfter: Int { didSet { if paradeAfter != oldValue { commit() } } }
+    @Published var workSceneAfter: Int { didSet { if workSceneAfter != oldValue { commit() } } }
+    @Published var sideProjectMusic: Bool { didSet { if sideProjectMusic != oldValue { commit() } } }
+    @Published var sideProjectMusicVolume: Double { didSet { if sideProjectMusicVolume != oldValue { commit() } } }
+    @Published var sideProjectSounds: Bool { didSet { if sideProjectSounds != oldValue { commit(); if sideProjectSounds { Sounds.preview(.huss) } } } }
     @Published var idleScene: IdleScene { didSet { if idleScene != oldValue { commit() } } }
     /// Your name for the mascot on show; empty keeps its own name.
     @Published var nickname: String = "" {
@@ -80,6 +84,10 @@ final class SettingsModel: ObservableObject {
         ringLegend = config.ringLegend
         showUsageAge = config.showUsageAge
         paradeAfter = config.paradeAfter
+        workSceneAfter = config.workSceneAfter
+        sideProjectMusic = config.sideProjectMusic
+        sideProjectSounds = config.sideProjectSounds
+        sideProjectMusicVolume = config.sideProjectMusicVolume
         idleScene = config.idleScene
         sceneSounds = config.sceneSounds
         tokenCounts = config.tokenCounts
@@ -117,10 +125,14 @@ final class SettingsModel: ObservableObject {
         outfit = .seasonal
         sounds = .away
         limitLabel = .countdown
-        limitStyle = .bars
-        ringLegend = .nearest
+        limitStyle = .ringsNumbers
+        ringLegend = .percent
         showUsageAge = false
         paradeAfter = 10
+        workSceneAfter = 30
+        sideProjectMusic = true
+        sideProjectSounds = true
+        sideProjectMusicVolume = 0.2
         idleScene = .turns
         sceneSounds = true
         tokenCounts = false
@@ -138,6 +150,10 @@ final class SettingsModel: ObservableObject {
         config.ringLegend = ringLegend
         config.showUsageAge = showUsageAge
         config.paradeAfter = paradeAfter
+        config.workSceneAfter = workSceneAfter
+        config.sideProjectMusic = sideProjectMusic
+        config.sideProjectSounds = sideProjectSounds
+        config.sideProjectMusicVolume = sideProjectMusicVolume
         config.idleScene = idleScene
         config.sceneSounds = sceneSounds
         config.tokenCounts = tokenCounts
@@ -360,6 +376,19 @@ struct SettingsView: View {
     private var scenesPane: some View {
         VStack(alignment: .leading, spacing: 20) {
             card {
+                setting("While Claude works", "Clawd keeps you company: he builds a little town beside your task, a block for every step Claude takes, and hands back with “Your turn!” when it's done. A question or a permission request cuts straight to the bar. Tap to peek at the status.") {
+                    Picker("While Claude works", selection: $model.workSceneAfter) {
+                        Text("Off").tag(0)
+                        Text("After 15 seconds").tag(15)
+                        Text("After 30 seconds").tag(30)
+                        Text("After 1 minute").tag(60)
+                        if ![0, 15, 30, 60].contains(model.workSceneAfter) {   // set by hand in config.json
+                            Text("After \(model.workSceneAfter) seconds").tag(model.workSceneAfter)
+                        }
+                    }
+                    .labelsHidden().fixedSize()
+                }
+                Divider()
                 setting("Play cutscenes when idle", "When nothing has happened for a while, a short cutscene plays where the status sits. Any touch or Claude event cuts straight back to the status.") {
                     Picker("Play cutscenes when idle", selection: $model.paradeAfter) {
                         Text("Off").tag(0)
@@ -394,6 +423,13 @@ struct SettingsView: View {
                     .onChange(of: model.tryOnBar) { _ in model.stopScenes?() }
                     Spacer()
                     Button("Stop") { model.stopScenes?() }
+                }
+                .padding(.top, 10)
+                HStack(spacing: 10) {
+                    Text("While Claude works").foregroundColor(.secondary)
+                    Button("Side Project") { model.startScene?(.work, nil, model.tryOnBar) }
+                        .help("A 30-second sample task; on the bar it runs as long as Claude works")
+                    Spacer()
                 }
                 .padding(.top, 10)
                 HStack(spacing: 10) {
@@ -441,6 +477,27 @@ struct SettingsView: View {
             setting("Cutscene sounds", "Clashes, hits and the K.O. during cutscenes, played softly. With Sounds on “When I'm away”, only for cutscenes you start yourself.") {
                 Toggle("Cutscene sounds", isOn: $model.sceneSounds).labelsHidden().toggleStyle(.switch)
                     .disabled(model.sounds == .off)
+            }
+            Divider()
+            setting("Side project sounds", "The “huss huss huss” when the town throws a party, and the cheer when Claude finishes. Turn it off any time, even mid-build.") {
+                Toggle("Side project sounds", isOn: $model.sideProjectSounds).labelsHidden().toggleStyle(.switch)
+                    .disabled(model.sounds == .off)
+            }
+            Divider()
+            setting("Side project music", Sounds.musicURL == nil
+                    ? "Background music while Clawd builds his town. The track isn't in this build."
+                    : "“Numbers” by Temporex plays softly while Clawd builds his town, and pauses when the bar needs you. The song is Temporex's original work.") {
+                Toggle("Side project music", isOn: $model.sideProjectMusic).labelsHidden().toggleStyle(.switch)
+                    .disabled(model.sounds == .off || Sounds.musicURL == nil)
+            }
+            setting("Music volume", "Soft by default, so it stays under your work. Changes apply while it plays.") {
+                HStack(spacing: 6) {
+                    Image(systemName: "speaker.fill").foregroundStyle(.secondary).font(.caption)
+                    Slider(value: $model.sideProjectMusicVolume, in: 0.02...0.6).frame(width: 140)
+                        .accessibilityLabel("Side project music volume")
+                    Image(systemName: "speaker.wave.3.fill").foregroundStyle(.secondary).font(.caption)
+                }
+                .disabled(model.sounds == .off || Sounds.musicURL == nil || !model.sideProjectMusic)
             }
         }
     }

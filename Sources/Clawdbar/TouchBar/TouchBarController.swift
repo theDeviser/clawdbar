@@ -48,7 +48,8 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
     /// Idle scenes over the status area (Settings → Scenes picks one, or
     /// they take turns: sleigh ride in winter, parade, duel, heist). The
     /// limit boss jumps the queue once per 5-hour window at 80% or more.
-    enum Scene: CaseIterable { case parade, sleigh, duel, boss, heist }
+    /// While Claude works, Clawd's side project (`work`) keeps you company.
+    enum Scene: CaseIterable { case parade, sleigh, duel, boss, heist, work }
     /// A scene asked for from the menu: runs until then, or until a touch.
     private var askedScene: (scene: Scene, until: Date, rematch: Bool, ending: Int?)?
     private var sceneEndTimer: Timer?
@@ -56,6 +57,11 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
     private var sceneShowing: Scene?
     private var sceneWasAsked = false
     private var sceneViews: [Scene: SceneView] = [:]
+    private var sideProject: SideProjectView? { sceneViews[.work] as? SideProjectView }
+    /// A tap on the side project shows the status for a while.
+    private var peekUntil: Date?
+    /// Claude just finished: the side project's hand-back plays until then.
+    private var handBackUntil: Date?
 
     /// Start a scene now and play it once through (a touch ends it sooner).
     /// `ending` picks one of the scene's endings instead of rolling one.
@@ -305,28 +311,81 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         ringsView?.stale = usage.isStale
         let asked = (askedScene.map { $0.until > Date() } ?? false) && !permission && !voiceUI
         updateParade(idle: asked || (!permission && !voiceUI && rest == nil && flashLines == nil
-                     && (activity.state == .ready || activity.state == .done)), asked: asked)
+                     && (activity.state == .ready || activity.state == .done)), asked: asked,
+                     working: workScene(clear: !permission && !voiceUI && rest == nil && flashLines == nil))
+    }
+
+    /// The side project's layout: the status text at a fixed width (about
+    /// two-fifths of its room, at most 150 pt; longer text is cut short), the
+    /// town in the gap, the timer moved to the gap's right.
+    private var townLayout = false
+    private var townTitleWidth: NSLayoutConstraint?
+    private func setTownLayout(_ on: Bool) {
+        guard on != townLayout, let title = titleLabel, let detail = detailLabel, let spacer = spacer,
+              let stack = spacer.superview as? NSStackView else { return }
+        let right = [modelBadge, fiveHourView, sevenDayView, ringsView, sendButton].compactMap { $0 as NSView? }
+            .filter { !$0.isHidden }.map(\.frame.minX).min() ?? stack.bounds.maxX
+        townLayout = on
+        stack.removeArrangedSubview(detail)
+        let anchor = on ? spacer : title
+        stack.insertArrangedSubview(detail, at: (stack.arrangedSubviews.firstIndex(of: anchor) ?? 0) + 1)
+        townTitleWidth?.isActive = false
+        if on {
+            townTitleWidth = title.widthAnchor.constraint(equalToConstant: min(150, ((right - title.frame.minX) * 0.4).rounded()))
+            townTitleWidth?.isActive = true
+        }
+        stack.layoutSubtreeIfNeeded()
+    }
+
+    /// Whether Clawd's side project plays: once a task has run
+    /// `workSceneAfter` seconds, and for its hand-back when Claude finishes.
+    /// Anything that needs you (a permission, a question) cuts straight back.
+    private func workScene(clear: Bool) -> Bool {
+        guard live, config.workSceneAfter > 0, let v = sideProject else { return false }
+        if let busy = activity.busyFor {
+            handBackUntil = nil
+            switch activity.state {
+            case .tool: v.job = activity.building ? .building : .reading
+            default: v.job = .thinking
+            }
+            return clear && busy >= TimeInterval(config.workSceneAfter) && (peekUntil ?? .distantPast) < Date()
+        }
+        guard clear, activity.state == .done else { handBackUntil = nil; return false }
+        if handBackUntil == nil, sceneShowing == .work, !sceneWasAsked {
+            v.finish()
+            let s = TimeInterval(SideProjectView.finaleLength) / 15
+            handBackUntil = Date().addingTimeInterval(s)
+            Timer.scheduledTimer(withTimeInterval: s + 0.05, repeats: false) { [weak self] _ in self?.update() }
+        }
+        return (handBackUntil ?? .distantPast) > Date()
     }
 
     /// A scene plays over the status area after `paradeAfter` idle minutes.
-    private func updateParade(idle: Bool, asked: Bool = false) {
+    private func updateParade(idle: Bool, asked: Bool = false, working: Bool = false) {
         guard let parade = parade, let title = titleLabel else { return }
         // The Settings preview (not live) plays only the scenes you ask for.
-        let on = idle && (asked || (live && config.paradeAfter > 0
-            && Date().timeIntervalSince(lastEvent) >= TimeInterval(config.paradeAfter * 60)))
+        let on = (idle && (asked || (live && config.paradeAfter > 0
+            && Date().timeIntervalSince(lastEvent) >= TimeInterval(config.paradeAfter * 60)))) || working
         var scene: Scene? = nil
         if on {
             if asked { scene = askedScene?.scene ?? .parade }
-            else if let showing = sceneShowing, !sceneWasAsked { scene = showing }   // keep the one that's on
+            else if working { scene = .work }
+            else if let showing = sceneShowing, showing != .work, !sceneWasAsked { scene = showing }   // keep the one that's on
             else if bossIsDue { scene = .boss; UserDefaults.standard.set(bossWindow, forKey: "bossWindow") }
             else { let r = idleRotation; scene = r[idleIndex % r.count] }
         }
         if let sc = scene, sc != .parade, sceneViews[sc] == nil { scene = .parade }
+        if !on { setTownLayout(false) }
         if on {
             // Place the stage first: a scene lays itself out from its width on restart.
-            let right = [modelBadge, fiveHourView, sevenDayView, ringsView, sendButton].compactMap { $0 as NSView? }
+            // The side project plays between the status (cut to a fixed
+            // width) and the task's timer, which both stay.
+            setTownLayout(scene == .work && !asked)
+            let right = ([modelBadge, fiveHourView, sevenDayView, ringsView, sendButton] + (townLayout ? [detailLabel] : []))
+                .compactMap { $0 as NSView? }
                 .filter { !$0.isHidden }.map(\.frame.minX).min() ?? (title.superview?.bounds.maxX ?? 0)
-            let stage = NSRect(x: title.frame.minX, y: 0, width: max(0, right - title.frame.minX - 6), height: 30)
+            let left = townLayout ? title.frame.maxX + 4 : title.frame.minX
+            let stage = NSRect(x: left, y: 0, width: max(0, right - left - (townLayout ? 4 : 6)), height: 30)
             parade.frame = stage
             for v in sceneViews.values { v.frame = stage }
         }
@@ -339,10 +398,11 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
                 ctx.rematch = asked && askedScene?.rematch == true
                 v.context = ctx
                 v.forcedEnding = asked ? askedScene?.ending : nil
+                (v as? SideProjectView)?.live = live && !asked   // asked for: the 30 s demo
                 v.restart()
             }
             // An idle scene just ended: next time, the next one.
-            if sceneShowing != nil, scene == nil, !sceneWasAsked { idleIndex += 1 }
+            if let was = sceneShowing, was != .work, scene == nil, !sceneWasAsked { idleIndex += 1 }
             sceneShowing = scene
             sceneWasAsked = asked
         }
@@ -350,8 +410,11 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         for (k, v) in sceneViews { v.isHidden = scene != k }
         snow?.isHidden = scene == .parade   // confetti replaces snow; the sleigh rides through it
         mascot?.watching = scene != nil && scene != .parade
-        title.alphaValue = on ? 0 : 1
-        detailLabel?.alphaValue = on ? 0 : 1
+        title.alphaValue = on && !townLayout ? 0 : 1
+        detailLabel?.alphaValue = on && !townLayout ? 0 : 1
+        // Only the real bar drives the shared music player (the Settings preview
+        // would otherwise pause it on every update).
+        if live { Sounds.music(scene == .work && config.sideProjectMusic) }
     }
 
     private func paradeLineup() -> [(Sprite, Hat)] {
@@ -624,12 +687,19 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         if titleLabel != nil {
             let p = ParadeView(lineup: paradeLineup())
             p.isHidden = true
-            let end: () -> Void = { [weak self] in self?.lastEvent = Date(); self?.askedScene = nil; self?.update() }
+            let end: () -> Void = { [weak self] in
+                guard let self = self else { return }
+                if self.sceneShowing == .work, !self.sceneWasAsked {   // peek at the status, then back to the town
+                    self.peekUntil = Date().addingTimeInterval(15)
+                    self.handBackUntil = .distantPast
+                }
+                self.lastEvent = Date(); self.askedScene = nil; self.update()
+            }
             p.onTouch = end
             p.translatesAutoresizingMaskIntoConstraints = true
             parade = p
             sceneViews = [:]
-            let kinds: [(Scene, SceneView.Type)] = [(.duel, DuelView.self), (.boss, LimitBossView.self), (.heist, HeistView.self)]
+            let kinds: [(Scene, SceneView.Type)] = [(.duel, DuelView.self), (.boss, LimitBossView.self), (.heist, HeistView.self), (.work, SideProjectView.self)]
                 + (config.season.isWinterNow ? [(.sleigh, SleighView.self)] : [])
             for (kind, type) in kinds {
                 let v = type.init(frame: .zero)
@@ -638,6 +708,7 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
                 v.onBeat = { [weak self] in self?.sceneBeat($0, in: kind) }
                 v.onSound = { [weak self] cue in
                     guard let self = self else { return }
+                    if kind == .work { Sounds.work(cue); return }
                     Sounds.scene(cue, asked: self.sceneWasAsked || !self.live)   // the preview only plays scenes you asked for
                 }
                 v.translatesAutoresizingMaskIntoConstraints = true

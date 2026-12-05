@@ -40,6 +40,19 @@ favourite of the maintainer: thank you, Toei Animation.
 | `omae.wav` | "Omae wa mou shindeiru" | Toei Animation | Used with permission |
 | `nani.wav` | "Nani?!" | Toei Animation | Used with permission |
 
+## Licensed music (not CC0, not under the MIT licence)
+
+The side project's background music is **"Numbers" by Temporex**, the
+original work of Temporex, used only as background music. All rights stay
+with Temporex. It isn't covered by Clawdbar's MIT licence or by CC0, so don't
+reuse it outside Clawdbar. The file is `numbers.mp3` in this folder, exactly
+as supplied; with it missing, the music setting is simply unavailable.
+
+| File | Track | Artist | Licence |
+|---|---|---|---|
+| `numbers.mp3` | "Numbers" | Temporex | All rights reserved by Temporex |
+| `huss.mp3` | The side project's "HUSS HUSS HUSS" (with a moment of "Numbers") | Supplied by the maintainer | Not under the MIT licence; used exactly as supplied |
+
 ## Notes
 
 Each linked OpenGameArt and Wikimedia Commons page lists the licence as CC0.

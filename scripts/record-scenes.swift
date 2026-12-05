@@ -15,6 +15,7 @@ struct RecordScenes {
     static let fps: Int32 = 15
     static let sampleRate = 44_100.0
     static let sceneVolume: Float = 0.45   // what the bar plays scene effects at (Sounds.swift)
+    static let musicVolume: Float = 0.2    // the side project's default music volume (Config.swift)
 
     static func main() throws {
         let args = CommandLine.arguments
@@ -77,8 +78,9 @@ struct RecordScenes {
                     let file = cue.rawValue
                     if cache[file] == nil {
                         // Your own override in ~/.clawdbar/sounds wins, as in the app.
-                        guard let s = Sounds.customURL(file).flatMap(load) ?? load(sounds.appendingPathComponent("\(file).wav")) else {
-                            if missing.insert(file).inserted { warn("warning: no Resources/Sounds/\(file).wav — skipped") }
+                        guard let s = Sounds.customURL(file).flatMap(load)
+                                ?? load(sounds.appendingPathComponent("\(file).wav")) ?? load(sounds.appendingPathComponent("\(file).mp3")) else {
+                            if missing.insert(file).inserted { warn("warning: no Resources/Sounds/\(file).wav or .mp3 — skipped") }
                             continue
                         }
                         cache[file] = s
@@ -86,6 +88,24 @@ struct RecordScenes {
                     let start = Int(Double(t) / Double(fps) * sampleRate)
                     for (i, s) in cache[file]!.enumerated() where start + i < total { mix[start + i] += s * sceneVolume }
                     cues.append("\(t):\(file)")
+                }
+                // The side project plays over "Numbers" at the default music
+                // volume. The recorded "HUSS HUSS, HUSS!" carries its own bit of
+                // the song, so the song steps aside for exactly the clip and
+                // carries on from where it was, as in the app (Sounds.work).
+                if entry.id == "side-project", let song = load(sounds.appendingPathComponent("numbers.mp3")) {
+                    let huss = cues.compactMap { c -> Range<Int>? in
+                        let p = c.split(separator: ":")
+                        guard p.count == 2, p[1] == "huss", let t = Int(p[0]), let clip = cache["huss"] else { return nil }
+                        let start = Int(Double(t) / Double(fps) * sampleRate)
+                        return start..<(start + clip.count)
+                    }
+                    var at = 0
+                    for i in 0..<total where !huss.contains(where: { $0.contains(i) }) {
+                        mix[i] += song[at % song.count] * musicVolume
+                        at += 1
+                    }
+                    cues.append("music:numbers")
                 }
                 let url = out.appendingPathComponent("\(name).mp4")
                 try write(v, length: length, audio: mix, scale: scale, to: url)
@@ -101,7 +121,7 @@ struct RecordScenes {
         return parts.joined(separator: "-")
     }
 
-    /// A WAV as mono float samples at 44.1 kHz (channels averaged, resampled if needed).
+    /// A WAV or MP3 as mono float samples at 44.1 kHz (channels averaged, resampled if needed).
     static func load(_ url: URL) -> [Float]? {
         guard FileManager.default.fileExists(atPath: url.path),
               let file = try? AVAudioFile(forReading: url),

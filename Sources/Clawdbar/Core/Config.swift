@@ -229,8 +229,18 @@ struct Config: Codable, Equatable {
     var idleScene: IdleScene = .turns
     /// Sound effects in scenes (still follows Sounds: never when that's Off).
     var sceneSounds = true
-    var limitStyle: LimitStyle = .bars
-    var ringLegend: RingLegend = .nearest
+    /// Seconds into a task before Clawd's side project plays (0 = off).
+    var workSceneAfter = 30
+    /// Background music while it plays ("Numbers" by Temporex).
+    var sideProjectMusic = true
+    /// How loud the music plays, 0–1 (soft by default: it runs under your work).
+    var sideProjectMusicVolume = 0.2
+    /// Its sound effects: the party's "huss huss huss" and the cheer when Claude finishes.
+    var sideProjectSounds = true
+    /// Rings + legend (time left and percent) by default: the most room for
+    /// the status and the side project.
+    var limitStyle: LimitStyle = .ringsNumbers
+    var ringLegend: RingLegend = .percent
     /// Opt-in: token totals Claude Code records per project (numbers only).
     var tokenCounts: Bool
     /// Names you gave your mascots, keyed by mascot id ("clawd", "custom:tempo").
@@ -299,8 +309,12 @@ struct Config: Codable, Equatable {
         paradeAfter = max(0, try c.decodeIfPresent(Int.self, forKey: .paradeAfter) ?? 10)
         idleScene = (try? c.decodeIfPresent(IdleScene.self, forKey: .idleScene)) ?? .turns
         sceneSounds = (try? c.decodeIfPresent(Bool.self, forKey: .sceneSounds)) ?? true
-        limitStyle = (try? c.decodeIfPresent(LimitStyle.self, forKey: .limitStyle)) ?? .bars
-        ringLegend = (try? c.decodeIfPresent(RingLegend.self, forKey: .ringLegend)) ?? .nearest
+        workSceneAfter = max(0, (try? c.decodeIfPresent(Int.self, forKey: .workSceneAfter)) ?? 30)
+        sideProjectMusic = (try? c.decodeIfPresent(Bool.self, forKey: .sideProjectMusic)) ?? true
+        sideProjectSounds = (try? c.decodeIfPresent(Bool.self, forKey: .sideProjectSounds)) ?? true
+        sideProjectMusicVolume = min(1, max(0.02, (try? c.decodeIfPresent(Double.self, forKey: .sideProjectMusicVolume)) ?? 0.2))
+        limitStyle = (try? c.decodeIfPresent(LimitStyle.self, forKey: .limitStyle)) ?? .ringsNumbers
+        ringLegend = (try? c.decodeIfPresent(RingLegend.self, forKey: .ringLegend)) ?? .percent
         tokenCounts = try c.decodeIfPresent(Bool.self, forKey: .tokenCounts) ?? false
         mascotNames = (try? c.decodeIfPresent([String: String].self, forKey: .mascotNames)) ?? [:]
     }
