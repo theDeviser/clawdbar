@@ -57,7 +57,7 @@ jobs:
               api_key: $key, event: "repo_stats", distinct_id: "github-repo",
               timestamp: ($day + "T23:59:00Z"),
               properties: {
-                "$process_person_profile": false, day: $day,
+                "$process_person_profile": false, site: "clawdbar.vedansh.cv", day: $day,
                 stars: $repo.stargazers_count, forks: $repo.forks_count, watchers: $repo.subscribers_count,
                 open_issues: $repo.open_issues_count, contributors: $contributors,
                 scenes_merged: $scenes, community_scenes_merged: $community,
