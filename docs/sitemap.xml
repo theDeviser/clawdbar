@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-  <url><loc>https://thedeviser.github.io/clawdbar/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>1.0</priority><image:image><image:loc>https://thedeviser.github.io/clawdbar/assets/og.png</image:loc></image:image></url>
-  <url><loc>https://thedeviser.github.io/clawdbar/cutscenes.html</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://thedeviser.github.io/clawdbar/mascots.html</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://thedeviser.github.io/clawdbar/contribute.html</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://thedeviser.github.io/clawdbar/changelog.html</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://thedeviser.github.io/clawdbar/llms.txt</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://thedeviser.github.io/clawdbar/blog.html</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://thedeviser.github.io/clawdbar/blog-claude-code-on-the-touch-bar.html</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://thedeviser.github.io/clawdbar/contact.html</loc><lastmod>2026-12-06</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://thedeviser.github.io/clawdbar/special-mentions.html</loc><lastmod>2026-12-06</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://thedeviser.github.io/clawdbar/dmca.html</loc><lastmod>2026-12-06</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://clawdbar.vedansh.cv/</loc><lastmod>2027-01-01</lastmod><changefreq>weekly</changefreq><priority>1.0</priority><image:image><image:loc>https://clawdbar.vedansh.cv/assets/og.png</image:loc></image:image></url>
+  <url><loc>https://clawdbar.vedansh.cv/cutscenes.html</loc><lastmod>2027-01-01</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://clawdbar.vedansh.cv/mascots.html</loc><lastmod>2027-01-01</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://clawdbar.vedansh.cv/contribute.html</loc><lastmod>2027-01-01</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://clawdbar.vedansh.cv/changelog.html</loc><lastmod>2027-01-01</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://clawdbar.vedansh.cv/llms.txt</loc><lastmod>2027-01-01</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://clawdbar.vedansh.cv/blog.html</loc><lastmod>2027-01-01</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://clawdbar.vedansh.cv/blog-claude-code-on-the-touch-bar.html</loc><lastmod>2027-01-01</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://clawdbar.vedansh.cv/contact.html</loc><lastmod>2027-01-01</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://clawdbar.vedansh.cv/special-mentions.html</loc><lastmod>2027-01-01</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://clawdbar.vedansh.cv/dmca.html</loc><lastmod>2027-01-01</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>

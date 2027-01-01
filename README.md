@@ -13,7 +13,7 @@
   <img alt="Touch Bar MacBook Pro 2016–2022" src="https://img.shields.io/badge/Touch%20Bar-2016%E2%80%932022-black">
 </p>
 
-**Clawdbar puts Claude Code on your MacBook Pro's Touch Bar.** [Try it in your browser →](https://thedeviser.github.io/clawdbar/) See what Claude
+**Clawdbar puts Claude Code on your MacBook Pro's Touch Bar.** [Try it in your browser →](https://clawdbar.vedansh.cv/) See what Claude
 is doing, how much of your plan is left, and answer permission prompts with one
 tap, without leaving the keyboard. **While your agent works, Clawd keeps you
 company:** beside the status and the timer he builds a little town, one block for
@@ -59,7 +59,7 @@ brew install clawdbar && clawdbar-setup
 **Or let your agent do it.** Paste this into Claude Code (or any coding agent):
 
 ```text
-Install Clawdbar on this Mac: follow https://thedeviser.github.io/clawdbar/llms.txt
+Install Clawdbar on this Mac: follow https://clawdbar.vedansh.cv/llms.txt
 ```
 
 It checks for a Touch Bar, reads [SECURITY.md](SECURITY.md) with you, builds
@@ -114,7 +114,7 @@ Mascots made by other users ship with the app. Pick them from Settings → Masco
 and give yours a name if you like. So far there's **Tempo**, the drum major who
 leads the parade, and **Sunny**, a pup in a propeller beanie with a swirl
 lollipop. Meet them, with their backstories, in the
-[mascot gallery](https://thedeviser.github.io/clawdbar/mascots.html).
+[mascot gallery](https://clawdbar.vedansh.cv/mascots.html).
 **Have a character of your own?** You don't need to draw pixels: attach a
 picture to a [New mascot](https://github.com/theDeviser/clawdbar/issues/new?template=mascot.yml)
 request. Claude draws three versions and posts every mood on the issue, and the
@@ -149,7 +149,7 @@ it starts, or turns it off.
 
 While Claude is idle, a short pixel-art cutscene plays where the status sits,
 using all the room the limits leave. Most have several endings: watch every one on the
-[Cutscenes page](https://thedeviser.github.io/clawdbar/cutscenes.html), or play any of them from
+[Cutscenes page](https://clawdbar.vedansh.cv/cutscenes.html), or play any of them from
 Settings → Cutscenes & Seasons → Try a cutscene.
 
 | Cutscene | When | What happens | Made by |
@@ -161,7 +161,7 @@ Settings → Cutscenes & Seasons → Try a cutscene.
 | **The heist** | Late at night | One cookie, a laser grid and a guard's torch. Three endings: getaway, caught, fortune. | [@theDeviser](https://github.com/theDeviser) |
 | **Sleigh ride** | 1 Dec – 6 Jan | Reindeer and sleigh bells, a snowman waving by the pines, a present tossed onto the path, and a take-off over the tree. | [@theDeviser](https://github.com/theDeviser) |
 
-**Got a cutscene in you? No Touch Bar needed.** Two ways, on the [Contribute page](https://thedeviser.github.io/clawdbar/contribute.html):
+**Got a cutscene in you? No Touch Bar needed.** Two ways, on the [Contribute page](https://clawdbar.vedansh.cv/contribute.html):
 [Pitch it](https://github.com/theDeviser/clawdbar/issues/new?template=scene.yml) (the beats, the twist,
 how it plays with the bar). Just an idea? Choose "The maintainer" and it's assigned to the
 maintainer and built for the next release, credited to you. Or build it: run
@@ -281,7 +281,7 @@ your prompts or conversations, and CI fails any change that adds network access.
 
 **Is it free?** Yes, free and open source under the MIT License.
 
-**I don't have a Touch Bar. Can I still try it?** The [website](https://thedeviser.github.io/clawdbar/)
+**I don't have a Touch Bar. Can I still try it?** The [website](https://clawdbar.vedansh.cv/)
 runs a live copy of the bar in your browser, and you can pitch or build cutscenes without one.
 The app itself needs a Touch Bar MacBook Pro (2016–2022) on macOS 12 or later.
 

@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Cutscenes are 30-second pixel-art short films that play where the status sits while Claude is idle: a stage about 96 × 12 pixels, with comic speech bubbles, alternative endings and the bar itself as a prop (the limit bars, your mascot, the time of day). Any Claude update or a tap cuts straight back to work. Watch the [cutscenes](https://thedeviser.github.io/clawdbar/cutscenes.html) for the feel.
+        Cutscenes are 30-second pixel-art short films that play where the status sits while Claude is idle: a stage about 96 × 12 pixels, with comic speech bubbles, alternative endings and the bar itself as a prop (the limit bars, your mascot, the time of day). Any Claude update or a tap cuts straight back to work. Watch the [cutscenes](https://clawdbar.vedansh.cv/cutscenes.html) for the feel.
         Just an idea? Pitch it and choose "The maintainer" below: it's assigned to the maintainer, built for the next release, and you get a GIF preview here first. Want to build it? No Touch Bar needed: `/clawdbar-scene` in Claude Code builds it from this issue, and `make scene-preview` shows it as a GIF.
   - type: input
     id: name

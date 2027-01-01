@@ -115,7 +115,7 @@ site:
 	python3 scripts/make-changelog.py CHANGELOG.md docs/changelog-page.html > $(BUILD)/changelog-body.html
 	python3 scripts/wrap-page.py $(BUILD)/changelog-body.html > docs/changelog.html
 	# The page's old address (before scenes were called cutscenes) forwards to the new one.
-	printf '%s\n' '<!doctype html>' '<html lang="en"><head><meta charset="utf-8"><title>Clawdbar Cutscenes</title>' '<meta name="robots" content="noindex">' '<link rel="canonical" href="https://thedeviser.github.io/clawdbar/cutscenes.html">' '<meta http-equiv="refresh" content="0; url=cutscenes.html">' '<script>location.replace("cutscenes.html" + location.hash)</script></head>' '<body><p>Scenes are now <a href="cutscenes.html">Cutscenes</a>.</p></body></html>' > docs/scenes.html
+	printf '%s\n' '<!doctype html>' '<html lang="en"><head><meta charset="utf-8"><title>Clawdbar Cutscenes</title>' '<meta name="robots" content="noindex">' '<link rel="canonical" href="https://clawdbar.vedansh.cv/cutscenes.html">' '<meta http-equiv="refresh" content="0; url=cutscenes.html">' '<script>location.replace("cutscenes.html" + location.hash)</script></head>' '<body><p>Scenes are now <a href="cutscenes.html">Cutscenes</a>.</p></body></html>' > docs/scenes.html
 	@echo "Site ready: open docs/index.html"
 
 # A scene without a Touch Bar: key frames (PNG) and the whole 30 s (GIF) in

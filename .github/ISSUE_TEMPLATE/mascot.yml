@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Your mascot sits at the left of the Touch Bar, next to Claude Code's status, and acts out what Claude is doing: thinking, reading, building, asking for you, done, listening while you dictate, and asleep when a plan limit runs out. It's pixel art, at most **22 × 12 pixels** on a black strip, so simple shapes and bold colours work best. See the [mascot gallery](https://thedeviser.github.io/clawdbar/mascots.html) for the feel.
+        Your mascot sits at the left of the Touch Bar, next to Claude Code's status, and acts out what Claude is doing: thinking, reading, building, asking for you, done, listening while you dictate, and asleep when a plan limit runs out. It's pixel art, at most **22 × 12 pixels** on a black strip, so simple shapes and bold colours work best. See the [mascot gallery](https://clawdbar.vedansh.cv/mascots.html) for the feel.
 
         **No code needed. Just attach a picture.** What happens next:
         1. The maintainer looks at every picture first. Anything not work-safe, or not yours to share, is closed without drawing.

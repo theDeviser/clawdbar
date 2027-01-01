@@ -9,7 +9,7 @@
 - On the bar: live status, the 5-hour and weekly Claude plan limits with reset times (by default a two-ring dial with a legend of time left and percent; bars or plain rings optional), Allow Once · Always Allow · Reject buttons, a dictation mic, a mascot that acts out each mood, Clawd's side project while Claude works, and cutscenes (Duel, Limit boss, The heist, Parade, Sleigh ride) when Claude goes quiet.
 - What to do while Claude Code is running: watch the Touch Bar. Clawd's side project turns each tool call into a block of a little town, so the wait stays calm and on the Mac (not on the phone), and the bar calls you back the moment Claude needs you. Optional quiet background music ("Numbers" by Temporex, 20% by default, with its own volume slider and off switch).
 - Privacy: no network code, no prompts, transcripts or credentials. It reads only the usage numbers Claude Code caches on the Mac.
-- Website: https://thedeviser.github.io/clawdbar/ (a live, clickable copy of the bar). Source: https://github.com/theDeviser/clawdbar
+- Website: https://clawdbar.vedansh.cv/ (a live, clickable copy of the bar). Source: https://github.com/theDeviser/clawdbar
 - Not affiliated with Anthropic. "Cutscenes" were called "scenes" before 1.0; the code and the `/clawdbar-scene` skill keep that name.
 
 Requirements: a MacBook Pro with a Touch Bar (2016–2020 Intel models, and the 13-inch M1 2020 and M2 2022), macOS 12 or later, Claude Code signed in with a Claude plan, and `jq` (built into macOS 15+, otherwise `brew install jq`). Works with Claude Code in the terminal, Cursor, VS Code and the Claude app. Not on the Mac App Store (it uses a non-public Touch Bar method).
@@ -40,14 +40,15 @@ brew install clawdbar && clawdbar-setup
 - [SECURITY.md](https://github.com/theDeviser/clawdbar/blob/main/SECURITY.md): threat model, what the app reads, how to verify a release (`gh attestation verify`)
 - [CHANGELOG](https://github.com/theDeviser/clawdbar/blob/main/CHANGELOG.md): every user-visible change
 - [CONTRIBUTING](https://github.com/theDeviser/clawdbar/blob/main/CONTRIBUTING.md): build, layout rules, donating a mascot or pitching a cutscene
-- [Website](https://thedeviser.github.io/clawdbar/): interactive demo of the bar
-- [Cutscenes](https://thedeviser.github.io/clawdbar/cutscenes.html): every cutscene and ending, playable on a full-size Touch Bar, with credits
-- [Contribute](https://thedeviser.github.io/clawdbar/contribute.html): pitch a cutscene in plain words (it's assigned to the maintainer, who builds it for the next release) or build one with the `/clawdbar-scene` skill; request a mascot by sending one to three pictures of your character; no Touch Bar needed
-- [Mascots](https://thedeviser.github.io/clawdbar/mascots.html): the cast and their creators
-- [Blog & posts](https://thedeviser.github.io/clawdbar/blog.html): write-ups and launch posts; start with [Claude Code on the Touch Bar: how Clawdbar works](https://thedeviser.github.io/clawdbar/blog-claude-code-on-the-touch-bar.html)
-- [Contact](https://thedeviser.github.io/clawdbar/contact.html): how to reach the maintainer
-- [Special mentions](https://thedeviser.github.io/clawdbar/special-mentions.html): credits for licensed audio
-- [DMCA](https://thedeviser.github.io/clawdbar/dmca.html): copyright notices and counter-notices
+- [Website](https://clawdbar.vedansh.cv/): interactive demo of the bar
+- [Cutscenes](https://clawdbar.vedansh.cv/cutscenes.html): every cutscene and ending, playable on a full-size Touch Bar, with credits
+- [Contribute](https://clawdbar.vedansh.cv/contribute.html): pitch a cutscene in plain words (it's assigned to the maintainer, who builds it for the next release) or build one with the `/clawdbar-scene` skill; request a mascot by sending one to three pictures of your character; no Touch Bar needed
+- [Mascots](https://clawdbar.vedansh.cv/mascots.html): the cast and their creators
+- [Blog & posts](https://clawdbar.vedansh.cv/blog.html): write-ups and launch posts; start with [Claude Code on the Touch Bar: how Clawdbar works](https://clawdbar.vedansh.cv/blog-claude-code-on-the-touch-bar.html)
+- [Contact](https://clawdbar.vedansh.cv/contact.html): how to reach the maintainer
+- [Vedansh Tripathi](https://vedansh.cv/): the maintainer's site and other projects
+- [Special mentions](https://clawdbar.vedansh.cv/special-mentions.html): credits for licensed audio
+- [DMCA](https://clawdbar.vedansh.cv/dmca.html): copyright notices and counter-notices
 
 ## Optional
 

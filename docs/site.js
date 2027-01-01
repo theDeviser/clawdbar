@@ -39,6 +39,8 @@
       capture_performance: { web_vitals: true },   // page speed (LCP, INP, CLS, FCP); no personal data
       person_profiles: "never",
       ip: false,
+      // One PostHog project counts all of vedansh.cv's sites; "site" tells them apart.
+      before_send: e => { if (e) e.properties = { ...e.properties, site: "clawdbar.vedansh.cv" }; return e; },
     });
   }
   window.clawdbarTrack = (event, props) => { try { if (POSTHOG.key && !dnt && window.posthog) window.posthog.capture(event, props || {}); } catch (e) {} };

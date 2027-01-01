@@ -1,4 +1,4 @@
-<base href="https://thedeviser.github.io/clawdbar/">
+<base href="https://clawdbar.vedansh.cv/">
 <title>Page not found · Clawdbar</title>
 <meta name="description" content="This page isn't on the bar. Head back to Clawdbar, Claude Code on your MacBook Pro Touch Bar.">
 <meta name="robots" content="noindex">
@@ -104,7 +104,7 @@ main.lost .lede { color: var(--muted); font-size: 18px; max-width: 54ch; margin-
 <script>
 (() => {
   // The missing path, shown as text only (never as HTML).
-  const path = decodeURIComponent(location.pathname.replace(/^\/clawdbar/, "")) || "/";
+  const path = decodeURIComponent(location.pathname) || "/";
   const short = path.length > 34 ? "…" + path.slice(-33) : path;
   const status = document.getElementById("status"), keys = document.getElementById("keys");
   document.getElementById("report").href = "https://github.com/theDeviser/clawdbar/issues/new?title=" + encodeURIComponent("Broken link: " + path.slice(0, 120));

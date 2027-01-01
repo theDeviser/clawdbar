@@ -136,7 +136,7 @@ about 12 pixels tall that stretches to the room on the bar, comic speech
 bubbles, several endings, and the bar itself as a prop (the 5-hour bar
 lights up, your mascot watches and reacts). A tap or any Claude update cuts
 straight back to work. Made for the MacBook Pro Touch Bar crowd, open to everyone.
-There are two ways in ([the website explains both](https://thedeviser.github.io/clawdbar/contribute.html)):
+There are two ways in ([the website explains both](https://clawdbar.vedansh.cv/contribute.html)):
 
 **1. Pitch it, in plain words.** No code, no Touch Bar.
 1. Open a [Cutscene pitch](../../issues/new?template=scene.yml): what happens,
