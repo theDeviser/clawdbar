@@ -1,6 +1,6 @@
 // Shared by every page of the website (never by the app, which has no network
 // code at all):
-//  * Visit counting with PostHog (cookieless mode: no cookies or local
+//  * Visit counting, off while POSTHOG.key is empty. When on: PostHog (cookieless mode: no cookies or local
 //    storage, IPs dropped by the project), no session recording,
 //    Do Not Track honoured. Loaded from PostHog's own CDN only when on.
 //  * window.clawdbarTrack(event, props): a no-op while counting is off.
@@ -15,7 +15,7 @@
   "use strict";
   // The one place to turn counting on: the project's public API key (starts
   // "phc_") and its region host (https://us.i.posthog.com or https://eu.i.posthog.com).
-  const POSTHOG = { key: "phc_swMM53NRK6PfhssT3YgCRNGuiVUS4JxDiHkJ4FfYkVyb", host: "https://us.i.posthog.com" };
+  const POSTHOG = { key: "", host: "https://us.i.posthog.com" };
   const REPO = "theDeviser/clawdbar";
   // Tip jar: everything support-related stays hidden while url is empty.
   // Recommended: "https://github.com/sponsors/<handle>" (no fees on personal

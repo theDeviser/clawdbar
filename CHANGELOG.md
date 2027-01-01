@@ -11,6 +11,10 @@ section.
 
 ## [Unreleased]
 
+### Removed
+
+- Website: visits are no longer counted, and PostHog is no longer loaded.
+
 ## [1.1.1] - 2026-12-06
 
 A fix for the side project's music, and a blog and a 404 page for the website.
