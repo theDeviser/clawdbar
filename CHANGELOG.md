@@ -11,6 +11,10 @@ section.
 
 ## [Unreleased]
 
+### Added
+
+- Website: a 55-second **trailer** on the home page, where Clawd leaves the chat box and moves into the Touch Bar. It plays on the page itself, with no outside player.
+
 ### Changed
 
 - Website: it now lives at [clawdbar.vedansh.cv](https://clawdbar.vedansh.cv/). Old links forward to it. The footer links to the maker's site.
